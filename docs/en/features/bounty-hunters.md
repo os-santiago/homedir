@@ -158,6 +158,12 @@ curl https://homedir.opensourcesantiago.io/api/bounty-hunters/config/labels
 curl https://homedir.opensourcesantiago.io/api/bounty-hunters/config/levels
 ```
 
+### Recording an Issue Resolution (admin only)
+
+`POST /api/bounty-hunters/resolve-issue` mutates scores, so it requires an authenticated session with the `admin` role (principals listed in `ADMIN_LIST`). Anonymous requests receive `401` and authenticated non-admin requests receive `403`; neither changes any score. Awards are idempotent: recording the same issue resolution for the same user twice returns the existing score without adding points.
+
+There is no service-token path for this endpoint yet. An automated integration must call it with an admin session; adding a dedicated machine credential is tracked separately.
+
 ## Finding Bounty Challenges
 
 Look for open issues with bounty hunter labels:
