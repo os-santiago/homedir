@@ -34,77 +34,21 @@ def test_webhook_test_stages():
         assert stage in content, f"Missing stage: {stage}"
 
 
-def test_sdlc_event_command_mapping():
+def test_webhook_module_has_no_sdlc_hooks():
+    """The AI-SDLC admission hooks were removed; only alert, OpenClaw and WOS paths remain."""
     webhook = _load_webhook_module()
-
-    assert webhook._sdlc_event_command_name("issues", {"action": "opened"}) == "issue-opened"
-    assert webhook._sdlc_event_command_name("pull_request", {"action": "opened"}) == "pr-opened"
-    assert webhook._sdlc_event_command_name("pull_request", {"action": "synchronize"}) == "pr-synchronized"
-    assert webhook._sdlc_event_command_name("pull_request_review", {"action": "submitted"}) == "pr-review-submitted"
-    assert webhook._sdlc_event_command_name("pull_request_review_comment", {"action": "created"}) == "pr-commented"
-    assert webhook._sdlc_event_command_name("check_suite", {"action": "completed"}) == "checks-completed"
-
-
-def test_pr_events_require_event_command(monkeypatch):
-    webhook = _load_webhook_module()
-    monkeypatch.setattr(webhook, "SDLC_HOOK_ENABLED", True)
-    monkeypatch.setattr(webhook, "SDLC_HOOK_COMMAND", "legacy {payload}")
-    monkeypatch.setattr(webhook, "SDLC_EVENT_COMMAND", "")
-
-    should_trigger, reason, command = webhook._should_trigger_sdlc_hook(
-        "pull_request",
-        {"action": "opened", "repository": {"full_name": "os-santiago/homedir"}},
-    )
-
-    assert not should_trigger
-    assert reason == "missing-event-command:pr-opened"
-    assert command == ""
-
-
-def test_issue_label_admission_requires_initial_acceptance(monkeypatch):
-    webhook = _load_webhook_module()
-    monkeypatch.setattr(webhook, "SDLC_HOOK_ENABLED", True)
-    monkeypatch.setattr(webhook, "SDLC_HOOK_COMMAND", "legacy {payload}")
-    monkeypatch.setattr(webhook, "SDLC_EVENT_COMMAND", "")
-    monkeypatch.setattr(webhook, "_gh_add_label", lambda *_args: True)
-    monkeypatch.setattr(webhook, "_run_gh_issue_comment", lambda *_args: (0, "", ""))
-
-    should_trigger, reason, command = webhook._should_trigger_sdlc_hook(
-        "issues",
-        {
-            "action": "labeled",
-            "repository": {"full_name": "os-santiago/homedir"},
-            "sender": {"login": "scanalesespinoza"},
-            "label": {"name": "ready-to-implement"},
-            "issue": {
-                "number": 123,
-                "state": "open",
-                "labels": [{"name": "ready-to-implement"}],
-            },
-        },
-    )
-
-    assert not should_trigger
-    assert reason == "missing-accepted-label:scc-accepted"
-    assert command == ""
-
-
-def test_pr_events_render_event_command(monkeypatch):
-    webhook = _load_webhook_module()
-    monkeypatch.setattr(webhook, "SDLC_EVENT_COMMAND", "worker {command} {payload}")
-
-    command = webhook._render_sdlc_hook_command(
-        "/tmp/payload.json",
-        delivery="abc",
-        event_name="pull_request",
-        event_command="pr-opened",
-    )
-
-    assert command == ["worker", "pr-opened", "/tmp/payload.json"]
+    leftovers = [name for name in dir(webhook) if "sdlc" in name.casefold()]
+    assert leftovers == [], f"Unexpected AI-SDLC leftovers: {leftovers}"
 
 
 if __name__ == "__main__":
-    print("Running webhook validation tests...")
-    tests = [test_webhook_results_exist, test_webhook_test_stages]
-    passed = sum(1 for t in tests if not (exec(f"try: {t.__name__}(); r=1\nexcept: r=0") or not locals().get('r', 0)))
-    print(f"✅ {len(tests)} tests passed")
+    tests = [test_webhook_results_exist, test_webhook_test_stages, test_webhook_module_has_no_sdlc_hooks]
+    failures = 0
+    for test in tests:
+        try:
+            test()
+            print(f"PASS {test.__name__}")
+        except Exception as exc:  # noqa: BLE001
+            failures += 1
+            print(f"FAIL {test.__name__}: {exc}")
+    sys.exit(1 if failures else 0)

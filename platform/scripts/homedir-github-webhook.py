@@ -8,7 +8,6 @@ import os
 import shlex
 import subprocess
 import shutil
-import tempfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -34,27 +33,6 @@ BIND_ADDRESS = os.environ.get("GITHUB_WEBHOOK_BIND_ADDRESS", "127.0.0.1")
 LOGFILE = os.environ.get("GITHUB_WEBHOOK_LOGFILE", "/var/log/homedir-github-webhook.log")
 ALERT_SCRIPT = os.environ.get("ALERT_SCRIPT", "/usr/local/bin/homedir-discord-alert.sh")
 OPENCLAW_MONITOR_COMMAND = os.environ.get("OPENCLAW_GITHUB_MONITOR_COMMAND", "").strip()
-SDLC_HOOK_ENABLED = os.environ.get("HOMEDIR_SDLC_GITHUB_HOOK_ENABLED", "true").strip().lower() == "true"
-SDLC_HOOK_LABEL = os.environ.get("HOMEDIR_SDLC_GITHUB_HOOK_LABEL", "ready-to-implement").strip() or "ready-to-implement"
-SDLC_QUEUE_LABEL = os.environ.get("HOMEDIR_SDLC_QUEUE_LABEL", "scc-queued").strip() or "scc-queued"
-SDLC_REJECTED_LABEL = os.environ.get("HOMEDIR_SDLC_REJECTED_LABEL", "scc-rejected").strip() or "scc-rejected"
-SDLC_UNAUTHORIZED_LABEL = (
-    os.environ.get("HOMEDIR_SDLC_UNAUTHORIZED_LABEL", "scc-rejected:unauthorized-labeler").strip()
-    or "scc-rejected:unauthorized-labeler"
-)
-SDLC_ADMISSION_REVIEW_LABEL = (
-    os.environ.get("HOMEDIR_SDLC_ADMISSION_REVIEW_LABEL", "scc-admission-review").strip()
-    or "scc-admission-review"
-)
-SDLC_ACCEPTED_LABEL = os.environ.get("HOMEDIR_SDLC_ACCEPTED_LABEL", "scc-accepted").strip() or "scc-accepted"
-SDLC_AUTHORIZED_LABELERS = {
-    login.strip().casefold()
-    for login in os.environ.get("HOMEDIR_SDLC_AUTHORIZED_LABELERS", "scanalesespinoza").split(",")
-    if login.strip()
-}
-SDLC_HOOK_COMMAND = os.environ.get("HOMEDIR_SDLC_GITHUB_HOOK_COMMAND", "").strip()
-SDLC_HOOK_TIMEOUT_SECONDS = int(os.environ.get("HOMEDIR_SDLC_GITHUB_HOOK_TIMEOUT_SECONDS", "20"))
-SDLC_EVENT_COMMAND = os.environ.get("HOMEDIR_SDLC_GITHUB_EVENT_COMMAND", "").strip()
 ALERT_TIMEOUT_SECONDS = int(os.environ.get("GITHUB_WEBHOOK_ALERT_TIMEOUT_SECONDS", "10"))
 OPENCLAW_HOOK_TIMEOUT_SECONDS = int(os.environ.get("OPENCLAW_GITHUB_MONITOR_TIMEOUT_SECONDS", "10"))
 DISCORD_TARGET = os.environ.get("GITHUB_WEBHOOK_DISCORD_TARGET", "community").strip().casefold() or "community"
@@ -209,20 +187,6 @@ def _payload_labels(payload: dict[str, object], object_key: str) -> list[str]:
         seen.add(key)
         deduped.append(name)
     return deduped
-
-
-def _has_label(payload: dict[str, object], object_key: str, wanted_label: str) -> bool:
-    wanted = wanted_label.casefold()
-    return any(label.casefold() == wanted for label in _payload_labels(payload, object_key))
-
-
-def _sender_login(payload: dict[str, object]) -> str:
-    sender = payload.get("sender") if isinstance(payload.get("sender"), dict) else {}
-    return str(sender.get("login") or "").strip()
-
-
-def _is_authorized_sdlc_labeler(login: str) -> bool:
-    return bool(login and login.casefold() in SDLC_AUTHORIZED_LABELERS)
 
 
 def _trim_text(value: object, max_chars: int) -> str:
@@ -571,279 +535,6 @@ def run_openclaw_hook(event: GitHubEvent, payload: dict[str, object]) -> None:
         log_line(f"openclaw hook failed event={event.event} repo={event.repo} error={exc}")
 
 
-def _gh_command() -> str:
-    return shutil.which("gh") or str(Path.home() / ".local" / "bin" / "gh")
-
-
-def _run_gh_issue_edit(repo: str, issue: int, *args: str) -> tuple[int, str, str]:
-    command = [_gh_command(), "issue", "edit", str(issue), "--repo", repo, *args]
-    try:
-        completed = subprocess.run(
-            command,
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=SDLC_HOOK_TIMEOUT_SECONDS,
-            env=os.environ.copy(),
-        )
-    except subprocess.TimeoutExpired:
-        return 124, "", f"gh issue edit timed out after {SDLC_HOOK_TIMEOUT_SECONDS}s"
-    except OSError as exc:
-        return 127, "", str(exc)
-    return completed.returncode, (completed.stdout or "").strip(), (completed.stderr or "").strip()
-
-
-def _gh_add_label(repo: str, issue: int, label: str) -> bool:
-    rc, _, stderr = _run_gh_issue_edit(repo, issue, "--add-label", label)
-    if rc != 0:
-        log_line(f"sdlc label add failed issue={issue} label={label} exit={rc} stderr={stderr}")
-        return False
-    return True
-
-
-def _gh_remove_label(repo: str, issue: int, label: str) -> None:
-    rc, _, stderr = _run_gh_issue_edit(repo, issue, "--remove-label", label)
-    if rc != 0:
-        log_line(f"sdlc label remove skipped issue={issue} label={label} exit={rc} stderr={stderr}")
-
-
-def _run_gh_issue_comment(repo: str, issue: int, body: str) -> tuple[int, str, str]:
-    command = [_gh_command(), "issue", "comment", str(issue), "--repo", repo, "--body", body]
-    try:
-        completed = subprocess.run(
-            command,
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=SDLC_HOOK_TIMEOUT_SECONDS,
-            env=os.environ.copy(),
-        )
-    except subprocess.TimeoutExpired:
-        return 124, "", f"gh issue comment timed out after {SDLC_HOOK_TIMEOUT_SECONDS}s"
-    except OSError as exc:
-        return 127, "", str(exc)
-    return completed.returncode, (completed.stdout or "").strip(), (completed.stderr or "").strip()
-
-
-def _repo_for_write(payload: dict[str, object]) -> str:
-    repository = payload.get("repository") if isinstance(payload.get("repository"), dict) else {}
-    repo = _repo_full_name(repository)
-    return repo if repo_is_allowed(repo) else ""
-
-
-def _admit_sdlc_issue(issue_number: int, labeler: str, payload: dict[str, object]) -> bool:
-    repo = _repo_for_write(payload)
-    if not repo:
-        log_line(f"sdlc admission failed issue={issue_number} reason=repo-not-allowed")
-        return False
-
-    if not _gh_add_label(repo, issue_number, SDLC_QUEUE_LABEL):
-        log_line(f"sdlc admission failed issue={issue_number} labeler={labeler}")
-        return False
-    _gh_remove_label(repo, issue_number, SDLC_REJECTED_LABEL)
-    _gh_remove_label(repo, issue_number, SDLC_UNAUTHORIZED_LABEL)
-
-    _run_gh_issue_comment(
-        repo,
-        issue_number,
-        f"AI SDLC admission accepted by `{labeler}`. The issue is now queued with `{SDLC_QUEUE_LABEL}`.",
-    )
-    log_line(f"sdlc admission accepted issue={issue_number} labeler={labeler} queue_label={SDLC_QUEUE_LABEL}")
-    return True
-
-
-def _reject_sdlc_issue(issue_number: int, labeler: str, payload: dict[str, object]) -> None:
-    repo = _repo_for_write(payload)
-    if not repo:
-        log_line(f"sdlc rejection skipped issue={issue_number} reason=repo-not-allowed labeler={labeler or 'unknown'}")
-        return
-
-    _gh_remove_label(repo, issue_number, SDLC_HOOK_LABEL)
-    _gh_remove_label(repo, issue_number, SDLC_QUEUE_LABEL)
-    if not _gh_add_label(repo, issue_number, SDLC_REJECTED_LABEL):
-        return
-    if not _gh_add_label(repo, issue_number, SDLC_UNAUTHORIZED_LABEL):
-        return
-
-    _run_gh_issue_comment(
-        repo,
-        issue_number,
-        (
-            f"AI SDLC admission rejected: `{labeler or 'unknown'}` is not authorized to add "
-            f"`{SDLC_HOOK_LABEL}`. Authorized labelers: {', '.join(sorted(SDLC_AUTHORIZED_LABELERS)) or 'none'}."
-        ),
-    )
-    log_line(f"sdlc admission rejected issue={issue_number} labeler={labeler or 'unknown'}")
-
-
-def _sdlc_event_command_name(event_name: str, payload: dict[str, object]) -> str:
-    action = str(payload.get("action") or "").strip().casefold()
-
-    if event_name == "issues":
-        if action == "opened":
-            return "issue-opened"
-        if action in {"edited", "reopened"}:
-            return "issue-opened"
-        if action == "labeled":
-            return "label-admission"
-
-    if event_name == "issue_comment" and action == "created":
-        return "issue-commented"
-
-    if event_name == "pull_request":
-        mapping = {
-            "opened": "pr-opened",
-            "reopened": "pr-reopened",
-            "ready_for_review": "pr-ready-for-review",
-            "synchronize": "pr-synchronized",
-            "closed": "pr-closed",
-        }
-        return mapping.get(action, "")
-
-    if event_name == "pull_request_review" and action == "submitted":
-        return "pr-review-submitted"
-
-    if event_name == "pull_request_review_comment" and action == "created":
-        return "pr-commented"
-
-    if event_name in {"check_suite", "check_run", "status"}:
-        return "checks-completed"
-
-    return ""
-
-
-def _should_trigger_sdlc_hook(event_name: str, payload: dict[str, object]) -> tuple[bool, str, str]:
-    if not SDLC_HOOK_ENABLED:
-        return False, "disabled", ""
-    if not SDLC_HOOK_COMMAND and not SDLC_EVENT_COMMAND:
-        return False, "missing-command", ""
-
-    event_command = _sdlc_event_command_name(event_name, payload)
-    if event_command and event_command != "label-admission":
-        if not SDLC_EVENT_COMMAND:
-            return False, f"missing-event-command:{event_command}", ""
-        return True, f"event-command:{event_command}", event_command
-    if event_name != "issues":
-        return False, "not-sdlc-event", ""
-
-    action = str(payload.get("action") or "").strip().casefold()
-    if action != "labeled":
-        return False, f"ignored-action:{action or 'unknown'}", ""
-
-    repository = payload.get("repository") if isinstance(payload.get("repository"), dict) else {}
-    repo = _repo_full_name(repository)
-    if not repo_is_allowed(repo):
-        return False, "repo-not-allowed", ""
-
-    issue = payload.get("issue") if isinstance(payload.get("issue"), dict) else {}
-    number = _int(issue.get("number"))
-    state = str(issue.get("state") or "").strip().casefold()
-    if state != "open":
-        return False, f"issue-not-open:{number or 'unknown'}", ""
-    if not number:
-        return False, "missing-issue-number", ""
-
-    labels = _payload_labels(payload, "issue")
-    has_trigger = any(label.casefold() == SDLC_HOOK_LABEL.casefold() for label in labels)
-    event_label = ""
-    label = payload.get("label") if isinstance(payload.get("label"), dict) else {}
-    if isinstance(label, dict):
-        event_label = str(label.get("name") or "").strip()
-    if action == "labeled" and event_label.casefold() != SDLC_HOOK_LABEL.casefold():
-        return False, f"other-label:{event_label or 'unknown'}", ""
-    if not has_trigger:
-        return False, "missing-trigger-label", ""
-
-    has_accepted = any(label.casefold() == SDLC_ACCEPTED_LABEL.casefold() for label in labels)
-    if not has_accepted:
-        _gh_add_label(repo, number, SDLC_ADMISSION_REVIEW_LABEL)
-        _run_gh_issue_comment(
-            repo,
-            number,
-            (
-                f"AI SDLC admission is waiting for initial acceptance review. "
-                f"`{SDLC_HOOK_LABEL}` requires `{SDLC_ACCEPTED_LABEL}` before the issue can enter `{SDLC_QUEUE_LABEL}`."
-            ),
-        )
-        return False, f"missing-accepted-label:{SDLC_ACCEPTED_LABEL}", ""
-
-    labeler = _sender_login(payload)
-    if not _is_authorized_sdlc_labeler(labeler):
-        _reject_sdlc_issue(number, labeler, payload)
-        return False, f"unauthorized-labeler:{labeler or 'unknown'}", ""
-
-    if not _admit_sdlc_issue(number, labeler, payload):
-        return False, "admission-failed", ""
-
-    return True, f"issue:{number}:admitted-by:{labeler}", "reconcile"
-
-
-def _render_sdlc_hook_command(payload_file: str, *, delivery: str, event_name: str, event_command: str) -> list[str]:
-    template = SDLC_EVENT_COMMAND or SDLC_HOOK_COMMAND
-    rendered = template.format(
-        payload=_quoted_env(payload_file),
-        delivery=_quoted_env(delivery),
-        event=_quoted_env(event_name),
-        command=_quoted_env(event_command),
-        label=_quoted_env(SDLC_HOOK_LABEL),
-        queue_label=_quoted_env(SDLC_QUEUE_LABEL),
-        authorized_labelers=_quoted_env(",".join(sorted(SDLC_AUTHORIZED_LABELERS))),
-    )
-    return shlex.split(rendered)
-
-
-def run_sdlc_hook(event_name: str, payload: dict[str, object], *, delivery: str) -> None:
-    should_trigger, reason, event_command = _should_trigger_sdlc_hook(event_name, payload)
-    if not should_trigger:
-        log_line(f"sdlc hook skipped event={event_name} reason={reason}")
-        return
-
-    payload_file = ""
-    try:
-        with tempfile.NamedTemporaryFile(
-            "w",
-            encoding="utf-8",
-            prefix="homedir-sdlc-github-",
-            suffix=".json",
-            delete=False,
-        ) as fh:
-            payload_file = fh.name
-            json.dump(payload, fh, ensure_ascii=False)
-            fh.write("\n")
-        os.chmod(payload_file, 0o600)
-
-        command = _render_sdlc_hook_command(
-            payload_file,
-            delivery=delivery,
-            event_name=event_name,
-            event_command=event_command,
-        )
-        completed = subprocess.run(
-            command,
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=SDLC_HOOK_TIMEOUT_SECONDS,
-            env=os.environ.copy(),
-        )
-        stdout = (completed.stdout or "").strip()
-        stderr = (completed.stderr or "").strip()
-        log_line(
-            f"sdlc hook triggered event={event_name} reason={reason} "
-            f"exit={completed.returncode} stdout={stdout} stderr={stderr}"
-        )
-    except subprocess.TimeoutExpired:
-        log_line(f"sdlc hook timeout event={event_name} reason={reason} timeout={SDLC_HOOK_TIMEOUT_SECONDS}s")
-    except Exception as exc:  # noqa: BLE001
-        log_line(f"sdlc hook failed event={event_name} reason={reason} error={exc}")
-    finally:
-        if payload_file:
-            try:
-                os.unlink(payload_file)
-            except OSError:
-                pass
-
-
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         return
@@ -862,13 +553,6 @@ class Handler(BaseHTTPRequestHandler):
             "timestamp_utc": utc_timestamp(),
             "discord_target": DISCORD_TARGET,
             "openclaw_hook_enabled": bool(OPENCLAW_MONITOR_COMMAND),
-            "sdlc_hook_enabled": SDLC_HOOK_ENABLED and bool(SDLC_HOOK_COMMAND),
-            "sdlc_hook_label": SDLC_HOOK_LABEL,
-            "sdlc_queue_label": SDLC_QUEUE_LABEL,
-            "sdlc_rejected_label": SDLC_REJECTED_LABEL,
-            "sdlc_admission_review_label": SDLC_ADMISSION_REVIEW_LABEL,
-            "sdlc_accepted_label": SDLC_ACCEPTED_LABEL,
-            "sdlc_authorized_labelers": sorted(SDLC_AUTHORIZED_LABELERS),
             "wos_review_hook_enabled": True,
             "wos_review_label": WOS_REVIEW_LABEL,
             "wos_review_discord_target": WOS_REVIEW_DISCORD_TARGET,
@@ -954,7 +638,6 @@ class Handler(BaseHTTPRequestHandler):
 
         if isinstance(payload, dict):
             run_wos_review_hook(event_name, payload)
-            run_sdlc_hook(event_name, payload, delivery=delivery)
 
         if event is not None:
             run_alert(DISCORD_TARGET, event)

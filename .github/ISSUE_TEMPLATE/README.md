@@ -1,14 +1,14 @@
-# Issue Templates - AI-SDLC Guidelines
+# Issue Templates - Guidelines
 
 ## Overview
 
-These templates are designed to work seamlessly with the **AI-SDLC autonomous workflow**. Properly structured issues enable the AI worker to understand, implement, validate, and deploy changes with minimal human intervention.
+These templates help contributors write issues that any contributor, human or agent, can understand, implement and validate without back-and-forth.
 
-## 🎯 Key Principle: Atomic Issues = High Autonomy
+## 🎯 Key Principle: Atomic Issues
 
-The AI-SDLC works best with **atomic issues**: well-defined, single-purpose work units with clear acceptance criteria.
+Work moves fastest with **atomic issues**: well-defined, single-purpose work units with clear acceptance criteria.
 
-### Required Fields for AI-SDLC Compatibility
+### Required Fields
 
 All templates now include these **mandatory** fields:
 
@@ -25,9 +25,8 @@ All templates now include these **mandatory** fields:
 | **Bug Report** | Something is broken and needs fixing |
 | **Feature Request** | New functionality or enhancement needed |
 | **Task** | Well-defined unit of work (implementation, refactoring, etc.) |
-| **Autonomous Implementation** | Direct AI-SDLC execution (auto-labeled `ready-to-implement`) |
 
-## ✅ Writing AI-SDLC-Friendly Issues
+## ✅ Writing Good Issues
 
 ### Good Example (Simple - High Autonomy)
 
@@ -106,7 +105,7 @@ Modern, secure authentication with SSO support
 ### Child Issue Example
 ```markdown
 Title: Add OAuth2 provider configuration
-Labels: child-issue, ready-to-implement
+Labels: child-issue
 Parent: #1000
 
 ## Problem Statement
@@ -130,37 +129,19 @@ Simple
 Additional context or dependencies.
 ```
 
-## 🤖 AI-SDLC Workflow Triggers
-
-1. **Admission**: Add `ready-to-implement` label (must be authorized)
-2. **Review**: AI analyzes issue structure and acceptance criteria
-3. **Accept/Reject**:
-   - ✅ Accepted → `scc-queued` → autonomous implementation
-   - ❌ Rejected → `scc-rejected` with reasoning
-   - ⚠️ Needs clarification → `needs-human` with questions
-
-4. **Implementation**: AI claims issue, creates PR, runs validation
-5. **Merge**: Auto-merge after CI passes and checks succeed
-
 ## 📊 Complexity Guidelines
 
-### Simple (Target for AI-SDLC)
+### Simple
 - **Scope**: 1 file, <50 lines
 - **Examples**: Fix typo, add validation, small config change
-- **Time**: ~5-10 minutes
-- **Success Rate**: 95%+
 
-### Medium (Good for AI-SDLC)
+### Medium
 - **Scope**: 2-3 files, <200 lines
 - **Examples**: Add endpoint, refactor service, update UI component
-- **Time**: ~10-20 minutes
-- **Success Rate**: 85%+
 
 ### Complex (Consider Decomposition)
 - **Scope**: >3 files or architectural decision
 - **Examples**: New feature with DB schema, multi-layer changes
-- **Time**: >20 minutes
-- **Success Rate**: 60%+
 - **Recommendation**: Break into Simple/Medium child issues
 
 ## 🎓 Best Practices
@@ -184,24 +165,5 @@ Additional context or dependencies.
 
 ## 🔗 Related Documentation
 
-- [AI-SDLC Flow](../../docs/HOMEDIR-AI-SDLC-FLOW.md) - Complete workflow diagram
-- [Autonomous SDLC](../../docs/autonomous-sdlc.md) - Operating model
-- [Decision Policy](../../platform/config/autonomous-decision-policy.yaml) - AI decision rules
-
-## 📞 Support
-
-If the AI-SDLC rejects your issue or marks it `needs-human`:
-1. Read the rejection reasoning in the issue comment
-2. Address the specific concerns raised
-3. Update the issue and re-add `ready-to-implement`
-4. For persistent issues, remove `ready-to-implement` and implement manually
-
-## 🎯 Success Metrics
-
-Well-structured issues achieve:
-- **95%+ success rate** for Simple issues
-- **<20 min E2E time** from issue → merged PR
-- **Zero manual intervention** for happy path
-- **Automatic remediation** for common CI failures
-
-Track your issue quality in the [AI-SDLC Dashboard](https://homedir-ai-sdlc.opensourcesantiago.io/sdlc/dashboard/).
+- [Parent/Child/Epic Standard](../../config/docs/governance/PARENT_CHILD_EPIC_STANDARD.md) - Issue decomposition rules
+- [Label Taxonomy](../../config/docs/governance/LABEL_TAXONOMY.md) - Labels and when to use them
