@@ -14,7 +14,6 @@ This document establishes the canonical versions for all GitHub Actions used acr
 | cfp-go-live-resilience.yml | 298 | actions/checkout | v6 |
 | cfp-go-live-resilience.yml | 301 | webfactory/ssh-agent | v0.9.0 |
 | cfp-go-live-resilience.yml | 359 | actions/upload-artifact | v7 |
-| deploy-worker.yml | 40 | actions/checkout | v6 |
 | i18n-validation.yml | 26 | actions/checkout | v4 |
 | i18n-validation.yml | 29 | actions/setup-python | v5 |
 | issue-metadata-validation.yml | 23 | actions/checkout | v4 |

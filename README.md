@@ -36,7 +36,6 @@ Homedir is a Quarkus-based community platform for DevRel/Open Source initiatives
 - `platform/`: VPS deployment scripts, env template, systemd/nginx assets.
 - `scripts/`: shared CI/ops scripts (versioning, tests, i18n validation).
 - `deployment/`: deployment and orchestration assets.
-- `container/`: container build assets.
 - `modules/`: optional modular prototypes/proposals.
 - `src/`: support tooling (e.g., Python worker).
 - `tests/`: Playwright E2E and JS unit tests.
@@ -235,4 +234,3 @@ We take security seriously. Please see our [Security Policy](SECURITY.md) for re
 
 ---
 *Homedir: Where code finds its home.*<!-- Test comment -->
-<!-- Last AI-SDLC local test: 2026-08-01 -->

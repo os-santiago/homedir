@@ -94,11 +94,11 @@ Mutually exclusive labels tracking the PR lifecycle. Managed by `pr-state-labele
 
 ### 7. PR Risk (Contributor-applied — exactly one required)
 
-Declares change risk; reviewed scope must support the declaration. Applied by contributor/AI at PR creation. The legacy labeler counts human approvals; labels do not authenticate the [independent low-risk agent-audit alternative](PR_REVIEW_POLICY.md#independent-agent-audit-for-low-risk).
+Declares change risk; reviewed scope must support the declaration. Applied by contributor/AI at PR creation. The PR state labeler counts human approvals.
 
 | Label | Color | Risk Criteria | Min Approvals |
 |-------|-------|---------------|---------------|
-| `pr:risk-low` | `#0e8a16` | Docs, typos, config tweaks | 1 human or verified independent agent audit |
+| `pr:risk-low` | `#0e8a16` | Docs, typos, config tweaks | 1 |
 | `pr:risk-medium` | `#fbca04` | Features, refactors, new deps | 2 (1 code owner) |
 | `pr:risk-high` | `#d93f0b` | Security, breaking changes, data migration | 2 (code owners + security) |
 | `pr:risk-critical` | `#b60205` | Auth, encryption, financial, compliance | 3 (code owners + security) |
@@ -114,20 +114,13 @@ Pre-verified by contributor's AI. The `pr-readiness-validator.yml` workflow auto
 | `pr:tests-ok` | `#5319e7` | Tests added for new functionality | Yes (test files in diff) |
 | `pr:i18n-ok` | `#5319e7` | EN + ES translations complete | Yes (i18n file check) |
 
-**Deprecated**: All `scc-*` labels (scc-approved, scc-under-review, scc-waiting-checks, etc.) and `wip-pr` have been removed from the repository. The `pr:*` system replaces them entirely.
+**Deprecated**: All `scc-*` and `ai-sdlc-*` labels, `ready-to-implement` and `wip-pr` have been removed from the repository. The `pr:*` system replaces the PR state labels entirely.
 
-### 9. Operational / AI SDLC (mixed: human + automation)
-
-Operational labels still in use by the AI SDLC workflow and triage queue. Managed by `ai-sdlc-*` automation and maintainers. Contributors do not apply them manually.
+### 9. Operational (mixed: human + automation)
 
 | Label | Description | When to Use |
 |-------|-------------|-------------|
-| `ready-to-implement` | Admission criteria passed | Maintainer-applied trigger authorizing the issue to enter the AI SDLC queue |
 | `needs-human` | Requires human decision/intervention | Automation cannot proceed safely without a human |
-| `ai-sdlc-track` | AI SDLC is tracking this PR | Automation monitor enabling on the PR |
-| `ai-sdlc-assist` | AI SDLC may assist this PR when safe | Safety-assessed assist opportunity |
-
-**Note**: `ai-sdlc-*` labels are created/managed by automation. Humans only apply `ready-to-implement` and `needs-human`.
 
 ## Legacy Label Migration
 
