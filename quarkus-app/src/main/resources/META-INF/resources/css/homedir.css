@@ -313,8 +313,8 @@ footer {
   min-width: 0;
   max-width: 100%;
   white-space: normal;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  /* Wrap only at spaces so the brand name is never split mid-word. */
+  overflow-wrap: normal;
 }
 
 .hd-main-nav {
@@ -6434,6 +6434,13 @@ footer {
   max-width: 100%;
 }
 
+/* The logo column never shrinks below its longest word ("HomeDir", "OpenSourceSantiago"). */
+.header-left,
+.header-logo-link,
+.header-logo-text {
+  min-width: min-content;
+}
+
 .nav-actions.header-center {
   flex: 2;
   display: flex;
@@ -6498,7 +6505,8 @@ footer {
   padding: 2px 4px;
 }
 
-@media (max-width: 960px) {
+/* Stack the header earlier: below 1180px the three columns do not fit the ES copy. */
+@media (max-width: 1180px) {
   .top-nav.header-3col {
     flex-wrap: wrap;
     gap: 1rem;
