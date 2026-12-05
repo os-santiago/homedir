@@ -294,6 +294,7 @@ footer {
   flex-direction: column;
   line-height: 1.2;
   min-width: 0;
+  max-width: 100%;
 }
 
 .hd-logo-title {
@@ -311,9 +312,9 @@ footer {
   letter-spacing: 2px;
   min-width: 0;
   max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  /* Wrap at spaces; break inside a word only when it cannot fit on its own line (large text). */
+  overflow-wrap: break-word;
 }
 
 .hd-main-nav {
@@ -6433,6 +6434,15 @@ footer {
   max-width: 100%;
 }
 
+/* In the three-column layout the logo column never shrinks below its longest word. */
+@media (min-width: 1181px) {
+  .header-left,
+  .header-logo-link,
+  .header-logo-text {
+    min-width: min-content;
+  }
+}
+
 .nav-actions.header-center {
   flex: 2;
   display: flex;
@@ -6497,7 +6507,8 @@ footer {
   padding: 2px 4px;
 }
 
-@media (max-width: 960px) {
+/* Stack the header earlier: below 1180px the three columns do not fit the ES copy. */
+@media (max-width: 1180px) {
   .top-nav.header-3col {
     flex-wrap: wrap;
     gap: 1rem;
