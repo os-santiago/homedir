@@ -76,7 +76,7 @@ body:
     id: affected_files
     attributes:
       label: Archivos Afectados (Estimación)
-      description: ¿Qué archivos probablemente contienen el bug? (Ayuda al AI-SDLC a localizar el problema)
+      description: ¿Qué archivos probablemente contienen el bug?
       placeholder: |
         - src/main/java/com/scanales/homedir/service/ServicioConBug.java
         - src/main/resources/templates/pagina-con-error.html
@@ -89,7 +89,7 @@ body:
       label: Criterios de Aceptación
       description: |
         ¿Cómo sabemos que el bug está corregido?
-        **⚠️ Requisito AI-SDLC: Máximo 2 criterios para implementación autónoma**
+        **⚠️ Mantén los issues atómicos: máximo 2 criterios de aceptación por issue**
       placeholder: |
         - [ ] El bug ya no se reproduce siguiendo los pasos anteriores
         - [ ] La prueba de regresión pasa
@@ -100,7 +100,7 @@ body:
     id: validation
     attributes:
       label: Comando de Validación
-      description: ¿Cómo se puede validar la corrección? (Requerido para AI-SDLC)
+      description: ¿Cómo se puede validar la corrección? (Requerido)
       placeholder: |
         mvn test -Dtest=ServicioConBugTest
         o
@@ -138,7 +138,7 @@ body:
           required: true
         - label: Archivos afectados identificados
           required: true
-        - label: Criterios de aceptación definidos (máx 2 para AI-SDLC)
+        - label: Criterios de aceptación definidos (máx 2)
           required: true
         - label: Comando de validación especificado
           required: true

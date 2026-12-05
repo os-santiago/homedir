@@ -66,7 +66,7 @@ Dev-mode login (OIDC is disabled under the `dev` profile, embedded users instead
 
 ## Repository layout beyond `quarkus-app/`
 
-`scripts/` CI and ops shell/Python (several have `.ps1` twins for Windows) · `tests/` Playwright E2E, browser JS unit tests, and pytest suites that assert on repo governance · `tools/` satellite tooling (community-curator, discord-bot, homedir-cli, load-test) · `platform/` VPS deploy assets (nginx, systemd, ansible) · `config/docs/governance/` the governance docs that `AGENTS.md` points at · `src/wos/` a Python "workspace OS" CLI, unrelated to the Java app.
+`scripts/` CI and ops shell/Python (several have `.ps1` twins for Windows) · `tests/` Playwright E2E, browser JS unit tests, and pytest suites that assert on repo governance · `tools/` satellite tooling (community-curator, discord-bot, homedir-cli, load-test) · `platform/` VPS deploy assets (nginx, systemd) · `config/docs/governance/` the governance docs that `AGENTS.md` points at · `src/wos/` a Python "workspace OS" CLI, unrelated to the Java app.
 
 ## Conventions that will bite you
 

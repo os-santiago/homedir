@@ -1,6 +1,5 @@
-"""Approval-policy consistency and the unchanged legacy human-review path."""
+"""Human-review approval path enforced by the PR state labeler."""
 import importlib.util
-import json
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -18,8 +17,8 @@ def pr_with_labels(*labels):
                            get_labels=lambda: [SimpleNamespace(name=name) for name in labels])
 
 
-class AgentReviewPolicyTests(unittest.TestCase):
-    def test_low_label_and_zero_humans_are_not_an_agent_audit(self):
+class ReviewPolicyTests(unittest.TestCase):
+    def test_low_risk_with_zero_human_approvals_still_needs_review(self):
         with patch.object(labeler, "get_ci_status", return_value="passed"), \
                 patch.object(labeler, "count_human_approvals", return_value=(0, False)):
             self.assertEqual(labeler.get_pr_state_label(pr_with_labels("pr:risk-low"))[0], labeler.LABEL_NEEDS_REVIEW)
@@ -33,33 +32,3 @@ class AgentReviewPolicyTests(unittest.TestCase):
             with patch.object(labeler, "get_ci_status", return_value="passed"), \
                     patch.object(labeler, "count_human_approvals", return_value=(count, True)):
                 self.assertEqual(labeler.get_pr_state_label(pr_with_labels(risk))[0], labeler.LABEL_CHANGES_REQUESTED)
-
-
-    def test_declarative_policy_preserves_higher_risk_and_requires_authenticated_evidence(self):
-        policy = json.loads((ROOT / "config/ai-sdlc/review-policy.json").read_text())
-        self.assertEqual(policy["version"], "homedir.review-policy/v1")
-        self.assertEqual(policy["defaultDecision"], "needs-human")
-        self.assertIs(policy["approvalLabelsAreEvidence"], False)
-        self.assertEqual(set(policy["risks"]), {"low", "medium", "high", "critical"})
-        for risk, settings in policy["risks"].items():
-            self.assertEqual(settings["humanApprovals"], labeler.RISK_APPROVALS["pr:risk-" + risk])
-            self.assertIs(settings["agentAuditAlternative"], risk == "low")
-        self.assertIs(policy["agentAudit"]["trustedVerifierAuthenticationRequired"], True)
-        self.assertIs(policy["agentAudit"]["invalidatedByAnyBoundFieldChange"], True)
-        self.assertIs(policy["agentAudit"]["rawModelTextIsApproval"], False)
-        self.assertEqual(set(policy["agentAudit"]["boundFields"]), {
-            "repository", "pullRequest", "issueRevision", "headSHA", "baseSHA",
-            "candidateDigest", "policyRevision", "auditorIdentity",
-        })
-
-    def test_feedback_checks_and_issue_gates_are_not_waived(self):
-        policy = json.loads((ROOT / "config/ai-sdlc/review-policy.json").read_text())
-        self.assertEqual(policy["requiredGates"], {
-            "currentIssueEligible": True, "currentHeadAndBase": True,
-            "requiredChecksSuccessful": True, "unresolvedReviewThreads": 0,
-            "outstandingChangeRequests": 0, "actionableCommentsAddressed": True,
-        })
-        self.assertIs(policy["agentAudit"]["riskMustBeVerifiedBeyondLabels"], True)
-        self.assertIs(policy["agentAudit"]["independentOfImplementation"], True)
-        self.assertIs(policy["agentAudit"]["scopeMustBeReviewed"], True)
-        self.assertEqual(policy["agentAudit"]["missingOrAmbiguousEvidence"], "needs-human")

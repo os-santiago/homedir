@@ -65,7 +65,7 @@ body:
       label: Acceptance Criteria
       description: |
         What must be true for this to be considered complete?
-        **⚠️ AI-SDLC Requirement: Maximum 2 criteria for autonomous implementation**
+        **⚠️ Keep issues atomic: maximum 2 acceptance criteria per issue**
       placeholder: |
         - [ ] Feature works in X scenario
         - [ ] Tests pass (validation command below)
@@ -76,7 +76,7 @@ body:
     id: affected_files
     attributes:
       label: Affected Files (Best Guess)
-      description: Which files will likely need changes? (Helps AI-SDLC scope the work)
+      description: Which files will likely need changes?
       placeholder: |
         - src/main/java/com/example/FeatureService.java
         - src/main/resources/templates/feature.html
@@ -88,7 +88,7 @@ body:
     id: validation
     attributes:
       label: Validation Command
-      description: How can the implementation be validated? (Required for AI-SDLC)
+      description: How can the implementation be validated? (Required)
       placeholder: |
         mvn test -Dtest=FeatureServiceTest
         or
@@ -117,7 +117,7 @@ body:
       label: Definition of Ready
       options:
         - label: Problem clearly defined
-        - label: Acceptance criteria defined (max 2 for AI-SDLC)
+        - label: Acceptance criteria defined (max 2)
         - label: Affected files identified
         - label: Validation command specified
         - label: No duplicate issue exists

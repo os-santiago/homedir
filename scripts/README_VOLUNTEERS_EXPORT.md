@@ -103,7 +103,7 @@ María González,maria@example.com,user456,ACCEPTED,"Diseñadora...","Me interes
 
 Según la configuración encontrada:
 - **IP VPS:** 72.60.141.165 (histórica, verificar si sigue siendo válida)
-- **Usuario:** homedir-sdlc (o el usuario que tengas configurado)
+- **Usuario:** el usuario SSH que tengas configurado
 - **Directorio de datos:** `/var/lib/homedir`
 
 ---

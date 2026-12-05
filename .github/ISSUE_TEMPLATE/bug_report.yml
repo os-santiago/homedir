@@ -85,7 +85,7 @@ body:
     id: affected_files
     attributes:
       label: Affected Files (Best Guess)
-      description: Which files likely contain the bug? (Helps AI-SDLC locate the issue)
+      description: Which files likely contain the bug?
       placeholder: |
         - src/main/java/com/scanales/homedir/service/BuggyService.java
         - src/main/resources/templates/buggy-page.html
@@ -98,7 +98,7 @@ body:
       label: Acceptance Criteria
       description: |
         How do we know the bug is fixed?
-        **⚠️ AI-SDLC Requirement: Maximum 2 criteria for autonomous implementation**
+        **⚠️ Keep issues atomic: maximum 2 acceptance criteria per issue**
       placeholder: |
         - [ ] Bug no longer reproduces following steps above
         - [ ] Regression test passes
@@ -109,7 +109,7 @@ body:
     id: validation
     attributes:
       label: Validation Command
-      description: How can the fix be validated? (Required for AI-SDLC)
+      description: How can the fix be validated? (Required)
       placeholder: |
         mvn test -Dtest=BuggyServiceTest
         or
@@ -147,7 +147,7 @@ body:
           required: true
         - label: Affected files identified
           required: true
-        - label: Acceptance criteria defined (max 2 for AI-SDLC)
+        - label: Acceptance criteria defined (max 2)
           required: true
         - label: Validation command specified
           required: true
