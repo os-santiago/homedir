@@ -12,11 +12,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 RESOURCES = ROOT / "quarkus-app" / "src" / "main" / "resources"
 TEMPLATE = RESOURCES / "templates" / "notifications" / "center.html"
-I18N_EN = RESOURCES / "i18n.properties"
-I18N_EN_EXPLICIT = RESOURCES / "i18n_en.properties"
-I18N_ES = RESOURCES / "i18n_es.properties"
-APP_MSGS_EN = RESOURCES / "com" / "scanales" / "homedir" / "config" / "AppMessages.properties"
-APP_MSGS_ES = RESOURCES / "com" / "scanales" / "homedir" / "config" / "AppMessages_es.properties"
+# The two message bundles live under messages/ (English default and Spanish).
+I18N_EN = RESOURCES / "messages" / "i18n.properties"
+I18N_ES = RESOURCES / "messages" / "i18n_es.properties"
 
 KEY = "notifications_center_empty_cta_board"
 
@@ -46,7 +44,7 @@ def test_template_cta_href_points_to_reputation_hub():
 
 def test_en_cta_text_matches_reputation_hub():
     """EN CTA text must say 'View Reputation Hub', not 'Open Community Board'."""
-    for filepath in [I18N_EN, I18N_EN_EXPLICIT, APP_MSGS_EN]:
+    for filepath in [I18N_EN]:
         value = _get_property(filepath, KEY)
         assert "Reputation Hub" in value, (
             f"EN value in {filepath.name} should contain 'Reputation Hub' but got '{value}'"
@@ -58,7 +56,7 @@ def test_en_cta_text_matches_reputation_hub():
 
 def test_es_cta_text_matches_reputation_hub():
     """ES CTA text must say 'Ver Hub de Reputación'."""
-    for filepath in [I18N_ES, APP_MSGS_ES]:
+    for filepath in [I18N_ES]:
         value = _get_property(filepath, KEY)
         assert "Hub de Reputación" in value, (
             f"ES value in {filepath.name} should contain 'Hub de Reputación' but got '{value}'"
@@ -67,7 +65,7 @@ def test_es_cta_text_matches_reputation_hub():
 
 def test_nav_reputation_hub_es_is_shortened():
     """nav_reputation_hub ES must be 'Reputación' (shortened per PR #1353/#1290)."""
-    value = _get_property(APP_MSGS_ES, "nav_reputation_hub")
+    value = _get_property(I18N_ES, "nav_reputation_hub")
     assert value == "Reputación", (
         f"nav_reputation_hub ES should be 'Reputación' but got '{value}'"
     )
