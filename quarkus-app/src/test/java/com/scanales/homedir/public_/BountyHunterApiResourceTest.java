@@ -237,6 +237,28 @@ class BountyHunterApiResourceTest {
   }
 
   @Test
+  @TestSecurity(user = "member", roles = "user")
+  void resolveIssue_authenticatedNonAdmin_returns403() {
+    given()
+        .contentType(ContentType.JSON)
+        .body(
+            """
+        {
+          "userId": "testuser",
+          "issueNumber": "123",
+          "prNumber": "456",
+          "labelName": "feature-request"
+        }
+        """)
+        .when()
+        .post("/api/bounty-hunters/resolve-issue")
+        .then()
+        .statusCode(403);
+
+    verify(service, never()).recordIssueResolution(any(), any(), any(), any());
+  }
+
+  @Test
   void resolveIssue_unauthorized_returns401() {
     given()
         .contentType(ContentType.JSON)
