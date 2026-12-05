@@ -10,38 +10,32 @@ import org.junit.jupiter.api.Test;
 class LocaleResolverTest {
 
   @Test
-  void explicitParamWinsOverEverything() {
-    assertEquals(
-        "en", LocaleResolver.resolve("es", "en", "es", "es", List.of(Locale.forLanguageTag("es"))));
-  }
-
-  @Test
-  void pathPrefixWinsOverProfileCookieHeader() {
-    assertEquals(
-        "es", LocaleResolver.resolve("en", null, "es", "en", List.of(Locale.forLanguageTag("en"))));
-  }
-
-  @Test
   void profileWinsOverCookieAndHeader() {
-    assertEquals(
-        "es", LocaleResolver.resolve("es", null, null, "en", List.of(Locale.forLanguageTag("en"))));
+    assertEquals("es", LocaleResolver.resolve("es", "en", List.of(Locale.forLanguageTag("en"))));
   }
 
   @Test
   void cookieWinsOverHeader() {
-    assertEquals(
-        "en", LocaleResolver.resolve(null, null, null, "en", List.of(Locale.forLanguageTag("es"))));
+    assertEquals("en", LocaleResolver.resolve(null, "en", List.of(Locale.forLanguageTag("es"))));
+  }
+
+  @Test
+  void unsupportedProfileFallsThroughToCookie() {
+    assertEquals("es", LocaleResolver.resolve("fr", "es", List.of(Locale.forLanguageTag("en"))));
   }
 
   @Test
   void headerUsedWhenNoStrongerSource() {
     assertEquals(
-        "es", LocaleResolver.resolve(null, null, null, null, List.of(Locale.forLanguageTag("es"))));
+        "es",
+        LocaleResolver.resolve(
+            null, null, List.of(Locale.forLanguageTag("fr"), Locale.forLanguageTag("es-CL"))));
   }
 
   @Test
   void defaultWhenNothingMatches() {
-    assertEquals("en", LocaleResolver.resolve(null, null, null, null, List.of()));
+    assertEquals("en", LocaleResolver.resolve(null, null, List.of()));
+    assertEquals("en", LocaleResolver.resolve(null, "  ", null));
   }
 
   @Test
@@ -50,5 +44,11 @@ class LocaleResolverTest {
     assertEquals("es", LocaleResolver.normalizeOrNull("es-ES"));
     assertNull(LocaleResolver.normalizeOrNull("fr"));
     assertNull(LocaleResolver.normalizeOrNull(""));
+    assertNull(LocaleResolver.normalizeOrNull(null));
+  }
+
+  @Test
+  void profileLocaleIsNullWithoutIdentity() {
+    assertNull(LocaleResolver.profileLocale(null, null));
   }
 }

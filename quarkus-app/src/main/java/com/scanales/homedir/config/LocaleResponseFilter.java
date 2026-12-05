@@ -1,13 +1,13 @@
 package com.scanales.homedir.config;
 
 import com.scanales.homedir.service.UserProfileService;
-import com.scanales.homedir.util.AdminUtils;
 import com.scanales.homedir.util.LocaleResolver;
 import io.quarkus.qute.TemplateInstance;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerResponseContext;
+import jakarta.ws.rs.core.Cookie;
 import jakarta.ws.rs.ext.Provider;
 import java.util.Locale;
 import org.jboss.resteasy.reactive.server.ServerResponseFilter;
@@ -32,32 +32,10 @@ public class LocaleResponseFilter {
   }
 
   private String resolveLocaleCode(ContainerRequestContext requestContext) {
-    String profileLang = normalizeLang(resolveProfileLocale());
-    String cookieLang = LocaleResolver.cookieFromRequest(requestContext);
-    String pathLang = LocaleResolver.pathFromRequest(requestContext);
-    String paramLang = LocaleResolver.paramFromRequest(requestContext);
+    Cookie localeCookie = requestContext.getCookies().get(LocaleResolver.COOKIE_NAME);
     return LocaleResolver.resolve(
-        profileLang, paramLang, pathLang, cookieLang, requestContext.getAcceptableLanguages());
-  }
-
-  private String resolveProfileLocale() {
-    if (identity == null || identity.isAnonymous()) {
-      return null;
-    }
-    String userId = AdminUtils.getClaim(identity, "email");
-    if (userId == null || userId.isBlank()) {
-      userId = identity.getPrincipal() != null ? identity.getPrincipal().getName() : null;
-    }
-    if (userId == null || userId.isBlank()) {
-      return null;
-    }
-    return userProfiles
-        .find(userId.toLowerCase(Locale.ROOT))
-        .map(com.scanales.homedir.model.UserProfile::getPreferredLocale)
-        .orElse(null);
-  }
-
-  private String normalizeLang(String language) {
-    return LocaleResolver.normalizeOrNull(language);
+        LocaleResolver.profileLocale(identity, userProfiles),
+        localeCookie != null ? localeCookie.getValue() : null,
+        requestContext.getAcceptableLanguages());
   }
 }
