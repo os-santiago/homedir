@@ -114,7 +114,7 @@ Pre-verified by contributor's AI. The `pr-readiness-validator.yml` workflow auto
 | `pr:tests-ok` | `#5319e7` | Tests added for new functionality | Yes (test files in diff) |
 | `pr:i18n-ok` | `#5319e7` | EN + ES translations complete | Yes (i18n file check) |
 
-**Deprecated**: All `scc-*` and `ai-sdlc-*` labels, `ready-to-implement` and `wip-pr` have been removed from the repository. The `pr:*` system replaces the PR state labels entirely.
+**Deprecated**: All `scc-*` and `ai-sdlc-*` labels, `ready-to-implement` and `wip-pr` are no longer used and must not be applied. The `pr:*` system replaces the PR state labels entirely, and the PR state labeler strips legacy `scc-*` and `wip-pr` labels from PRs it processes. Deleting the labels themselves from the repository is a separate maintainer action.
 
 ### 9. Operational (mixed: human + automation)
 

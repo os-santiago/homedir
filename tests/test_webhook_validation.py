@@ -39,3 +39,16 @@ def test_webhook_module_has_no_sdlc_hooks():
     webhook = _load_webhook_module()
     leftovers = [name for name in dir(webhook) if "sdlc" in name.casefold()]
     assert leftovers == [], f"Unexpected AI-SDLC leftovers: {leftovers}"
+
+
+if __name__ == "__main__":
+    tests = [test_webhook_results_exist, test_webhook_test_stages, test_webhook_module_has_no_sdlc_hooks]
+    failures = 0
+    for test in tests:
+        try:
+            test()
+            print(f"PASS {test.__name__}")
+        except Exception as exc:  # noqa: BLE001
+            failures += 1
+            print(f"FAIL {test.__name__}: {exc}")
+    sys.exit(1 if failures else 0)
