@@ -313,8 +313,8 @@ footer {
   min-width: 0;
   max-width: 100%;
   white-space: normal;
-  /* Wrap only at spaces so the brand name is never split mid-word. */
-  overflow-wrap: normal;
+  /* Wrap at spaces; break inside a word only when it cannot fit on its own line (large text). */
+  overflow-wrap: break-word;
 }
 
 .hd-main-nav {
@@ -6434,11 +6434,13 @@ footer {
   max-width: 100%;
 }
 
-/* The logo column never shrinks below its longest word ("HomeDir", "OpenSourceSantiago"). */
-.header-left,
-.header-logo-link,
-.header-logo-text {
-  min-width: min-content;
+/* In the three-column layout the logo column never shrinks below its longest word. */
+@media (min-width: 1181px) {
+  .header-left,
+  .header-logo-link,
+  .header-logo-text {
+    min-width: min-content;
+  }
 }
 
 .nav-actions.header-center {
