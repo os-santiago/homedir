@@ -57,7 +57,7 @@ body:
       label: Criterios de Aceptación
       description: |
         ¿Qué debe cumplirse para considerar esto completo?
-        **⚠️ Requisito AI-SDLC: Máximo 2 criterios para implementación autónoma**
+        **⚠️ Mantén los issues atómicos: máximo 2 criterios de aceptación por issue**
       placeholder: |
         - [ ] La funcionalidad funciona en escenario X
         - [ ] Las pruebas pasan (comando de validación abajo)
@@ -68,7 +68,7 @@ body:
     id: affected_files
     attributes:
       label: Archivos Afectados (Estimación)
-      description: ¿Qué archivos probablemente necesitarán cambios? (Ayuda al AI-SDLC a dimensionar el trabajo)
+      description: ¿Qué archivos probablemente necesitarán cambios?
       placeholder: |
         - src/main/java/com/ejemplo/ServicioFuncionalidad.java
         - src/main/resources/templates/funcionalidad.html
@@ -80,7 +80,7 @@ body:
     id: validation
     attributes:
       label: Comando de Validación
-      description: ¿Cómo se puede validar la implementación? (Requerido para AI-SDLC)
+      description: ¿Cómo se puede validar la implementación? (Requerido)
       placeholder: |
         mvn test -Dtest=ServicioFuncionalidadTest
         o
@@ -110,7 +110,7 @@ body:
       options:
         - label: Problema claramente definido
           required: true
-        - label: Criterios de aceptación definidos (máx 2 para AI-SDLC)
+        - label: Criterios de aceptación definidos (máx 2)
           required: true
         - label: Archivos afectados identificados
           required: true

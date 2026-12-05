@@ -1,12 +1,11 @@
 # A-Dev Configuration for Homedir Project
 # Version: 1.0
-# Applies to: homedir, homedir-infra, homedir-ai-sdlc
+# Applies to: homedir, homedir-infra
 
 version: "1.0"
 applies_to:
   - homedir
   - homedir-infra
-  - homedir-ai-sdlc
 
 # Framework source (adev submodule)
 framework_source: "./adev/framework/"
@@ -18,7 +17,6 @@ agent_guidelines: "./adev/AGENTS.md"
 local_extensions:
   homedir: "./local/homedir-doctrine.md"
   homedir-infra: "./local/homedir-infra-doctrine.md"
-  homedir-ai-sdlc: "./local/homedir-ai-sdlc-doctrine.md"
 
 # Enforcement rules (applies to all repos)
 enforcement:
@@ -92,19 +90,10 @@ labels:
       color: "BFD4F2"
       description: "Test additions/improvements"
 
-  ai_sdlc:
-    - name: "ready-to-implement"
-      color: "0E8A16"
-      description: "Ready for AI-SDLC processing"
+  operational:
     - name: "needs-human"
       color: "B60205"
       description: "Requires human intervention"
-    - name: "ai-sdlc-track"
-      color: "C5DEF5"
-      description: "AI-SDLC is tracking this PR"
-    - name: "ai-sdlc-assist"
-      color: "1D76DB"
-      description: "AI-SDLC may assist this PR"
 
 # Agent behavior constraints (from A-Dev)
 agent_constraints:
@@ -172,15 +161,6 @@ repositories:
       - "mvn clean test"
       - "Integration tests"
       - "Manual E2E on dev"
-
-  homedir-ai-sdlc:
-    language: "Bash"
-    framework: "SCC (sc-agent-cli)"
-    deployment: "K3s CronJob"
-    quality_gates:
-      - "shellcheck"
-      - "Container build"
-      - "E2E issue → PR flow"
 
   homedir-infra:
     language: "Documentation"

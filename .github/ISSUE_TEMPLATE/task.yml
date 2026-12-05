@@ -66,7 +66,7 @@ body:
       label: Acceptance Criteria
       description: |
         Measurable completion criteria
-        **⚠️ AI-SDLC Requirement: Maximum 2 criteria for autonomous implementation**
+        **⚠️ Keep issues atomic: maximum 2 acceptance criteria per issue**
       placeholder: |
         - [ ] Feature X implemented and working
         - [ ] Tests pass (validation command below)
@@ -77,7 +77,7 @@ body:
     id: affected_files
     attributes:
       label: Affected Files (Best Guess)
-      description: Which files will need changes? (Helps AI-SDLC scope the work)
+      description: Which files will need changes?
       placeholder: |
         - src/main/java/com/scanales/homedir/FeatureService.java
         - src/test/java/com/scanales/homedir/FeatureServiceTest.java
@@ -88,7 +88,7 @@ body:
     id: validation
     attributes:
       label: Validation Command
-      description: How can the work be validated? (Required for AI-SDLC)
+      description: How can the work be validated? (Required)
       placeholder: |
         mvn test -Dtest=FeatureServiceTest
         or
@@ -124,7 +124,7 @@ body:
       label: Definition of Ready
       options:
         - label: Objective clearly defined
-        - label: Acceptance criteria defined (max 2 for AI-SDLC)
+        - label: Acceptance criteria defined (max 2)
         - label: Affected files identified
         - label: Validation command specified
         - label: Scope defined (in/out)

@@ -38,16 +38,16 @@ If a conversation cannot be resolved:
 
 ### Minimum Approvals by Change Risk
 
-The risk level is determined by the `pr:risk-*` label applied by the contributor at PR creation. The `pr-state-labeler.yml` workflow enforces the **approval count** threshold automatically — `pr:approved` is only assigned when the human approval count meets the requirement from `RISK_APPROVALS`. Code owner membership and security-team approval are **not** verified by the automation; they remain manual review checks or are enforced through GitHub branch protection rules.
+The contributor must apply exactly one `pr:risk-*` label. The reviewed change scope must support that classification. The `pr-state-labeler.yml` workflow enforces the **approval count** threshold automatically — `pr:approved` is assigned only when the human approval count meets `RISK_APPROVALS`. Its labels are informational, never merge capabilities. Code owner membership and security-team approval are **not** verified by the automation; they remain manual review checks or are enforced through GitHub branch protection rules.
 
 | Risk Label | Criteria | Min Approvals | Additional Requirements |
 |------------|----------|---------------|------------------------|
-| `pr:risk-low` | Docs only, typos, config tweaks | 1 | - |
+| `pr:risk-low` | Docs only, typos, config tweaks | 1 | Required checks pass and feedback is resolved |
 | `pr:risk-medium` | Feature additions, refactors, new dependencies | 2 | At least 1 from code owners |
 | `pr:risk-high` | Security changes, API breaking changes, data migrations | 2 | All from code owners + security review if applicable |
 | `pr:risk-critical` | Auth/authz, encryption, financial logic, compliance | 3 | All from code owners + security team approval |
 
-**Bot reviews do NOT count toward approval.** Only human reviews are counted by the automation. Bot reviewers (copilot-pull-request-reviewer, coderabbitai, etc.) are automatically excluded.
+**Ordinary bot reviews do not count as human approvals.** The existing labeler continues to exclude bot reviews. A model comment, an author-applied label or a bot approval never counts as an approval.
 
 ### Code Owner Requirements
 
@@ -97,7 +97,7 @@ When reviews become stale:
 Before merging any PR, verify:
 
 - [ ] All conversations resolved
-- [ ] Minimum required approvals obtained
+- [ ] Required human approvals obtained
 - [ ] No stale reviews (or re-approved)
 - [ ] CI/CD pipeline passes all checks
 - [ ] Branch is up to date with target branch
@@ -137,7 +137,7 @@ Every exception must log:
 ### Audit Criteria
 
 Regular audits should verify:
-- [ ] All merged PRs had required approvals
+- [ ] All merged PRs had required human approvals or verified low-risk independent audit evidence
 - [ ] All conversations were resolved before merge
 - [ ] Exception protocol was followed for emergency merges
 - [ ] Stale reviews were re-approved appropriately
@@ -160,7 +160,7 @@ If non-compliant merge detected:
 
 ## GitHub Branch Protection Rules
 
-Required branch protection settings for `main` and release branches:
+The following is a reference for repositories enforcing the human-review path directly in GitHub. A fixed approval count cannot encode the alternative above. The observed Homedir rules use zero required GitHub approvals and mandatory checks/thread resolution; zero alone never authorizes merge. Higher-risk human requirements and the low-risk alternative must be enforced by the trusted delivery consumer. Do not reduce checks, conversation resolution or other protections to implement this policy.
 
 ```yaml
 required_pull_request_reviews:
