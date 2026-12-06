@@ -28,6 +28,31 @@
     datetime: { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' },
     short:    { month: 'short', day: '2-digit' }
   };
+  // Returns true when the tag is a structurally valid BCP 47 locale for Intl.
+  function isValidLocale(tag) {
+    if (!tag || typeof tag !== 'string') {
+      return false;
+    }
+    try {
+      new Intl.DateTimeFormat(tag);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  // Valid page language, then valid browser language, then 'en' (#1581).
+  function resolveLocale() {
+    var candidates = [
+      document.documentElement && document.documentElement.lang,
+      typeof navigator !== 'undefined' ? navigator.language : undefined
+    ];
+    for (var i = 0; i < candidates.length; i++) {
+      if (isValidLocale(candidates[i])) {
+        return candidates[i];
+      }
+    }
+    return 'en';
+  }
   function formatDate(raw, opts) {
     if (!raw) {
       return '';
@@ -37,7 +62,7 @@
       if (isNaN(d.getTime())) {
         return '';
       }
-      var locale = document.documentElement.lang || navigator.language || undefined;
+      var locale = resolveLocale();
       var formatOpts = typeof opts === 'string' ? FORMAT_PRESETS[opts] || FORMAT_PRESETS.date : (opts || FORMAT_PRESETS.date);
       var hasTime = formatOpts.hour || formatOpts.minute;
       return hasTime ? d.toLocaleString(locale, formatOpts) : d.toLocaleDateString(locale, formatOpts);
