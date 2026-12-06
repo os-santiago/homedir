@@ -43,6 +43,28 @@ public class QuestService {
       defaultValue = "community-directory")
   String repoName;
 
+  @org.eclipse.microprofile.config.inject.ConfigProperty(name = "quests.content.url")
+  java.util.Optional<String> contentUrl = java.util.Optional.empty();
+
+  @org.eclipse.microprofile.config.inject.ConfigProperty(
+      name = "quests.content.connect-timeout",
+      defaultValue = "3s")
+  java.time.Duration contentConnectTimeout = java.time.Duration.ofSeconds(3);
+
+  @org.eclipse.microprofile.config.inject.ConfigProperty(
+      name = "quests.content.request-timeout",
+      defaultValue = "5s")
+  java.time.Duration contentRequestTimeout = java.time.Duration.ofSeconds(5);
+
+  @org.eclipse.microprofile.config.inject.ConfigProperty(
+      name = "quests.content.max-bytes",
+      defaultValue = "524288")
+  int contentMaxBytes = 524_288;
+
+  /** Shared client for GitHub automation calls; bounded so no request thread waits forever. */
+  private final java.net.http.HttpClient githubClient =
+      java.net.http.HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(5)).build();
+
   @Inject
   public QuestService() {
     Log.infof(
@@ -118,67 +140,59 @@ public class QuestService {
 
   public List<Quest> getQuestBoard() {
     if (quests == null || quests.isEmpty()) {
-      loadQuests();
+      loadBundledQuests();
     }
     return quests != null ? quests : Collections.emptyList();
   }
 
-  private List<Quest> quests = new ArrayList<>();
+  private volatile List<Quest> quests = new ArrayList<>();
 
   @Inject
   public void init() {
-    loadQuests();
+    // Bundled content first: the app serves quests immediately, even fully offline (#1577).
+    loadBundledQuests();
+    refreshFromRemoteAsync();
   }
 
-  private void loadQuests() {
-    // 1. Try to load from Remote URL (Primary Source)
-    String questsUrl =
-        org.eclipse.microprofile.config.ConfigProvider.getConfig()
-            .getOptionalValue("quests.content.url", String.class)
-            .orElse(null);
-
-    if (questsUrl != null && !questsUrl.isBlank()) {
-      try (java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient()) {
-        var request =
-            java.net.http.HttpRequest.newBuilder()
-                .uri(java.net.URI.create(questsUrl))
-                .GET()
-                .build();
-
-        Log.info("Fetching quests from: " + questsUrl);
-
-        var response = client.send(request, java.net.http.HttpResponse.BodyHandlers.ofString());
-
-        if (response.statusCode() == 200) {
-          QuestsYaml data = yamlMapper.readValue(response.body(), QuestsYaml.class);
-          if (data != null && data.quests != null) {
-            this.quests = data.quests;
-            Log.info("Loaded " + quests.size() + " quests from remote URL.");
-            return; // Success, skip fallback
-          }
-        } else {
-          Log.error("Failed to fetch quests from URL. Status: " + response.statusCode());
-        }
-      } catch (Exception e) {
-        Log.error("Error fetching remote quests", e);
-      }
+  /**
+   * Optionally replaces the bundled quests with remote content. Runs in the background with bounded
+   * connect, request and total time, so neither startup nor requests ever wait on it.
+   */
+  java.util.concurrent.CompletableFuture<Boolean> refreshFromRemoteAsync() {
+    String url = contentUrl.map(String::trim).orElse("");
+    if (url.isEmpty()) {
+      return java.util.concurrent.CompletableFuture.completedFuture(false);
     }
+    Log.info("Refreshing quests in the background from: " + url);
+    java.time.Duration total = contentConnectTimeout.plus(contentRequestTimeout);
+    return new RemoteQuestSource(
+            contentConnectTimeout, contentRequestTimeout, total, contentMaxBytes)
+        .fetch(url)
+        .thenApply(
+            remote -> {
+              remote.ifPresent(
+                  loaded -> {
+                    this.quests = new ArrayList<>(loaded);
+                    Log.info("Loaded " + loaded.size() + " quests from remote URL.");
+                  });
+              return remote.isPresent();
+            });
+  }
 
-    // 2. Fallback: Local Resource (Only if remote fails or not configured)
-    Log.warn("Falling back to local initial-quests.yaml");
+  private void loadBundledQuests() {
     try (InputStream is =
         getClass().getClassLoader().getResourceAsStream("quests/initial-quests.yaml")) {
       if (is != null) {
         QuestsYaml data = yamlMapper.readValue(is, QuestsYaml.class);
         if (data != null && data.quests != null) {
-          this.quests = data.quests;
-          Log.info("Loaded " + quests.size() + " quests from local YAML (Fallback).");
+          this.quests = new ArrayList<>(data.quests);
+          Log.info("Loaded " + data.quests.size() + " bundled quests.");
         }
       } else {
         Log.warn("initial-quests.yaml not found in classpath.");
       }
     } catch (Exception e) {
-      Log.error("Failed to load local quests", e);
+      Log.error("Failed to load bundled quests", e);
     }
   }
 
@@ -233,23 +247,26 @@ public class QuestService {
       return;
     }
 
-    try (java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient()) {
+    try {
       String forkUrl = "https://api.github.com/repos/" + repoOwner + "/" + repoName + "/forks";
 
       var request =
           java.net.http.HttpRequest.newBuilder()
               .uri(java.net.URI.create(forkUrl))
+              .timeout(java.time.Duration.ofSeconds(10))
               .header("Authorization", "Bearer " + token)
               .header("Accept", "application/vnd.github+json")
               .header("X-GitHub-Api-Version", "2022-11-28")
               .POST(java.net.http.HttpRequest.BodyPublishers.noBody())
               .build();
 
-      client
+      githubClient
           .sendAsync(request, java.net.http.HttpResponse.BodyHandlers.ofString())
-          .thenAccept(
-              response -> {
-                if (response.statusCode() == 202) {
+          .whenComplete(
+              (response, error) -> {
+                if (error != null) {
+                  Log.error("Fork automation request failed", error);
+                } else if (response.statusCode() == 202) {
                   Log.info("Fork triggered successfully.");
                 } else {
                   Log.error(
