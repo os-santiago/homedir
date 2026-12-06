@@ -133,6 +133,24 @@ jobs:
       #   working-directory: quarkus-app
       #   run: ./mvnw checkstyle:check
 
+  js-unit:
+    name: JS Unit Tests
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.5.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
+        with:
+          node-version: '22'
+
+      # Browser JS (progressive enhancement) unit tests, including the XSS regression guard.
+      - name: Run node --test
+        run: node --test tests/js/*.test.js
+
   e2e:
     name: E2E (Playwright)
     needs: build-and-test
