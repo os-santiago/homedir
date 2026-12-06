@@ -39,7 +39,7 @@ python3 scripts/validate_i18n.py              # from repo root, gates every PR t
 Non-Java tests:
 
 ```bash
-node --test tests/js/utils-format-date.test.js   # browser JS unit tests
+node --test tests/js/*.test.js                   # browser JS unit tests (CI: PR Validation / JS Unit Tests)
 pytest tests/                                    # repo tooling / governance tests
 bash scripts/ci/e2e-playwright.sh                # full-stack Playwright: boots Quarkus, runs tests/e2e, stops it
 ```
