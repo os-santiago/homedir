@@ -64,7 +64,7 @@ public class SpeakerPhotoProxyService {
   @ConfigProperty(name = "speaker.photo.optimize.quality", defaultValue = "0.85")
   double quality;
 
-  @ConfigProperty(name = "homedir.data-dir", defaultValue = "data")
+  @ConfigProperty(name = "homedir.data.dir", defaultValue = "data")
   String dataDirPath;
 
   @Inject SpeakerService speakerService;

@@ -16,11 +16,18 @@ import java.util.List;
 @ApplicationScoped
 public class GlobalNotificationRepository {
   private final ObjectMapper mapper = new ObjectMapper();
+
+  @org.eclipse.microprofile.config.inject.ConfigProperty(
+      name = "homedir.data.dir",
+      defaultValue = "data")
+  String dataDirPath = "data";
+
   private Path file;
 
   @PostConstruct
   void init() {
-    file = Path.of("data", "notifications-global-ws.json");
+    String base = dataDirPath == null || dataDirPath.isBlank() ? "data" : dataDirPath;
+    file = Path.of(base, "notifications-global-ws.json");
     try {
       Files.createDirectories(file.getParent());
     } catch (IOException e) {
