@@ -26,6 +26,11 @@ import org.jboss.logging.Logger;
 @ApplicationScoped
 public class TrendingService {
 
+  @org.eclipse.microprofile.config.inject.ConfigProperty(
+      name = "homedir.data.dir",
+      defaultValue = "data")
+  String dataDirPath;
+
   private static final Logger LOG = Logger.getLogger(TrendingService.class);
   private static final String GITHUB_TRENDING_URL = "https://github.com/trending";
 
@@ -413,7 +418,7 @@ public class TrendingService {
   }
 
   private java.nio.file.Path getCacheFilePath(TrendingPeriod period) {
-    String dataDir = System.getProperty("homedir.data.dir", "data");
+    String dataDir = dataDirPath == null || dataDirPath.isBlank() ? "data" : dataDirPath;
     return java.nio.file.Paths.get(
         dataDir, "trending", "trending-" + period.toGithubPath() + ".json");
   }

@@ -182,8 +182,16 @@ public class GithubLinkService {
     return URLEncoder.encode(value, StandardCharsets.UTF_8);
   }
 
-  private String canonicalCallback() {
-    return "https://homedir.opensourcesantiago.io/auth/github/callback";
+  /** Callback derived from {@code app.public-url} so linking works on any host (local, cert). */
+  String canonicalCallback() {
+    String base = publicUrl == null ? "" : publicUrl.trim();
+    if (base.isBlank()) {
+      base = "http://localhost:8080";
+    }
+    while (base.endsWith("/")) {
+      base = base.substring(0, base.length() - 1);
+    }
+    return base + "/auth/github/callback";
   }
 
   private String currentUserId(SecurityIdentity identity) {
