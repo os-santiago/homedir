@@ -14,7 +14,6 @@ Execution automation:
   - `/`
   - `/comunidad`
   - `/eventos`
-  - `/proyectos`
 
 ## Gate 2: First-Level Incident Drill
 

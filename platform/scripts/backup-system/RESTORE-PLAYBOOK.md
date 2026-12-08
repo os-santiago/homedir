@@ -43,4 +43,4 @@ Use `<tag>` from `latest/backup-metadata.json` field `image`.
 ## 6) Validate
 - `curl -I http://127.0.0.1:8080/`
 - `curl -I https://homedir.opensourcesantiago.io/` (when DNS/TLS ready)
-- Check key routes: `/`, `/comunidad`, `/eventos`, `/proyectos`
+- Check key routes: `/`, `/comunidad`, `/eventos`

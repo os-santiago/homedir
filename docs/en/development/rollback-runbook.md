@@ -52,7 +52,7 @@ ssh -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "
 ## Post-Rollback Checklist
 
 - [ ] Healthcheck passes (`/q/health` returns 200)
-- [ ] Critical routes return HTTP 200 (`/`, `/comunidad`, `/eventos`, `/proyectos`)
+- [ ] Critical routes return HTTP 200 (`/`, `/comunidad`, `/eventos`)
 - [ ] Rollback verified with manual smoke test
 - [ ] Root cause issue created with `wos-review` label
 - [ ] Fix PR opened with explicit prevention note

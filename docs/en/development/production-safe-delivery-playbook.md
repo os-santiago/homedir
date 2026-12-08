@@ -46,7 +46,6 @@ After deploy:
   - `/`
   - `/comunidad`
   - `/eventos`
-  - `/proyectos`
 - Changed route behavior is manually verified.
 - Browser console has no new critical errors on changed pages.
 

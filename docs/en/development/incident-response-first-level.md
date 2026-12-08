@@ -62,7 +62,7 @@ Alternative:
 ### 5) Validate before reopening
 
 - `/q/health` returns 200
-- `/`, `/comunidad`, `/eventos`, `/proyectos` return 200
+- `/`, `/comunidad`, `/eventos` return 200
 - error rate back to baseline
 
 ## Security and sensitive data handling

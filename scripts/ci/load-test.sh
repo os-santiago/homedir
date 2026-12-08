@@ -4,7 +4,6 @@ set -euo pipefail
 
 HIGH_IMPACT_SERVICES=(
   "quarkus-app/src/main/java/com/scanales/homedir/service/PersistenceService.java"
-  "quarkus-app/src/main/java/com/scanales/homedir/trending/TrendingService.java"
   "quarkus-app/src/main/java/com/scanales/homedir/community/CommunityContentService.java"
   "quarkus-app/src/main/java/com/scanales/homedir/cfp/CfpSubmissionService.java"
 )

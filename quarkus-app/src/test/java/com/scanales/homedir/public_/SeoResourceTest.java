@@ -65,7 +65,6 @@ public class SeoResourceTest {
         .get("/sitemap.xml")
         .then()
         .statusCode(200)
-        .body(containsString("/proyectos"))
         .body(containsString("/eventos"))
         .body(containsString("/comunidad"))
         .body(containsString("/privacy-policy"))

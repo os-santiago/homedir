@@ -1166,11 +1166,6 @@ public class ProfileResource {
             QuestClass.WARRIOR.getDisplayName(),
             "/eventos"),
         new ActivityClassMapping(
-            i18n.profile_activity_category_project(),
-            i18n.profile_activity_examples_project(),
-            QuestClass.ENGINEER.getDisplayName(),
-            "/proyectos"),
-        new ActivityClassMapping(
             i18n.profile_activity_category_notifications(),
             i18n.profile_activity_examples_notifications(),
             QuestClass.WARRIOR.getDisplayName(),

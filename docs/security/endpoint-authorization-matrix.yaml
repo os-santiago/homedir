@@ -1086,12 +1086,6 @@ endpoints:
   risk: LECTURA_PUBLICA
   source: quarkus-app/src/main/java/com/scanales/homedir/public_/AboutResource.java
   method_name: get
-- route: /api/beta/interaction
-  method: POST
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/BetaInteractionApiResource.java
-  method_name: track
 - route: /api/community/content/api/community/content
   method: GET
   security: NONE
@@ -1176,12 +1170,6 @@ endpoints:
   risk: LECTURA_PUBLICA
   source: quarkus-app/src/main/java/io/homedir/notifications/rest/NotificationResource.java
   method_name: put
-- route: /beta/beta
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/BetaResource.java
-  method_name: view
 - route: /community
   method: GET
   security: NONE
@@ -1452,18 +1440,6 @@ endpoints:
   risk: LECTURA_PUBLICA
   source: quarkus-app/src/main/java/com/scanales/homedir/auth/ProfileAliasResource.java
   method_name: redirect
-- route: /projects
-  method: GET
-  security: NONE
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/PublicPagesResource.java
-  method_name: projects
-- route: /proyectos
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/ProjectsResource.java
-  method_name: proyectos
 - route: /public
   method: GET
   security: '@PermitAll'
@@ -1524,12 +1500,6 @@ endpoints:
   risk: LECTURA_PUBLICA
   source: quarkus-app/src/main/java/com/scanales/homedir/public_/MarketingPagesResource.java
   method_name: termsOfService
-- route: /trending/trending
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/TrendingResource.java
-  method_name: index
 - route: /u/{username}
   method: GET
   security: NONE
