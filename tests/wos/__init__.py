@@ -1,1 +1,0 @@
-"""WOS tests package."""

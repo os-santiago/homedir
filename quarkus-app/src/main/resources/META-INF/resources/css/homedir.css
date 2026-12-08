@@ -1597,32 +1597,6 @@ footer {
   color: #dfffe8;
 }
 
-.admin-observability-delivery {
-  display: grid;
-  gap: 0.8rem;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-}
-
-.admin-observability-delivery-item {
-  padding: 0.95rem 1rem;
-  border-radius: 18px;
-  border: 1px solid rgba(var(--white-rgb), 0.08);
-  background: rgba(10, 14, 24, 0.66);
-}
-
-.admin-observability-delivery-label {
-  display: block;
-  opacity: 0.74;
-  font-size: 0.82rem;
-}
-
-.admin-observability-delivery-value {
-  display: block;
-  margin-top: 0.3rem;
-  font-size: 1.2rem;
-  font-weight: 700;
-}
-
 .admin-reputation-grid {
   gap: 1rem;
 }
@@ -1791,50 +1765,6 @@ footer {
   }
 }
 
-.insights-initiatives-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-  margin: 0.55rem 0 0.75rem 0;
-}
-
-.insights-initiatives-search {
-  flex: 1 1 260px;
-  min-width: 220px;
-}
-
-.insights-initiatives-state {
-  flex: 0 0 190px;
-  min-width: 160px;
-}
-
-.insights-initiatives-sort {
-  flex: 0 0 190px;
-  min-width: 160px;
-}
-
-.insights-initiatives-window {
-  flex: 0 0 180px;
-  min-width: 150px;
-}
-
-.insights-initiatives-count {
-  margin: 0;
-  white-space: nowrap;
-}
-
-.insights-event-presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.insights-event-preset {
-  font-size: 0.75rem;
-  padding: 0.35rem 0.55rem;
-}
-
 .admin-nav-strip {
   gap: 0.45rem;
 }
@@ -1865,16 +1795,6 @@ footer {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-}
-
-.cfp-insights-box {
-  margin-top: 0.6rem;
-  border: 1px solid rgba(var(--white-rgb), 0.12);
-  border-radius: var(--radius-sm);
-  background: rgba(var(--white-rgb), 0.02);
-  padding: 0.55rem 0.65rem;
-  font-size: 0.84rem;
-  line-height: 1.42;
 }
 
 .cfp-stats-grid {

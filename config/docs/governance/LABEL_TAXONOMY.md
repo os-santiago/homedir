@@ -61,7 +61,7 @@ Signals for external contributors and automation.
 |-------|-------|-------------|-------------|
 | `good first issue` | `#7057ff` | Good for newcomers | Well-defined, low risk, mentorship available |
 | `help wanted` | `#008672` | Extra attention needed | Expertise gap, blocker, seeking collaborator |
-| `wos-review` | `#7057ff` | Trigger WOS delegation | Issue should be routed to Workspace OS for automated triage |
+| `wos-review` | `#7057ff` | Deprecated (no automation) | WOS delegation was removed in #1613; do not apply, candidate for deletion |
 
 **Deprecated**: `buen primer issue` (ES), `Se necesita ayuda` (ES) - removed from the repository on 2026-08-11, see migration table
 
@@ -213,9 +213,8 @@ canonical equivalent and posts a comment summarizing the migration.
 
 ### For Automation
 
-1. **wos-review**: Issues with this label are automatically routed to Workspace OS for AI-driven triage
-2. **good first issue**: Promoted in contributor documentation and issue lists
-3. **priority:P0/P1**: Trigger alerts to on-call rotation (when implemented)
+1. **good first issue**: Promoted in contributor documentation and issue lists
+2. **priority:P0/P1**: Trigger alerts to on-call rotation (when implemented)
 
 ## Label Naming Conventions
 

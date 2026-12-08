@@ -53,14 +53,6 @@
         <p class="form-hint">{i18n:admin_observability_loading}</p>
       </div>
     </article>
-
-    <article class="section-card admin-observability-card admin-observability-card--full">
-      <p class="section-subtitle">{i18n:admin_observability_delivery_desc}</p>
-      <h2>{i18n:admin_observability_delivery_title}</h2>
-      <div id="observabilityDelivery" class="admin-observability-delivery">
-        <p class="form-hint">{i18n:admin_observability_loading}</p>
-      </div>
-    </article>
   </div>
 </div>
 
@@ -103,15 +95,7 @@
      data-no-heat="{i18n:admin_observability_js_no_heat}"
      data-no-actions="{i18n:admin_observability_js_no_actions}"
      data-no-friction="{i18n:admin_observability_js_no_friction}"
-     data-healthy="{i18n:admin_observability_js_healthy}"
-     data-stale="{i18n:admin_observability_js_stale}"
      data-last-seen="{i18n:admin_observability_js_last_seen}"
-     data-events-last24="{i18n:admin_observability_js_events_last24}"
-     data-active-initiatives-last24="{i18n:admin_observability_js_active_initiatives_last24}"
-     data-prod-success-week="{i18n:admin_observability_js_prod_success_7d}"
-     data-pr-validation-week="{i18n:admin_observability_js_pr_validation_7d}"
-     data-freshness="{i18n:admin_observability_js_freshness}"
-     data-minutes-since-last="{i18n:admin_observability_js_minutes_since_last}"
      data-high="{i18n:admin_observability_js_severity_high}"
      data-watch="{i18n:admin_observability_js_severity_watch}"
      style="display:none"></div>
@@ -122,7 +106,6 @@
     const heatmapEl = document.getElementById('observabilityHeatmap');
     const hotActionsEl = document.getElementById('observabilityHotActions');
     const frictionEl = document.getElementById('observabilityFriction');
-    const deliveryEl = document.getElementById('observabilityDelivery');
     const refreshBtn = document.getElementById('observabilityRefreshBtn');
     const i18n = document.getElementById('observabilityI18n')?.dataset || {};
     const labels = JSON.parse(document.getElementById('observabilityLabels')?.textContent || '{}');
@@ -246,29 +229,6 @@
       ).join('');
     }
 
-    function renderDelivery(data) {
-      const pulse = data.deliveryPulse || {};
-      const freshness = pulse.stale ? i18n.stale : i18n.healthy;
-      deliveryEl.innerHTML =
-        '<article class="admin-observability-kpi">' +
-          '<span class="admin-observability-kpi-label">' + i18n.eventsLast24 + '</span>' +
-          '<strong class="admin-observability-kpi-value">' + (pulse.eventsLast24Hours ?? 0) + '</strong>' +
-        '</article>' +
-        '<article class="admin-observability-kpi">' +
-          '<span class="admin-observability-kpi-label">' + i18n.activeInitiativesLast24 + '</span>' +
-          '<strong class="admin-observability-kpi-value">' + (pulse.activeInitiativesLast24Hours ?? 0) + '</strong>' +
-        '</article>' +
-        '<article class="admin-observability-kpi">' +
-          '<span class="admin-observability-kpi-label">' + i18n.prodSuccessWeek + '</span>' +
-          '<strong class="admin-observability-kpi-value">' + (pulse.productionSuccessRatePctLast7Days == null ? '—' : (pulse.productionSuccessRatePctLast7Days + '%')) + '</strong>' +
-        '</article>' +
-        '<article class="admin-observability-kpi">' +
-          '<span class="admin-observability-kpi-label">' + i18n.prValidationWeek + '</span>' +
-          '<strong class="admin-observability-kpi-value">' + (pulse.prValidationSuccessRatePctLast7Days == null ? '—' : (pulse.prValidationSuccessRatePctLast7Days + '%')) + '</strong>' +
-          '<small class="admin-observability-kpi-note">' + i18n.freshness + ': ' + freshness + (pulse.minutesSinceLastEvent == null ? '' : (' · ' + pulse.minutesSinceLastEvent + 'm')) + '</small>' +
-        '</article>';
-    }
-
     async function loadDashboard() {
       try {
         const response = await fetch('/api/private/admin/observability/dashboard?hours=24', { headers: { Accept: 'application/json' } });
@@ -280,14 +240,12 @@
         renderHeatmap(payload);
         renderHotActions(payload);
         renderFriction(payload);
-        renderDelivery(payload);
       } catch (error) {
         const message = error && error.message ? error.message : (i18n.requestFailed || 'Request failed');
         summaryEl.innerHTML = '<p class="form-hint" style="color:var(--color-danger, #ff8b8b);">' + message + '</p>';
         heatmapEl.innerHTML = '';
         hotActionsEl.innerHTML = '';
         frictionEl.innerHTML = '';
-        deliveryEl.innerHTML = '';
       }
     }
 

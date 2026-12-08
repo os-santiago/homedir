@@ -29,13 +29,6 @@ public class AdminViewAccessTest {
     given()
         .accept(MediaType.APPLICATION_JSON)
         .when()
-        .get("/api/private/admin/insights/status")
-        .then()
-        .statusCode(200);
-
-    given()
-        .accept(MediaType.APPLICATION_JSON)
-        .when()
         .get("/api/private/admin/observability/dashboard")
         .then()
         .statusCode(200);
@@ -50,19 +43,6 @@ public class AdminViewAccessTest {
   @Test
   @TestSecurity(user = "viewer@example.org")
   public void viewerCannotRunBackofficeMutations() {
-    given()
-        .contentType(MediaType.APPLICATION_JSON)
-        .body(
-            Map.of(
-                "initiativeId", "viewer-blocked",
-                "title", "Blocked",
-                "definitionStartedAt", "2026-03-01T00:00:00Z",
-                "metadata", Map.of()))
-        .when()
-        .post("/api/private/admin/insights/initiatives/start")
-        .then()
-        .statusCode(403);
-
     given()
         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
         .formParam("name", "Viewer")

@@ -5,16 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.scanales.homedir.TestDataDir;
-import com.scanales.homedir.insights.DevelopmentInsightsLedgerService;
 import com.scanales.homedir.service.UsageMetricsService;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import jakarta.inject.Inject;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -23,8 +20,6 @@ import org.junit.jupiter.api.Test;
 class AdminObservabilityApiResourceTest {
 
   @Inject UsageMetricsService usageMetricsService;
-
-  @Inject DevelopmentInsightsLedgerService insightsLedgerService;
 
   @BeforeEach
   void setUp() {
@@ -39,7 +34,7 @@ class AdminObservabilityApiResourceTest {
 
   @Test
   @TestSecurity(user = "sergio.canales.e@gmail.com")
-  void dashboardCombinesUsageAndInsightsSignals() {
+  void dashboardSummarizesUsageSignals() {
     usageMetricsService.recordPageView("/comunidad", "session-a", "Mozilla/5.0");
     usageMetricsService.recordPageView("/eventos", "session-b", "Mozilla/5.0");
     usageMetricsService.recordPageView(
@@ -50,15 +45,6 @@ class AdminObservabilityApiResourceTest {
     usageMetricsService.recordFunnelStep("community_vote");
     usageMetricsService.recordFunnelStep("cfp_submit");
     usageMetricsService.recordFunnelStep("volunteer_submit");
-
-    String initiativeId = "obs-" + UUID.randomUUID();
-    insightsLedgerService.startInitiative(
-        initiativeId,
-        "Business Observability Test",
-        Instant.now().minusSeconds(3600).toString(),
-        Map.of("source", "test"));
-    insightsLedgerService.append(initiativeId, "PR_VALIDATION_PASSED", Map.of("source", "test"));
-    insightsLedgerService.append(initiativeId, "PRODUCTION_VERIFIED", Map.of("source", "test"));
 
     Map<String, Object> payload =
         given()
@@ -72,10 +58,7 @@ class AdminObservabilityApiResourceTest {
 
     assertTrue(((Number) payload.get("interactionsLastWindow")).longValue() >= 3L);
     assertTrue(((Number) payload.get("activeModules")).longValue() >= 2L);
-    assertTrue(payload.get("deliveryPulse") instanceof Map);
-    Map<?, ?> deliveryPulse = (Map<?, ?>) payload.get("deliveryPulse");
-    assertTrue(((Number) deliveryPulse.get("eventsLast24Hours")).longValue() >= 1L);
-    assertTrue(((Number) deliveryPulse.get("activeInitiativesLast24Hours")).longValue() >= 1L);
+    assertFalse(payload.containsKey("deliveryPulse"));
     assertTrue(payload.get("heatmap") instanceof List);
     @SuppressWarnings("unchecked")
     List<Map<String, Object>> heatmap = (List<Map<String, Object>>) payload.get("heatmap");

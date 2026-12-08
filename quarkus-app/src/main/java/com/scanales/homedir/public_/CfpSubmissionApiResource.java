@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.scanales.homedir.cfp.CfpConfigService;
 import com.scanales.homedir.cfp.CfpEventConfig;
 import com.scanales.homedir.cfp.CfpEventConfigService;
-import com.scanales.homedir.cfp.CfpInsightsService;
 import com.scanales.homedir.cfp.CfpPanelist;
 import com.scanales.homedir.cfp.CfpPanelistStatus;
 import com.scanales.homedir.cfp.CfpPresentationAsset;
@@ -70,7 +69,6 @@ public class CfpSubmissionApiResource {
   @Inject SpeakerService speakerService;
   @Inject UsageMetricsService metrics;
   @Inject GamificationService gamificationService;
-  @Inject CfpInsightsService cfpInsightsService;
   @Inject SecurityIdentity identity;
   @Inject EventOperationsService eventOperationsService;
   @Inject UserProfileService userProfileService;
@@ -112,7 +110,6 @@ public class CfpSubmissionApiResource {
       metrics.recordFunnelStep("cfp.submission.create");
       metrics.recordFunnelStep("cfp_submit");
       gamificationService.award(primaryUserId, GamificationActivity.CFP_SUBMIT, eventId);
-      cfpInsightsService.recordSubmissionCreated(submission);
       return Response.status(Response.Status.CREATED)
           .entity(new SubmissionResponse(toViewerView(submission, userIds)))
           .build();
@@ -645,7 +642,6 @@ public class CfpSubmissionApiResource {
         updated = safeRefreshPanelists(eventId, updated);
         applyAcceptedPublicationSideEffects(updated);
       }
-      cfpInsightsService.recordStatusChange(existing.get(), updated);
       return Response.ok(new SubmissionResponse(toAdminView(updated))).build();
     } catch (CfpSubmissionService.NotFoundException e) {
       return Response.status(Response.Status.NOT_FOUND)
@@ -847,7 +843,6 @@ public class CfpSubmissionApiResource {
               currentUserId().orElse("admin"),
               request.note(),
               request.expectedUpdatedAt());
-      cfpInsightsService.recordRatingUpdated(updated);
       return Response.ok(new SubmissionResponse(toAdminView(updated))).build();
     } catch (CfpSubmissionService.NotFoundException e) {
       return Response.status(Response.Status.NOT_FOUND)
@@ -1137,7 +1132,6 @@ public class CfpSubmissionApiResource {
     // Set all speakers on the talk
     talk.setSpeakers(allSpeakers);
     speakerService.saveTalk(speakerId, talk);
-    cfpInsightsService.recordPromoted(submission, speakerId, talkId);
 
     return Response.ok(new PromoteResponse(speakerId, talkId, createdSpeaker, createdTalk)).build();
   }

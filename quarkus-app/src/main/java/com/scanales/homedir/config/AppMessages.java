@@ -1534,33 +1534,6 @@ public interface AppMessages {
   @Message("Export CSV")
   String events_cfp_admin_queue_export();
 
-  @Message("CFP insights")
-  String events_cfp_admin_insights_title();
-
-  @Message("Loading CFP insights...")
-  String events_cfp_admin_insights_loading();
-
-  @Message("No automatic insights data available yet for this CFP initiative.")
-  String events_cfp_admin_insights_missing();
-
-  @Message("Initiative:")
-  String events_cfp_admin_insights_initiative();
-
-  @Message("State:")
-  String events_cfp_admin_insights_state();
-
-  @Message("Events:")
-  String events_cfp_admin_insights_events();
-
-  @Message("Last type:")
-  String events_cfp_admin_insights_last_type();
-
-  @Message("Last update:")
-  String events_cfp_admin_insights_last_update();
-
-  @Message("Open insights")
-  String events_cfp_admin_insights_open();
-
   @Message("Total")
   String events_cfp_admin_stat_total();
 
@@ -5238,9 +5211,6 @@ public interface AppMessages {
   @Message("Back to board")
   String community_member_back_to_board();
 
-  @Message("Development insights")
-  String admin_insights_nav_label();
-
   @Message("Admin panel · Homedir")
   String admin_hub_page_title();
 
@@ -5318,12 +5288,6 @@ public interface AppMessages {
 
   @Message("Delete all metrics data? This action cannot be undone.")
   String admin_metrics_reset_confirm();
-
-  @Message("Insights")
-  String admin_hub_action_insights_title();
-
-  @Message("Inspect delivery initiatives and lead-time evolution.")
-  String admin_hub_action_insights_desc();
 
   @Message("Business observability")
   String admin_hub_action_observability_title();
@@ -5838,18 +5802,6 @@ public interface AppMessages {
   @Message("Clear")
   String admin_reputation_js_observation_clear();
 
-  @Message("Development Insights · Homedir")
-  String admin_insights_title();
-
-  @Message("Admin")
-  String admin_insights_subtitle();
-
-  @Message("Development Insights")
-  String admin_insights_heading();
-
-  @Message("Back to panel")
-  String admin_insights_back_to_panel();
-
   @Message("Business Observability · Homedir")
   String admin_observability_page_title();
 
@@ -5905,12 +5857,6 @@ public interface AppMessages {
   @Message("Modules with activity that is not converting into key actions.")
   String admin_observability_friction_desc();
 
-  @Message("Delivery pulse")
-  String admin_observability_delivery_title();
-
-  @Message("Cross-check runtime user activity with development insights freshness.")
-  String admin_observability_delivery_desc();
-
   @Message("Request failed")
   String admin_observability_js_request_failed();
 
@@ -5923,32 +5869,8 @@ public interface AppMessages {
   @Message("No friction signals right now.")
   String admin_observability_js_no_friction();
 
-  @Message("healthy")
-  String admin_observability_js_healthy();
-
-  @Message("stale")
-  String admin_observability_js_stale();
-
   @Message("Last seen")
   String admin_observability_js_last_seen();
-
-  @Message("Events (24h)")
-  String admin_observability_js_events_last24();
-
-  @Message("Active initiatives (24h)")
-  String admin_observability_js_active_initiatives_last24();
-
-  @Message("Production success (7d)")
-  String admin_observability_js_prod_success_7d();
-
-  @Message("PR validation success (7d)")
-  String admin_observability_js_pr_validation_7d();
-
-  @Message("Freshness")
-  String admin_observability_js_freshness();
-
-  @Message("Minutes since last delivery event")
-  String admin_observability_js_minutes_since_last();
 
   @Message("high")
   String admin_observability_js_severity_high();
@@ -6030,311 +5952,6 @@ public interface AppMessages {
 
   @Message("Reward purchased")
   String admin_observability_action_economy_purchase();
-
-  @Message("Ledger status")
-  String admin_insights_ledger_status_title();
-
-  @Message("Loading...")
-  String admin_insights_loading();
-
-  @Message("Refresh")
-  String admin_insights_refresh();
-
-  @Message("Export CSV")
-  String admin_insights_export_csv();
-
-  @Message("Start initiative")
-  String admin_insights_start_initiative_title();
-
-  @Message("initiative-id")
-  String admin_insights_initiative_id_placeholder();
-
-  @Message("Title")
-  String admin_insights_initiative_title_placeholder();
-
-  @Message("Definition start (ISO, optional)")
-  String admin_insights_started_at_placeholder();
-
-  @Message("Start")
-  String admin_insights_start();
-
-  @Message("Append event")
-  String admin_insights_append_event_title();
-
-  @Message("initiative-id")
-  String admin_insights_event_initiative_placeholder();
-
-  @Message("Event type (e.g. PR_OPENED)")
-  String admin_insights_event_type_placeholder();
-
-  @Message(
-      "Use standard types for cleaner analytics (PR_OPENED, PR_MERGED, PR_VALIDATION_PASSED, PRODUCTION_VERIFIED).")
-  String admin_insights_event_type_hint();
-
-  @Message("Metadata: pr (optional)")
-  String admin_insights_event_pr_placeholder();
-
-  @Message("Metadata: sha (optional)")
-  String admin_insights_event_sha_placeholder();
-
-  @Message("Append event")
-  String admin_insights_append();
-
-  @Message("Automatic tracking mode")
-  String admin_insights_auto_mode_title();
-
-  @Message(
-      "Insights events are captured automatically from product flows and delivery pipelines. Manual append is disabled.")
-  String admin_insights_auto_mode_desc();
-
-  @Message("Initiatives")
-  String admin_insights_initiatives_title();
-
-  @Message("Request failed")
-  String admin_insights_js_request_failed();
-
-  @Message("yes")
-  String admin_insights_js_yes();
-
-  @Message("no")
-  String admin_insights_js_no();
-
-  @Message("n/a")
-  String admin_insights_js_na();
-
-  @Message("Enabled")
-  String admin_insights_js_status_enabled();
-
-  @Message("Ledger")
-  String admin_insights_js_status_ledger();
-
-  @Message("Events")
-  String admin_insights_js_status_events();
-
-  @Message("Initiatives")
-  String admin_insights_js_status_initiatives();
-
-  @Message("Started initiatives")
-  String admin_insights_js_status_started();
-
-  @Message("Merged initiatives")
-  String admin_insights_js_status_merged();
-
-  @Message("Production verified")
-  String admin_insights_js_status_prod_verified();
-
-  @Message("Open initiatives aging > 7d")
-  String admin_insights_js_status_aging_open_7d();
-
-  @Message("Open initiatives aging > 30d")
-  String admin_insights_js_status_aging_open_30d();
-
-  @Message("Open initiatives stalled > 7d (no events)")
-  String admin_insights_js_status_stalled_open_7d();
-
-  @Message("Open initiatives stalled > 30d (no events)")
-  String admin_insights_js_status_stalled_open_30d();
-
-  @Message("Average lead to merge")
-  String admin_insights_js_status_avg_merge();
-
-  @Message("Average lead to production")
-  String admin_insights_js_status_avg_prod();
-
-  @Message("Events (last 24h)")
-  String admin_insights_js_status_events_last_24h();
-
-  @Message("Events (previous 24h)")
-  String admin_insights_js_status_events_previous_24h();
-
-  @Message("Event trend vs previous 24h")
-  String admin_insights_js_status_events_trend_24h();
-
-  @Message("Active initiatives (last 24h)")
-  String admin_insights_js_status_active_initiatives_24h();
-
-  @Message("PR validations passed")
-  String admin_insights_js_status_pr_validation_passed();
-
-  @Message("PR validations failed")
-  String admin_insights_js_status_pr_validation_failed();
-
-  @Message("PR validation success rate")
-  String admin_insights_js_status_pr_validation_success_rate();
-
-  @Message("Production releases failed")
-  String admin_insights_js_status_prod_release_failed();
-
-  @Message("Production success rate")
-  String admin_insights_js_status_prod_success_rate();
-
-  @Message("PR validations passed (last 7d)")
-  String admin_insights_js_status_pr_validation_passed_7d();
-
-  @Message("PR validations failed (last 7d)")
-  String admin_insights_js_status_pr_validation_failed_7d();
-
-  @Message("PR validation success rate (last 7d)")
-  String admin_insights_js_status_pr_validation_success_rate_7d();
-
-  @Message("Production verified (last 7d)")
-  String admin_insights_js_status_prod_verified_7d();
-
-  @Message("Production releases failed (last 7d)")
-  String admin_insights_js_status_prod_release_failed_7d();
-
-  @Message("Production success rate (last 7d)")
-  String admin_insights_js_status_prod_success_rate_7d();
-
-  @Message("Events (last 7d)")
-  String admin_insights_js_status_events_last_7d();
-
-  @Message("Events (previous 7d)")
-  String admin_insights_js_status_events_previous_7d();
-
-  @Message("Event trend vs previous 7d")
-  String admin_insights_js_status_events_trend();
-
-  @Message("Active initiatives (last 7d)")
-  String admin_insights_js_status_active_initiatives_7d();
-
-  @Message("Events (last 30d)")
-  String admin_insights_js_status_events_last_30d();
-
-  @Message("Events (previous 30d)")
-  String admin_insights_js_status_events_previous_30d();
-
-  @Message("Event trend vs previous 30d")
-  String admin_insights_js_status_events_trend_30d();
-
-  @Message("Active initiatives (last 30d)")
-  String admin_insights_js_status_active_initiatives_30d();
-
-  @Message("Top event types (last 7d)")
-  String admin_insights_js_status_top_event_types_7d();
-
-  @Message("No recent event types")
-  String admin_insights_js_no_top_event_types();
-
-  @Message("Minutes since last event")
-  String admin_insights_js_status_minutes_since_last();
-
-  @Message("Freshness status")
-  String admin_insights_js_status_freshness();
-
-  @Message("healthy")
-  String admin_insights_js_status_freshness_healthy();
-
-  @Message("stale")
-  String admin_insights_js_status_freshness_stale();
-
-  @Message("min")
-  String admin_insights_js_minutes_suffix();
-
-  @Message("Last event")
-  String admin_insights_js_status_last_event();
-
-  @Message("Compactions")
-  String admin_insights_js_status_compactions();
-
-  @Message("Load errors")
-  String admin_insights_js_status_load_errors();
-
-  @Message("Write errors")
-  String admin_insights_js_status_write_errors();
-
-  @Message("h")
-  String admin_insights_js_hours_suffix();
-
-  @Message("No initiatives yet.")
-  String admin_insights_js_no_initiatives();
-
-  @Message("Load 50 more")
-  String admin_insights_js_load_more();
-
-  @Message("All initiatives loaded")
-  String admin_insights_js_all_loaded();
-
-  @Message("Initiative")
-  String admin_insights_js_table_initiative();
-
-  @Message("Title")
-  String admin_insights_js_table_title();
-
-  @Message("State")
-  String admin_insights_js_table_state();
-
-  @Message("Events")
-  String admin_insights_js_table_events();
-
-  @Message("Lead to merge (h)")
-  String admin_insights_js_table_lead_merge();
-
-  @Message("Lead to production (h)")
-  String admin_insights_js_table_lead_prod();
-
-  @Message("Last type")
-  String admin_insights_js_table_last_type();
-
-  @Message("Last update")
-  String admin_insights_js_table_last_update();
-
-  @Message("active")
-  String admin_insights_js_state_active();
-
-  @Message("Initiative started.")
-  String admin_insights_js_started();
-
-  @Message("Could not start initiative.")
-  String admin_insights_js_could_not_start();
-
-  @Message("Event appended.")
-  String admin_insights_js_appended();
-
-  @Message("Could not append event.")
-  String admin_insights_js_could_not_append();
-
-  @Message("Event type is invalid. Use only A-Z, 0-9 and underscore.")
-  String admin_insights_js_event_type_invalid();
-
-  @Message("Search initiatives by id, title, or state")
-  String admin_insights_initiatives_search_placeholder();
-
-  @Message("All states")
-  String admin_insights_initiatives_state_all();
-
-  @Message("Open only")
-  String admin_insights_initiatives_state_open();
-
-  @Message("Completed only")
-  String admin_insights_initiatives_state_completed();
-
-  @Message("Recent activity")
-  String admin_insights_initiatives_sort_recent();
-
-  @Message("Oldest activity")
-  String admin_insights_initiatives_sort_oldest();
-
-  @Message("Most events")
-  String admin_insights_initiatives_sort_most_events();
-
-  @Message("All time")
-  String admin_insights_initiatives_window_all();
-
-  @Message("Last 7 days")
-  String admin_insights_initiatives_window_7d();
-
-  @Message("Last 30 days")
-  String admin_insights_initiatives_window_30d();
-
-  @Message("Shown")
-  String admin_insights_js_shown_label();
-
-  @Message("Total")
-  String admin_insights_js_total_label();
-
-  @Message("No initiatives match the current filter.")
-  String admin_insights_js_no_filtered_initiatives();
 
   @Message("Reputation snapshot")
   String public_profile_reputation_title();

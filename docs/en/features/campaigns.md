@@ -20,7 +20,6 @@ same ADEV discipline used to build the platform itself.
    - channel auto-publish only after production validation
 2. Drafts may only use real product data:
    - releases/runtime version
-   - insights and delivery activity
    - metrics and business observability
    - events, community, challenges, rewards
 3. No fabricated numbers, roadmap claims, or success statements.
@@ -40,7 +39,6 @@ same ADEV discipline used to build the platform itself.
 
 ## Data Sources
 
-- `Development Insights`
 - `Metrics`
 - `Business Observability`
 - `Community Picks`

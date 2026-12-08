@@ -37,9 +37,9 @@ Homedir is a Quarkus-based community platform for DevRel/Open Source initiatives
 - `scripts/`: shared CI/ops scripts (versioning, tests, i18n validation).
 - `deployment/`: deployment and orchestration assets.
 - `modules/`: optional modular prototypes/proposals.
-- `src/`: support tooling (e.g., Python worker).
+- `src/`: standalone bounty-hunters browser script and its test.
 - `tests/`: Playwright E2E and JS unit tests.
-- `tools/community-curator/`: curated content generation and deployment tooling.
+- `tools/`: `homedir-cli` (CLI and MCP server) and `load-test` (capacity probe).
 
 ## Getting Started
 

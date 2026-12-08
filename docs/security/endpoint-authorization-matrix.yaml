@@ -1,6 +1,6 @@
 # Endpoint Authorization Matrix
 # Generated for Issue #854 - Endpoint Authorization Audit
-# Total endpoints analyzed: 255
+# Total endpoints analyzed: 247
 # Total files analyzed: 74
 #
 # Risk Levels:
@@ -12,18 +12,6 @@
 #   LECTURA_PUBLICA: Public read operations
 
 endpoints:
-- route: /api/internal/insights/events
-  method: POST
-  security: NONE
-  risk: CRITICAL_ADMIN_UNPROTECTED
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/InternalInsightsIngestResource.java
-  method_name: appendEvent
-- route: /api/internal/insights/initiatives/start
-  method: POST
-  security: NONE
-  risk: CRITICAL_ADMIN_UNPROTECTED
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/InternalInsightsIngestResource.java
-  method_name: startInitiative
 - route: /private/github/callback
   method: GET
   security: NONE
@@ -348,18 +336,6 @@ endpoints:
   risk: ESCRITURA_USUARIO
   source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventOperationsApiResource.java
   method_name: upsertStaff
-- route: /api/private/admin/insights/events
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminInsightsApiResource.java
-  method_name: appendEvent
-- route: /api/private/admin/insights/initiatives/start
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminInsightsApiResource.java
-  method_name: startInitiative
 - route: /private/admin/backup/upload
   method: POST
   security: '@Authenticated'
@@ -786,24 +762,6 @@ endpoints:
   risk: LECTURA_AUTENTICADA
   source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventOperationsApiResource.java
   method_name: listStaff
-- route: /api/private/admin/insights/initiatives
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminInsightsApiResource.java
-  method_name: initiatives
-- route: /api/private/admin/insights/initiatives/export.csv
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminInsightsApiResource.java
-  method_name: exportInitiativesCsv
-- route: /api/private/admin/insights/status
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminInsightsApiResource.java
-  method_name: status
 - route: /api/private/admin/observability/dashboard
   method: GET
   security: '@Authenticated'
@@ -942,12 +900,6 @@ endpoints:
   risk: LECTURA_AUTENTICADA
   source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminResource.java
   method_name: guide
-- route: /private/admin/insights/private/admin/insights
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminInsightsResource.java
-  method_name: index
 - route: /private/admin/metrics
   method: GET
   security: '@Authenticated'

@@ -18,10 +18,9 @@ Intake → Validation → Classification → Prioritization → Assignment → W
 **SLA**: First response within 24 hours (business days)
 
 **Actions**:
-1. Auto-apply `wos-review` label to trigger AI-assisted initial assessment
-2. Triage lead reviews new issues daily at 09:00 local time
-3. Acknowledge receipt with comment: "Thank you for opening this issue. We'll review and classify it shortly."
-4. Check for duplicates using GitHub search and Codex system
+1. Triage lead reviews new issues daily at 09:00 local time
+2. Acknowledge receipt with comment: "Thank you for opening this issue. We'll review and classify it shortly."
+3. Check for duplicates using GitHub search and Codex system
 
 **Outputs**:
 - Issue acknowledged

@@ -11,7 +11,6 @@ import com.scanales.homedir.util.PaginationGuardrails;
 import com.scanales.homedir.volunteers.VolunteerApplication;
 import com.scanales.homedir.volunteers.VolunteerApplicationService;
 import com.scanales.homedir.volunteers.VolunteerApplicationStatus;
-import com.scanales.homedir.volunteers.VolunteerInsightsService;
 import com.scanales.homedir.volunteers.VolunteerLoungeMessage;
 import com.scanales.homedir.volunteers.VolunteerLoungeMessageType;
 import com.scanales.homedir.volunteers.VolunteerLoungeService;
@@ -51,7 +50,6 @@ public class VolunteerLoungeApiResource {
   @Inject SecurityIdentity identity;
   @Inject UsageMetricsService metrics;
   @Inject GamificationService gamificationService;
-  @Inject VolunteerInsightsService volunteerInsightsService;
 
   @GET
   public Response list(
@@ -111,7 +109,6 @@ public class VolunteerLoungeApiResource {
       metrics.recordFunnelStep("volunteer.lounge.post");
       metrics.recordFunnelStep("volunteer_lounge_post");
       gamificationService.award(primaryUserId, GamificationActivity.VOLUNTEER_LOUNGE_POST, eventId);
-      volunteerInsightsService.recordLoungePost(created);
       return Response.status(Response.Status.CREATED)
           .entity(new VolunteerLoungeMutationResponse(toItem(created)))
           .build();
@@ -193,7 +190,6 @@ public class VolunteerLoungeApiResource {
               null,
               VolunteerLoungeMessageType.ANNOUNCEMENT);
       metrics.recordFunnelStep("volunteer.lounge.announcement");
-      volunteerInsightsService.recordLoungeAnnouncement(created);
       return Response.status(Response.Status.CREATED)
           .entity(new VolunteerLoungeMutationResponse(toItem(created)))
           .build();
