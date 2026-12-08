@@ -55,6 +55,9 @@ jobs:
         with:
           fetch-depth: 0 # Required for changelog/version calc
 
+      - name: Prefetch Maven wrapper jar
+        uses: ./.github/actions/maven-wrapper-jar
+
       - name: Pipeline Health Gate
         id: health_gate
         if: ${{ !inputs.skip_health_gate }}
