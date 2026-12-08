@@ -6,6 +6,9 @@ import java.util.Map;
 
 public final class ChallengeCatalog {
 
+  // "event-explorer" was retired with the events module (#1610). Its stored progress stays in the
+  // challenge snapshot and rewards already granted are untouched, but it is no longer listed.
+
   private static final List<ChallengeDefinition> DEFINITIONS =
       List.of(
           new ChallengeDefinition(
@@ -17,15 +20,6 @@ public final class ChallengeCatalog {
                   "community_vote", 3,
                   "community_board_members_view", 1,
                   "board_profile_open", 1)),
-          new ChallengeDefinition(
-              "event-explorer",
-              "Event Explorer",
-              "Navigate an event, inspect the agenda, and open a talk.",
-              35,
-              Map.of(
-                  "event_view", 1,
-                  "agenda_view", 1,
-                  "talk_view", 1)),
           new ChallengeDefinition(
               "open-source-identity",
               "Open Source Identity",

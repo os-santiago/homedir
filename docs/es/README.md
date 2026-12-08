@@ -28,11 +28,6 @@ El idioma canonico para mantenimiento es **ingles**.
 - [Economy Module (stub)](community/economy-module.md)
 - [Hoja de ruta de insignias para contribuidores](community/community-contributor-badges-roadmap.md)
 
-## Eventos
-
-- [CFP Resilience (stub)](events/cfp-resilience.md)
-- [Modulo de Voluntarios (stub)](events/volunteers-module.md)
-
 ## Desarrollo
 
 - [Formatting](development/formatting.md)
@@ -57,9 +52,7 @@ El idioma canonico para mantenimiento es **ingles**.
 ## Funcionalidades
 
 - [Area de admin](features/admin-area.md)
-- [Descubrimiento y registro de eventos](features/event-discovery-registration.md)
 - [Login con Google](features/google-sign-in.md)
-- [Importacion de eventos](features/import-events.md)
 - [Campaigns Module (stub)](features/campaigns.md)
 - [Reputation Hub Roadmap (espejo)](features/reputation-hub-roadmap.md)
 - [Metricas](features/metrics.md)
@@ -71,7 +64,6 @@ El idioma canonico para mantenimiento es **ingles**.
 - [Style System](ui/style-system.md)
 - [Nav Accessibility](ui/nav-accessibility.md)
 - [Mobile Upgrade](ui/mobile-upgrade.md)
-- [Home Sections](ui/home-sections.md)
 - [Arquitectura UI](ui/architecture.md)
 - [Design Tokens](ui/design-tokens.md)
 - [Checklist de regresion](ui/regression-checklist.md)
@@ -88,5 +80,3 @@ El idioma canonico para mantenimiento es **ingles**.
 - [Frontend Server Side](07-frontend-server-side.md)
 - [Product User Experience](product-user-experience.md)
 - [Prompt Dashboard Metrics MVP](prompt-dashboard-metrics-mvp.md)
-- [User Data](user-data.md)
-- [Task: Event Break Notifications](tasks/event-break-notifications.md)

@@ -1,6 +1,6 @@
 # Endpoint Authorization Matrix
 # Generated for Issue #854 - Endpoint Authorization Audit
-# Total endpoints analyzed: 255
+# Total endpoints analyzed: 156
 # Total files analyzed: 74
 #
 # Risk Levels:
@@ -78,18 +78,6 @@ endpoints:
   risk: ESCRITURA_ADMIN
   source: quarkus-app/src/main/java/io/homedir/notifications/global/AdminNotificationResource.java
   method_name: broadcast
-- route: /admin/api/notifications/sim/dry-run
-  method: POST
-  security: '@RolesAllowed("admin")'
-  risk: ESCRITURA_ADMIN
-  source: quarkus-app/src/main/java/io/homedir/notifications/global/NotificationSimulationResource.java
-  method_name: dryRun
-- route: /admin/api/notifications/sim/execute
-  method: POST
-  security: '@RolesAllowed("admin")'
-  risk: ESCRITURA_ADMIN
-  source: quarkus-app/src/main/java/io/homedir/notifications/global/NotificationSimulationResource.java
-  method_name: execute
 - route: /admin/api/notifications/{id}
   method: DELETE
   security: '@RolesAllowed("admin")'
@@ -180,174 +168,6 @@ endpoints:
   risk: ESCRITURA_USUARIO
   source: quarkus-app/src/main/java/com/scanales/homedir/public_/EconomyApiResource.java
   method_name: purchase
-- route: /api/events/{eventId}/agenda/config
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/EventAgendaApiResource.java
-  method_name: updateConfig
-- route: /api/events/{eventId}/cfp/submissions/api/events/{eventId}/cfp/submissions
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: create
-- route: /api/events/{eventId}/cfp/submissions/config
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: updateSubmissionConfig
-- route: /api/events/{eventId}/cfp/submissions/event-config
-  method: DELETE
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: clearEventSubmissionConfig
-- route: /api/events/{eventId}/cfp/submissions/event-config
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: updateEventSubmissionConfig
-- route: /api/events/{eventId}/cfp/submissions/publish-results
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: publishResults
-- route: /api/events/{eventId}/cfp/submissions/storage/repair
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: repairStorage
-- route: /api/events/{eventId}/cfp/submissions/{id}
-  method: DELETE
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: deleteMine
-- route: /api/events/{eventId}/cfp/submissions/{id}/delivery
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: updateDeliveryPlan
-- route: /api/events/{eventId}/cfp/submissions/{id}/panelists
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: updatePanelists
-- route: /api/events/{eventId}/cfp/submissions/{id}/presentation
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: uploadPresentation
-- route: /api/events/{eventId}/cfp/submissions/{id}/promote
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: promoteAcceptedSubmission
-- route: /api/events/{eventId}/cfp/submissions/{id}/rating
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: updateRating
-- route: /api/events/{eventId}/cfp/submissions/{id}/status
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: updateStatus
-- route: /api/events/{eventId}/volunteers/lounge
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/VolunteerLoungeApiResource.java
-  method_name: create
-- route: /api/events/{eventId}/volunteers/lounge/announcements
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/VolunteerLoungeApiResource.java
-  method_name: createAnnouncement
-- route: /api/events/{eventId}/volunteers/lounge/announcements/{id}
-  method: DELETE
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/VolunteerLoungeApiResource.java
-  method_name: deleteAnnouncement
-- route: /api/events/{eventId}/volunteers/submissions/api/events/{eventId}/volunteers/submissions
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/VolunteerSubmissionApiResource.java
-  method_name: create
-- route: /api/events/{eventId}/volunteers/submissions/event-config
-  method: DELETE
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/VolunteerSubmissionApiResource.java
-  method_name: clearEventConfig
-- route: /api/events/{eventId}/volunteers/submissions/event-config
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/VolunteerSubmissionApiResource.java
-  method_name: updateEventConfig
-- route: /api/events/{eventId}/volunteers/submissions/{id}
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/VolunteerSubmissionApiResource.java
-  method_name: updateMine
-- route: /api/events/{eventId}/volunteers/submissions/{id}/rating
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/VolunteerSubmissionApiResource.java
-  method_name: updateRating
-- route: /api/events/{eventId}/volunteers/submissions/{id}/status
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/VolunteerSubmissionApiResource.java
-  method_name: updateStatus
-- route: /api/events/{eventId}/volunteers/submissions/{id}/withdraw
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/VolunteerSubmissionApiResource.java
-  method_name: withdrawMine
-- route: /api/private/admin/events/{eventId}/ops/activities/{activityId}
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventOperationsApiResource.java
-  method_name: upsertActivity
-- route: /api/private/admin/events/{eventId}/ops/spaces/{spaceId}
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventOperationsApiResource.java
-  method_name: upsertSpace
-- route: /api/private/admin/events/{eventId}/ops/spaces/{spaceId}/shifts
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventOperationsApiResource.java
-  method_name: createSpaceShift
-- route: /api/private/admin/events/{eventId}/ops/staff/{userId}
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventOperationsApiResource.java
-  method_name: upsertStaff
 - route: /api/private/admin/insights/events
   method: POST
   security: '@Authenticated'
@@ -480,120 +300,18 @@ endpoints:
   risk: ESCRITURA_USUARIO
   source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminCampaignsResource.java
   method_name: unschedule
-- route: /private/admin/events/import
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventResource.java
-  method_name: importEvent
-- route: /private/admin/events/new
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventResource.java
-  method_name: saveEvent
-- route: /private/admin/events/{id}/break
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventResource.java
-  method_name: saveBreak
-- route: /private/admin/events/{id}/break/{breakId}/delete
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventResource.java
-  method_name: deleteBreak
-- route: /private/admin/events/{id}/delete
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventResource.java
-  method_name: deleteEvent
-- route: /private/admin/events/{id}/edit
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventResource.java
-  method_name: updateEvent
-- route: /private/admin/events/{id}/scenario
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventResource.java
-  method_name: saveScenario
-- route: /private/admin/events/{id}/scenario/{scenarioId}/delete
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventResource.java
-  method_name: deleteScenario
-- route: /private/admin/events/{id}/talk
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventResource.java
-  method_name: saveTalk
-- route: /private/admin/events/{id}/talk/{talkId}/delete
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventResource.java
-  method_name: deleteTalk
 - route: /private/admin/metrics/reset
   method: POST
   security: '@Authenticated'
   risk: ESCRITURA_USUARIO
   source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminMetricsResource.java
   method_name: resetData
-- route: /private/admin/speakers
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminSpeakerResource.java
-  method_name: save
-- route: /private/admin/speakers/{id}/delete
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminSpeakerResource.java
-  method_name: delete
-- route: /private/admin/speakers/{speakerId}/talk
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminSpeakerResource.java
-  method_name: saveTalk
-- route: /private/admin/speakers/{speakerId}/talk/{talkId}/delete
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminSpeakerResource.java
-  method_name: deleteTalk
-- route: /private/profile/add/{id}
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/ProfileResource.java
-  method_name: addTalk
 - route: /private/profile/link-discord
   method: POST
   security: '@Authenticated'
   risk: ESCRITURA_USUARIO
   source: quarkus-app/src/main/java/com/scanales/homedir/private_/ProfileResource.java
   method_name: linkDiscord
-- route: /private/profile/remove/{id}
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/ProfileResource.java
-  method_name: removeTalk
-- route: /private/profile/speaker
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/ProfileResource.java
-  method_name: updateSpeakerProfile
 - route: /private/profile/unlink-discord
   method: POST
   security: '@Authenticated'
@@ -612,18 +330,6 @@ endpoints:
   risk: ESCRITURA_USUARIO
   source: quarkus-app/src/main/java/com/scanales/homedir/private_/ProfileResource.java
   method_name: updateLocale
-- route: /private/profile/update/{id}
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/ProfileResource.java
-  method_name: updateTalk
-- route: /admin/api/notifications/audience-estimate
-  method: GET
-  security: '@RolesAllowed({"admin", "admin-view"})'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/io/homedir/notifications/global/AdminNotificationResource.java
-  method_name: estimateAudience
 - route: /admin/api/notifications/latest
   method: GET
   security: '@RolesAllowed({"admin", "admin-view"})'
@@ -635,12 +341,6 @@ endpoints:
   security: '@RolesAllowed({"admin", "admin-view"})'
   risk: LECTURA_AUTENTICADA
   source: quarkus-app/src/main/java/io/homedir/notifications/global/AdminNotificationPageResource.java
-  method_name: page
-- route: /admin/notifications/sim/admin/notifications/sim
-  method: GET
-  security: '@RolesAllowed("admin")'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/io/homedir/notifications/global/AdminNotificationSimulationPageResource.java
   method_name: page
 - route: /api/community/submissions/mine
   method: GET
@@ -678,114 +378,6 @@ endpoints:
   risk: LECTURA_AUTENTICADA
   source: quarkus-app/src/main/java/com/scanales/homedir/public_/EconomyApiResource.java
   method_name: wallet
-- route: /api/events/{eventId}/cfp/submissions
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: listForModeration
-- route: /api/events/{eventId}/cfp/submissions/event-config
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: eventSubmissionConfig
-- route: /api/events/{eventId}/cfp/submissions/export.csv
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: exportModerationCsv
-- route: /api/events/{eventId}/cfp/submissions/mine
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: mine
-- route: /api/events/{eventId}/cfp/submissions/stats
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: stats
-- route: /api/events/{eventId}/cfp/submissions/storage
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: storage
-- route: /api/events/{eventId}/cfp/submissions/{id}
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: getSubmissionDetail
-- route: /api/events/{eventId}/volunteers/lounge/announcements
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/VolunteerLoungeApiResource.java
-  method_name: listAnnouncements
-- route: /api/events/{eventId}/volunteers/lounge/api/events/{eventId}/volunteers/lounge
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/VolunteerLoungeApiResource.java
-  method_name: list
-- route: /api/events/{eventId}/volunteers/submissions
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/VolunteerSubmissionApiResource.java
-  method_name: listForModeration
-- route: /api/events/{eventId}/volunteers/submissions/event-config
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/VolunteerSubmissionApiResource.java
-  method_name: eventConfig
-- route: /api/events/{eventId}/volunteers/submissions/mine
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/VolunteerSubmissionApiResource.java
-  method_name: mine
-- route: /api/events/{eventId}/volunteers/submissions/stats
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/VolunteerSubmissionApiResource.java
-  method_name: stats
-- route: /api/private/admin/events/{eventId}/ops/activities
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventOperationsApiResource.java
-  method_name: listActivities
-- route: /api/private/admin/events/{eventId}/ops/runsheet
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventOperationsApiResource.java
-  method_name: runSheet
-- route: /api/private/admin/events/{eventId}/ops/spaces
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventOperationsApiResource.java
-  method_name: listSpaces
-- route: /api/private/admin/events/{eventId}/ops/spaces/{spaceId}/shifts
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventOperationsApiResource.java
-  method_name: listSpaceShifts
-- route: /api/private/admin/events/{eventId}/ops/staff
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventOperationsApiResource.java
-  method_name: listStaff
 - route: /api/private/admin/insights/initiatives
   method: GET
   security: '@Authenticated'
@@ -882,12 +474,6 @@ endpoints:
   risk: LECTURA_AUTENTICADA
   source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminCampaignsResource.java
   method_name: detail
-- route: /private/admin/capacity/private/admin/capacity
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminCapacityResource.java
-  method_name: show
 - route: /private/admin/errors
   method: GET
   security: '@Authenticated'
@@ -900,42 +486,6 @@ endpoints:
   risk: LECTURA_AUTENTICADA
   source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminResource.java
   method_name: resolveError
-- route: /private/admin/events
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventResource.java
-  method_name: listEvents
-- route: /private/admin/events/new
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventResource.java
-  method_name: create
-- route: /private/admin/events/{id}/cfp/private/admin/events/{id}/cfp
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventCfpResource.java
-  method_name: moderation
-- route: /private/admin/events/{id}/cfp/submissions/{submissionId}
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventCfpResource.java
-  method_name: submissionDetail
-- route: /private/admin/events/{id}/edit
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventResource.java
-  method_name: edit
-- route: /private/admin/events/{id}/volunteers/private/admin/events/{id}/volunteers
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminEventVolunteerResource.java
-  method_name: moderation
 - route: /private/admin/guide
   method: GET
   security: '@Authenticated'
@@ -966,12 +516,6 @@ endpoints:
   risk: LECTURA_AUTENTICADA
   source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminMetricsResource.java
   method_name: export
-- route: /private/admin/metrics/filters
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminMetricsResource.java
-  method_name: filters
 - route: /private/admin/metrics/guide
   method: GET
   security: '@Authenticated'
@@ -990,30 +534,12 @@ endpoints:
   risk: LECTURA_AUTENTICADA
   source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminMetricsResource.java
   method_name: persistence
-- route: /private/admin/metrics/registrants
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminMetricsResource.java
-  method_name: registrants
-- route: /private/admin/metrics/registrations
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminMetricsResource.java
-  method_name: registrations
 - route: /private/admin/metrics/status
   method: GET
   security: '@Authenticated'
   risk: LECTURA_AUTENTICADA
   source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminMetricsResource.java
   method_name: status
-- route: /private/admin/metrics/talks
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminMetricsResource.java
-  method_name: talksReport
 - route: /private/admin/observability/private/admin/observability
   method: GET
   security: '@Authenticated'
@@ -1026,12 +552,6 @@ endpoints:
   risk: LECTURA_AUTENTICADA
   source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminResource.java
   method_name: admin
-- route: /private/admin/speakers
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/AdminSpeakerResource.java
-  method_name: list
 - route: /private/discord/start
   method: GET
   security: '@Authenticated'
@@ -1050,24 +570,12 @@ endpoints:
   risk: LECTURA_AUTENTICADA
   source: quarkus-app/src/main/java/com/scanales/homedir/private_/ProfileResource.java
   method_name: profile
-- route: /private/profile/add/{id}
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/ProfileResource.java
-  method_name: addTalkRedirect
 - route: /private/profile/catalog
   method: GET
   security: '@Authenticated'
   risk: LECTURA_AUTENTICADA
   source: quarkus-app/src/main/java/com/scanales/homedir/private_/ProfileResource.java
   method_name: catalog
-- route: /private/profile/remove/{id}
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/private_/ProfileResource.java
-  method_name: removeTalkRedirect
 - route: /whoami/whoami
   method: GET
   security: '@RolesAllowed("admin")'
@@ -1122,24 +630,6 @@ endpoints:
   risk: LECTURA_PUBLICA
   source: quarkus-app/src/main/java/com/scanales/homedir/public_/EconomyApiResource.java
   method_name: catalog
-- route: /api/events/{eventId}/agenda/config
-  method: GET
-  security: NONE
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/EventAgendaApiResource.java
-  method_name: config
-- route: /api/events/{eventId}/cfp/submissions/config
-  method: GET
-  security: NONE
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CfpSubmissionApiResource.java
-  method_name: submissionConfig
-- route: /api/events/{eventId}/volunteers/submissions/config
-  method: GET
-  security: NONE
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/VolunteerSubmissionApiResource.java
-  method_name: config
 - route: /api/landing/stats/api/landing/stats
   method: GET
   security: '@PermitAll'
@@ -1320,72 +810,6 @@ endpoints:
   risk: LECTURA_PUBLICA
   source: quarkus-app/src/main/java/com/scanales/homedir/public_/MarketingPagesResource.java
   method_name: docs
-- route: /event/{eventId}/scenario/{id}
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/EventScenarioResource.java
-  method_name: detailWithEvent
-- route: /event/{eventId}/talk/{talkId}
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/EventTalkResource.java
-  method_name: detailWithEvent
-- route: /event/{id}
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/EventResource.java
-  method_name: event
-- route: /event/{id}/cfp
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/EventResource.java
-  method_name: cfp
-- route: /event/{id}/cfp/selected
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/EventResource.java
-  method_name: cfpSelected
-- route: /event/{id}/cfp/speakers
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/EventResource.java
-  method_name: cfpSpeakers
-- route: /event/{id}/volunteers
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/EventResource.java
-  method_name: volunteers
-- route: /event/{id}/volunteers/lounge
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/EventResource.java
-  method_name: volunteersLounge
-- route: /event/{id}/volunteers/selected
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/EventResource.java
-  method_name: volunteersSelected
-- route: /eventos/eventos
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/EventsDirectoryResource.java
-  method_name: eventos
-- route: /events
-  method: GET
-  security: NONE
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/PublicPagesResource.java
-  method_name: events
 - route: /health/health
   method: GET
   security: '@PermitAll'
@@ -1500,24 +924,6 @@ endpoints:
   risk: LECTURA_PUBLICA
   source: quarkus-app/src/main/java/com/scanales/homedir/public_/SeoResource.java
   method_name: sitemap
-- route: /scenario/{id}/scenario/{id}
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/ScenarioResource.java
-  method_name: detail
-- route: /speaker/{id}
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/SpeakerResource.java
-  method_name: detail
-- route: /talk/{id}/talk/{id}
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/TalkResource.java
-  method_name: detail
 - route: /terms-of-service
   method: GET
   security: '@PermitAll'

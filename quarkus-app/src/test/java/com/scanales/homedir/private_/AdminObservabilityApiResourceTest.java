@@ -41,15 +41,10 @@ class AdminObservabilityApiResourceTest {
   @TestSecurity(user = "sergio.canales.e@gmail.com")
   void dashboardCombinesUsageAndInsightsSignals() {
     usageMetricsService.recordPageView("/comunidad", "session-a", "Mozilla/5.0");
-    usageMetricsService.recordPageView("/eventos", "session-b", "Mozilla/5.0");
-    usageMetricsService.recordPageView(
-        "/event/devopsdays-santiago-2026", "session-c", "Mozilla/5.0");
-    usageMetricsService.recordEventView("devopsdays-santiago-2026", "session-c", "Mozilla/5.0");
-    usageMetricsService.recordTalkView("dod-2026-day1-welcome", "session-d", "Mozilla/5.0");
-    usageMetricsService.recordTalkRegister("dod-2026-day1-welcome", List.of(), "Mozilla/5.0");
+    usageMetricsService.recordPageView("/private/profile", "session-b", "Mozilla/5.0");
+    usageMetricsService.recordPageView("/u/member", "session-c", "Mozilla/5.0");
     usageMetricsService.recordFunnelStep("community_vote");
-    usageMetricsService.recordFunnelStep("cfp_submit");
-    usageMetricsService.recordFunnelStep("volunteer_submit");
+    usageMetricsService.recordFunnelStep("profile.public.open");
 
     String initiativeId = "obs-" + UUID.randomUUID();
     insightsLedgerService.startInitiative(
@@ -80,11 +75,11 @@ class AdminObservabilityApiResourceTest {
     @SuppressWarnings("unchecked")
     List<Map<String, Object>> heatmap = (List<Map<String, Object>>) payload.get("heatmap");
     assertFalse(heatmap.isEmpty());
-    assertTrue(heatmap.stream().anyMatch(row -> "events".equals(row.get("code"))));
+    assertTrue(heatmap.stream().anyMatch(row -> "profile".equals(row.get("code"))));
     assertTrue(heatmap.stream().anyMatch(row -> "community".equals(row.get("code"))));
     @SuppressWarnings("unchecked")
     List<Map<String, Object>> hotActions = (List<Map<String, Object>>) payload.get("hotActions");
     assertTrue(hotActions.stream().anyMatch(row -> "community_vote".equals(row.get("code"))));
-    assertTrue(hotActions.stream().anyMatch(row -> "cfp_submit".equals(row.get("code"))));
+    assertTrue(hotActions.stream().anyMatch(row -> "profile_public_open".equals(row.get("code"))));
   }
 }

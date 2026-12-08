@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
-import com.scanales.homedir.model.Event;
+import com.scanales.homedir.model.SystemError;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
@@ -17,17 +17,18 @@ public class JsonSerializationTest {
 
   @Test
   void serializationExcludesNulls() throws Exception {
-    Event e = new Event();
-    e.setId("e1");
-    e.setTitle("Sample");
+    SystemError e = new SystemError();
+    e.id = "e1";
+    e.message = "Sample";
     String json = mapper.writeValueAsString(e);
     JsonNode node = mapper.readTree(json);
-    assertFalse(node.has("description"));
+    assertFalse(node.has("stackTrace"));
   }
 
   @Test
   void unknownPropertiesFail() {
-    String json = "{\"id\":\"e1\",\"title\":\"Test\",\"extra\":1}";
-    assertThrows(UnrecognizedPropertyException.class, () -> mapper.readValue(json, Event.class));
+    String json = "{\"id\":\"e1\",\"message\":\"Test\",\"extra\":1}";
+    assertThrows(
+        UnrecognizedPropertyException.class, () -> mapper.readValue(json, SystemError.class));
   }
 }

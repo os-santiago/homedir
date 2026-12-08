@@ -2,6 +2,7 @@ package com.scanales.homedir.public_;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 
 import com.scanales.homedir.challenges.ChallengeService;
 import com.scanales.homedir.economy.EconomyService;
@@ -81,10 +82,9 @@ class HomeMemberOnboardingTest {
         .then()
         .statusCode(200)
         .body(containsString("HomeDir: Built by Devs, for Devs"))
-        .body(containsString("DevOpsDays Santiago 2026"))
-        .body(containsString("Call for Papers"))
-        .body(containsString("Call for Volunteers"))
-        .body(containsString("Call for Sponsors"));
+        .body(containsString("/reputation-hub"))
+        .body(not(containsString("Call for Papers")))
+        .body(not(containsString("Call for Volunteers")));
   }
 
   @Test

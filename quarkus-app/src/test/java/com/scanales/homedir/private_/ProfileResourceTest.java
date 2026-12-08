@@ -4,21 +4,12 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.scanales.homedir.cfp.CfpSubmission;
-import com.scanales.homedir.cfp.CfpSubmissionService;
-import com.scanales.homedir.cfp.CfpSubmissionStatus;
 import com.scanales.homedir.challenges.ChallengeService;
 import com.scanales.homedir.community.CommunityBoardService;
-import com.scanales.homedir.model.Event;
 import com.scanales.homedir.model.GamificationActivity;
 import com.scanales.homedir.model.QuestClass;
 import com.scanales.homedir.model.UserProfile;
-import com.scanales.homedir.service.EventService;
 import com.scanales.homedir.service.UserProfileService;
-import com.scanales.homedir.service.UserScheduleService;
-import com.scanales.homedir.volunteers.VolunteerApplication;
-import com.scanales.homedir.volunteers.VolunteerApplicationService;
-import com.scanales.homedir.volunteers.VolunteerApplicationStatus;
 import io.quarkus.security.identity.SecurityIdentity;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
@@ -26,7 +17,6 @@ import jakarta.inject.Inject;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
-import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -36,65 +26,17 @@ import org.junit.jupiter.api.Test;
     roles = {"user"})
 public class ProfileResourceTest {
 
-  @Inject UserScheduleService userSchedule;
   @Inject UserProfileService userProfiles;
   @Inject CommunityBoardService boardService;
-  @Inject EventService eventService;
-  @Inject CfpSubmissionService cfpSubmissionService;
-  @Inject VolunteerApplicationService volunteerApplicationService;
   @Inject ChallengeService challengeService;
 
   @Inject SecurityIdentity securityIdentity;
 
-  private static final String CFP_EVENT_ID = "profile-cfp-event";
-  private static final String VOLUNTEER_EVENT_ID = "profile-volunteer-event";
-
   @BeforeEach
   void setup() throws Exception {
-    userSchedule.reset();
     challengeService.resetForTests();
-    cfpSubmissionService.clearAllForTests();
-    volunteerApplicationService.clearAllForTests();
     userProfiles.upsert(currentUserEmail(), currentUserEmail(), currentUserEmail());
     userProfiles.updateLocale(currentUserEmail(), "en");
-    eventService.saveEvent(
-        new Event(CFP_EVENT_ID, "Profile CFP Event", "CFP profile integration test"));
-    eventService.saveEvent(
-        new Event(
-            VOLUNTEER_EVENT_ID, "Profile Volunteer Event", "Volunteer profile integration test"));
-    CfpSubmission cfpCreated =
-        cfpSubmissionService.create(
-            currentUserEmail(),
-            "Current User",
-            new CfpSubmissionService.CreateRequest(
-                CFP_EVENT_ID,
-                "Profile CFP Talk",
-                "CFP summary for profile page.",
-                "Detailed abstract for profile CFP test coverage.",
-                "beginner",
-                "talk",
-                30,
-                "en",
-                "ai-agents-copilots",
-                List.of("profile"),
-                List.of("https://example.com/profile-cfp")));
-    cfpSubmissionService.updateDeliveryPlan(
-        CFP_EVENT_ID, cfpCreated.id(), "Day 1 / Morning", "Main Stage", cfpCreated.updatedAt());
-    VolunteerApplication volunteerCreated =
-        volunteerApplicationService.create(
-            currentUserEmail(),
-            "Current User",
-            new VolunteerApplicationService.CreateRequest(
-                VOLUNTEER_EVENT_ID,
-                "I have operational experience running community events.",
-                "I want to support this edition.",
-                "I can coordinate attendee registration."));
-    volunteerApplicationService.updateStatus(
-        volunteerCreated.id(),
-        VolunteerApplicationStatus.SELECTED,
-        "admin@example.org",
-        "Great fit",
-        volunteerCreated.updatedAt());
     userProfiles.linkGithub(
         currentUserEmail(),
         "Current User",
@@ -106,8 +48,6 @@ public class ProfileResourceTest {
             "101",
             Instant.now()));
     challengeService.recordActivity(currentUserEmail(), GamificationActivity.COMMUNITY_VOTE);
-    challengeService.recordActivity(currentUserEmail(), GamificationActivity.EVENT_VIEW);
-    challengeService.recordActivity(currentUserEmail(), GamificationActivity.AGENDA_VIEW);
     Path discordFile =
         Path.of(System.getProperty("homedir.data.dir"), "community", "board", "discord-users.yml");
     Files.createDirectories(discordFile.getParent());
@@ -128,156 +68,8 @@ public class ProfileResourceTest {
   }
 
   @Test
-  public void addTalkJson() {
-    given()
-        .header("Accept", "application/json")
-        .header("Content-Type", "application/json")
-        .body("{}")
-        .when()
-        .post("/private/profile/add/t1")
-        .then()
-        .statusCode(200)
-        .body("status", is("added"))
-        .body("talkId", is("t1"));
-  }
-
-  @Test
-  public void removeTalkJson() {
-    // ensure talk exists
-    given()
-        .header("Accept", "application/json")
-        .header("Content-Type", "application/json")
-        .body("{}")
-        .post("/private/profile/add/t2")
-        .then()
-        .statusCode(200);
-
-    given()
-        .header("Accept", "application/json")
-        .header("Content-Type", "application/json")
-        .body("{}")
-        .when()
-        .post("/private/profile/remove/t2")
-        .then()
-        .statusCode(200)
-        .body("status", is("removed"))
-        .body("talkId", is("t2"));
-  }
-
-  @Test
-  public void addTalkHtmlRedirect() {
-    given()
-        .redirects()
-        .follow(false)
-        .header("Accept", "text/html")
-        .header("Content-Type", "application/json")
-        .body("{}")
-        .when()
-        .post("/private/profile/add/t3")
-        .then()
-        .statusCode(303)
-        .header("Location", endsWith("/talk/t3"));
-  }
-
-  @Test
-  public void removeTalkHtmlRedirect() {
-    // ensure talk exists
-    given()
-        .header("Accept", "application/json")
-        .header("Content-Type", "application/json")
-        .body("{}")
-        .post("/private/profile/add/t4")
-        .then()
-        .statusCode(200);
-
-    given()
-        .redirects()
-        .follow(false)
-        .header("Accept", "text/html")
-        .header("Content-Type", "application/json")
-        .body("{}")
-        .when()
-        .post("/private/profile/remove/t4")
-        .then()
-        .statusCode(303)
-        .header("Location", endsWith("/private/profile"));
-  }
-
-  @Test
-  public void updateTalkRejectsUnknownProperty() {
-    given()
-        .header("Accept", "application/json")
-        .header("Content-Type", "application/json")
-        .body("{\"unknown\":true}")
-        .when()
-        .post("/private/profile/update/t5")
-        .then()
-        .statusCode(400);
-  }
-
-  @Test
-  public void updateTalkInvalidRating() {
-    given()
-        .header("Accept", "application/json")
-        .header("Content-Type", "application/json")
-        .body("{\"rating\":6}")
-        .when()
-        .post("/private/profile/update/t6")
-        .then()
-        .statusCode(400);
-  }
-
-  @Test
-  public void visitedParamAddsTalkAndMarksAttended() {
-    String email = currentUserEmail();
-    assertFalse(userSchedule.getTalkDetailsForUser(email).containsKey("t7"));
-    given()
-        .redirects()
-        .follow(false)
-        .when()
-        .get("/private/profile/add/t7?visited=true")
-        .then()
-        .statusCode(303)
-        .header("Location", endsWith("/private/profile"));
-    var details = userSchedule.getTalkDetailsForUser(email).get("t7");
-    assertNotNull(details);
-    assertTrue(details.attended);
-  }
-
-  @Test
-  public void attendedParamAddsTalkAndMarksAttended() {
-    String email = currentUserEmail();
-    assertFalse(userSchedule.getTalkDetailsForUser(email).containsKey("t8"));
-    given()
-        .redirects()
-        .follow(false)
-        .when()
-        .get("/private/profile/add/t8?attended=true")
-        .then()
-        .statusCode(303)
-        .header("Location", endsWith("/private/profile"));
-    var details = userSchedule.getTalkDetailsForUser(email).get("t8");
-    assertNotNull(details);
-    assertTrue(details.attended);
-  }
-
-  @Test
   public void currentUserEmailDefaultsToPrincipalName() {
     assertEquals(securityIdentity.getPrincipal().getName(), currentUserEmail());
-  }
-
-  @Test
-  public void profilePageShowsSelectionReadinessWarningWhenSelectedContentIsIncomplete() {
-    given()
-        .header("Accept", "text/html")
-        .header("Accept-Language", "en")
-        .when()
-        .get("/private/profile")
-        .then()
-        .statusCode(200)
-        .body(containsString("Profile completeness check"))
-        .body(containsString("Description / About me"))
-        .body(containsString("Role or interests"));
   }
 
   @Test
@@ -417,86 +209,6 @@ public class ProfileResourceTest {
   }
 
   @Test
-  public void profileShowsCfpOverviewAndManageLinks() {
-    given()
-        .header("Accept-Language", "en")
-        .when()
-        .get("/private/profile")
-        .then()
-        .statusCode(200)
-        .body(containsString("Call for Papers"))
-        .body(containsString("Profile CFP Talk"))
-        .body(containsString("Delivery"))
-        .body(containsString("Day 1 / Morning"))
-        .body(containsString("Main Stage"))
-        .body(containsString("/event/" + CFP_EVENT_ID + "/cfp#my-proposals"));
-  }
-
-  @Test
-  public void profileShowsAcceptedCfpStateBeforeResultsPublication() {
-    CfpSubmission submission =
-        cfpSubmissionService
-            .listMineAcrossEvents(
-                java.util.Set.of(currentUserEmail()),
-                CfpSubmissionService.SortOrder.UPDATED_DESC,
-                10,
-                0)
-            .stream()
-            .filter(item -> "Profile CFP Talk".equals(item.title()))
-            .findFirst()
-            .orElseThrow();
-    cfpSubmissionService.updateStatus(
-        submission.id(), CfpSubmissionStatus.ACCEPTED, "admin@example.org", "accepted");
-
-    given()
-        .header("Accept-Language", "en")
-        .when()
-        .get("/private/profile")
-        .then()
-        .statusCode(200)
-        .body(containsString("Profile CFP Event ·"))
-        .body(containsString("Accepted"))
-        .body(containsString("Day 1 / Morning"))
-        .body(containsString("Main Stage"));
-  }
-
-  @Test
-  public void profileMasksRejectedCfpStateBeforeResultsPublication() {
-    CfpSubmission rejectedSubmission =
-        cfpSubmissionService.create(
-            currentUserEmail(),
-            "Current User",
-            new CfpSubmissionService.CreateRequest(
-                CFP_EVENT_ID,
-                "Rejected CFP Talk",
-                "CFP summary for rejected test.",
-                "Detailed abstract for rejected CFP test coverage.",
-                "intermediate",
-                "talk",
-                30,
-                "en",
-                "developer-experience-innersource",
-                List.of(),
-                List.of()));
-    cfpSubmissionService.updateStatus(
-        rejectedSubmission.id(), CfpSubmissionStatus.REJECTED, "admin@example.org", "not a fit");
-
-    given()
-        .header("Accept-Language", "en")
-        .when()
-        .get("/private/profile")
-        .then()
-        .statusCode(200)
-        .body(containsString("Rejected CFP Talk")) // Verify rejected talk is present
-        .body(containsString("Under review")); // Status should be masked as "Under review"
-
-    // The test passes if:
-    // 1. The rejected submission appears in the profile
-    // 2. Its status is displayed as "Under review" (not as "Rejected")
-    // We cannot assert "not contains Rejected" because the talk title itself contains that word
-  }
-
-  @Test
   public void profileShowsChallengesPanelAndProgress() {
     userProfiles.updateLocale(currentUserEmail(), "en");
     given()
@@ -508,24 +220,36 @@ public class ProfileResourceTest {
         .body(containsString("data-profile-nav=\"challenges-panel\""))
         .body(containsString("My challenges"))
         .body(containsString("Community Scout"))
-        .body(containsString("Event Explorer"))
         .body(containsString("Open Source Identity"))
-        .body(containsString("Explore Events"))
-        .body(containsString("Open Community Picks"));
+        .body(containsString("Open Community Picks"))
+        .body(not(containsString("Event Explorer")));
   }
 
   @Test
-  public void profileShowsVolunteerOverviewAndLoungeLink() {
+  public void profileNoLongerShowsEventPanels() {
     given()
         .header("Accept-Language", "en")
         .when()
         .get("/private/profile")
         .then()
         .statusCode(200)
-        .body(containsString("Volunteers"))
-        .body(containsString("Profile Volunteer Event"))
-        .body(containsString("/event/" + VOLUNTEER_EVENT_ID + "/volunteers"))
-        .body(containsString("/event/" + VOLUNTEER_EVENT_ID + "/volunteers#volunteer-lounge"));
+        .body(not(containsString("data-profile-nav=\"cfp-panel\"")))
+        .body(not(containsString("data-profile-nav=\"speaker-panel\"")))
+        .body(not(containsString("data-profile-nav=\"volunteer-panel\"")))
+        .body(not(containsString("data-profile-nav=\"agenda-panel\"")))
+        .body(not(containsString("href=\"/eventos\"")));
+  }
+
+  @Test
+  public void removedTalkScheduleEndpointsAreGone() {
+    given()
+        .header("Accept", "application/json")
+        .header("Content-Type", "application/json")
+        .body("{}")
+        .when()
+        .post("/private/profile/add/t1")
+        .then()
+        .statusCode(anyOf(is(404), is(405)));
   }
 
   @Test

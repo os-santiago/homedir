@@ -80,19 +80,11 @@ STRIDE is a threat modeling framework developed by Microsoft that categorizes se
 
 This repository contains threat models for five critical functional domains:
 
-### 1. Call for Papers (CFP) - Proposal Submission and Review
+### 1. Call for Papers (CFP) - Removed
 
-**File:** `cfp-threat-model.yaml`  
-**Risk Score:** 6.9/10  
-**Key Concerns:**
-- Proposal confidentiality (intellectual property protection)
-- Blind review integrity
-- Fraudulent speaker submissions
-- Unauthorized access to review scores
-
-**Highest Priority Threats:**
-- CFP-T004: Unauthorized access to proposals/scores (CRITICAL)
-- CFP-T006: Unauthorized review/selection access (HIGH)
+The CFP module and its threat model (`cfp-threat-model.yaml`) were removed together with events,
+talks, speakers and volunteers (#1610). The archived model is available at the
+`archive/pre-verified-profile-2026-12-08` tag. `CFP-T*` references below are historical.
 
 ### 2. Community Interaction and User-Generated Content
 

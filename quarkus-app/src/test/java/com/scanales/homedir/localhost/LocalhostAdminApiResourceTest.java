@@ -17,7 +17,6 @@ public class LocalhostAdminApiResourceTest {
 
   private static final String VALID_TOKEN = "test-admin-token-12345";
   private static final String INVALID_TOKEN = "wrong-token";
-  private static final String EVENT_ID = "test-event-2026";
 
   @Test
   public void testStatusEndpointWithValidToken() {
@@ -53,51 +52,13 @@ public class LocalhostAdminApiResourceTest {
   }
 
   @Test
-  public void testGetEvents() {
+  public void testRemovedEventEndpointsAreGone() {
     given()
         .header("Authorization", "Bearer " + VALID_TOKEN)
         .when()
         .get("/api/localhost-admin/events")
         .then()
-        .statusCode(200)
-        .body("$", instanceOf(java.util.List.class));
-  }
-
-  @Test
-  public void testGetCfpSubmissionNotFound() {
-    given()
-        .header("Authorization", "Bearer " + VALID_TOKEN)
-        .when()
-        .get("/api/localhost-admin/cfp/" + EVENT_ID + "/non-existent-id")
-        .then()
-        .statusCode(404)
-        .body("error", equalTo("not_found"));
-  }
-
-  @Test
-  public void testUpdateCfpStatusWithMissingStatus() {
-    given()
-        .header("Authorization", "Bearer " + VALID_TOKEN)
-        .contentType(ContentType.JSON)
-        .body(Map.of("note", "Test note"))
-        .when()
-        .put("/api/localhost-admin/cfp/" + EVENT_ID + "/some-id/status")
-        .then()
-        .statusCode(400)
-        .body("error", equalTo("missing_status"));
-  }
-
-  @Test
-  public void testUpdateCfpStatusWithInvalidStatus() {
-    given()
-        .header("Authorization", "Bearer " + VALID_TOKEN)
-        .contentType(ContentType.JSON)
-        .body(Map.of("status", "invalid_status_value"))
-        .when()
-        .put("/api/localhost-admin/cfp/" + EVENT_ID + "/some-id/status")
-        .then()
-        .statusCode(400)
-        .body("error", equalTo("invalid_status"));
+        .statusCode(404);
   }
 
   @Test

@@ -2,6 +2,7 @@ package com.scanales.homedir.public_;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.Test;
@@ -10,7 +11,7 @@ import org.junit.jupiter.api.Test;
 public class HomeTimelineTest {
 
   @Test
-  public void homeHighlightsCommunityAndEvents() {
+  public void homeHighlightsPlatformWithoutEvents() {
     given()
         .header("Accept-Language", "en")
         .accept("text/html")
@@ -20,10 +21,9 @@ public class HomeTimelineTest {
         .statusCode(200)
         .body(containsString("HomeDir"))
         .body(containsString("HomeDir: Built by Devs, for Devs"))
-        .body(containsString("DevOpsDays Santiago 2026"))
-        .body(containsString("Call for Papers"))
-        .body(containsString("/event/devopsdays-santiago-2026/cfp"))
-        .body(containsString("/event/devopsdays-santiago-2026/volunteers"));
+        .body(containsString("/reputation-hub"))
+        .body(not(containsString("/event/")))
+        .body(not(containsString("href=\"/eventos\"")));
   }
 
   @Test
@@ -40,7 +40,7 @@ public class HomeTimelineTest {
   }
 
   @Test
-  public void homeHighlightsCommunityAndEventsInSpanish() {
+  public void homeRendersInSpanish() {
     given()
         .header("Accept-Language", "es")
         .accept("text/html")
@@ -64,18 +64,5 @@ public class HomeTimelineTest {
         .statusCode(200)
         .body(containsString("<html lang=\"es\">"))
         .body(containsString(">Inicio</a>"));
-  }
-
-  @Test
-  public void eventsDirectoryRespectsAcceptLanguage() {
-    given()
-        .header("Accept-Language", "en")
-        .accept("text/html")
-        .when()
-        .get("/eventos")
-        .then()
-        .statusCode(200)
-        .body(containsString("<html lang=\"en\">"))
-        .body(containsString(">Home</a>"));
   }
 }

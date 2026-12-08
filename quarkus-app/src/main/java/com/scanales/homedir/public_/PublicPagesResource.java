@@ -9,13 +9,11 @@ import com.scanales.homedir.community.CommunityLightningService;
 import com.scanales.homedir.community.CommunityVoteService;
 import com.scanales.homedir.economy.EconomyService;
 import com.scanales.homedir.economy.EconomyWallet;
-import com.scanales.homedir.model.Event;
 import com.scanales.homedir.model.GamificationActivity;
 import com.scanales.homedir.model.QuestClass;
 import com.scanales.homedir.model.UserProfile;
 import com.scanales.homedir.notifications.Notification;
 import com.scanales.homedir.notifications.NotificationService;
-import com.scanales.homedir.service.EventService;
 import com.scanales.homedir.service.GamificationService;
 import com.scanales.homedir.service.GithubService;
 import com.scanales.homedir.service.GithubService.GithubContributor;
@@ -36,7 +34,6 @@ import jakarta.ws.rs.core.Response;
 import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -55,15 +52,11 @@ public class PublicPagesResource {
 
   @Inject Template home;
 
-  @Inject Template events;
-
   @Inject SecurityIdentity identity;
 
   @Inject UserSessionService userSessionService;
 
   @Inject GithubService githubService;
-
-  @Inject EventService eventService;
 
   @Inject CommunityContentService communityContentService;
 
@@ -95,10 +88,6 @@ public class PublicPagesResource {
     List<GithubContributor> contributors = githubService.fetchHomeProjectContributors();
     List<GithubContributor> projectHighlights = contributors.stream().limit(6).toList();
     int contributionTotal = contributors.stream().mapToInt(GithubContributor::contributions).sum();
-
-    List<Event> upcomingEvents = eventService.listUpcomingEvents();
-    List<Event> popularEvents = upcomingEvents.stream().limit(3).toList();
-    int upcomingCount = upcomingEvents.size();
 
     List<CommunityContentItem> socialHighlights = communityContentService.listNew(3, 0);
     List<CommunityContentItem> allCommunityItems = communityContentService.allItems();
@@ -222,10 +211,8 @@ public class PublicPagesResource {
     return withLayoutData(
         home.data("topContributors", contributors)
             .data("projectHighlights", projectHighlights)
-            .data("popularEvents", popularEvents)
             .data("socialHighlights", socialHighlights)
             .data("socialHighlightsCount", socialHighlightsCount)
-            .data("upcomingCount", upcomingCount)
             .data("projectContributorCount", contributors.size())
             .data("contributorCount", contributors.size())
             .data("projectContributionTotal", contributionTotal)
@@ -323,28 +310,6 @@ public class PublicPagesResource {
   @Path("/projects")
   public Response projects() {
     return Response.seeOther(URI.create("/proyectos")).build();
-  }
-
-  @GET
-  @Path("/events")
-  public TemplateInstance events(
-      @jakarta.ws.rs.CookieParam("QP_LOCALE") String localeCookie,
-      @jakarta.ws.rs.core.Context jakarta.ws.rs.core.HttpHeaders headers) {
-    currentUserId()
-        .ifPresent(
-            userId -> gamificationService.award(userId, GamificationActivity.EVENT_DIRECTORY_VIEW));
-    List<Event> upcoming = eventService.listUpcomingEvents().stream().limit(10).toList();
-    List<Event> past = eventService.listPastEvents().stream().limit(10).toList();
-    return withLayoutData(
-        events
-            .data("today", LocalDate.now())
-            .data("upcomingEvents", upcoming)
-            .data("pastEvents", past)
-            .data("upcomingCount", upcoming.size())
-            .data("pastCount", past.size()),
-        "eventos",
-        localeCookie,
-        headers);
   }
 
   private TemplateInstance withLayoutData(
@@ -687,7 +652,6 @@ public class PublicPagesResource {
     }
     return switch (challengeId) {
       case "community-scout" -> "/comunidad/picks";
-      case "event-explorer" -> "/eventos";
       case "open-source-identity" -> "/private/profile#integrations-panel";
       default -> "/private/profile#challenges-panel";
     };

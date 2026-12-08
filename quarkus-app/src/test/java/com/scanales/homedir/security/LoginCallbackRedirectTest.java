@@ -18,10 +18,10 @@ public class LoginCallbackRedirectTest {
         .redirects()
         .follow(false)
         .when()
-        .get("/private/login-callback?redirect=/event/devopsdays-santiago-2026/cfp")
+        .get("/private/login-callback?redirect=/achievements")
         .then()
         .statusCode(303)
-        .header("Location", endsWith("/event/devopsdays-santiago-2026/cfp"));
+        .header("Location", endsWith("/achievements"));
   }
 
   @Test
@@ -44,10 +44,10 @@ public class LoginCallbackRedirectTest {
         .redirects()
         .follow(false)
         .when()
-        .get("/login/callback?redirect=/event/devopsdays-santiago-2026/cfp")
+        .get("/login/callback?redirect=/achievements")
         .then()
         .statusCode(303)
-        .header("Location", endsWith("/event/devopsdays-santiago-2026/cfp"));
+        .header("Location", endsWith("/achievements"));
   }
 
   @Test

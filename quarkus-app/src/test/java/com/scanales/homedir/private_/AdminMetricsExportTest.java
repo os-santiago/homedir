@@ -4,17 +4,13 @@ import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.scanales.homedir.model.Event;
-import com.scanales.homedir.model.Scenario;
-import com.scanales.homedir.model.Speaker;
-import com.scanales.homedir.model.Talk;
-import com.scanales.homedir.service.EventService;
-import com.scanales.homedir.service.SpeakerService;
 import com.scanales.homedir.service.UsageMetricsService;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import jakarta.inject.Inject;
-import java.util.ArrayList;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,106 +19,64 @@ import org.junit.jupiter.api.Test;
 @QuarkusTest
 public class AdminMetricsExportTest {
 
-  @Inject EventService eventService;
-
-  @Inject SpeakerService speakerService;
-
   @Inject UsageMetricsService metrics;
 
   @BeforeEach
   void setUp() {
-    eventService.reset();
-    speakerService.reset();
     metrics.reset();
-    // Basic event with a single talk and speaker
-    Speaker sp = new Speaker();
-    sp.setId("sp1");
-    sp.setName("Alice");
-    speakerService.saveSpeaker(sp);
-
-    Talk talk = new Talk();
-    talk.setId("t1");
-    talk.setName("DevOps y Platform Engineering: Amigos, enemigos o algo más?");
-    talk.setLocation("st1");
-    talk.setSpeakers(List.of(sp));
-
-    Scenario sc = new Scenario("st1", "Stage");
-
-    Event ev = new Event("ev1", "Event", "Desc");
-    ev.getScenarios().add(sc);
-    ev.getAgenda().add(talk);
-    eventService.saveEvent(ev);
-
-    metrics.recordTalkView("t1", null, "ua");
+    // The test profile caps the metrics buffer at two writes (metrics.buffer.max-size=2).
+    metrics.recordCta("releases", "UTC");
+    metrics.recordCta("kofi", "UTC");
   }
 
   @Test
   @TestSecurity(user = "sergio.canales.e@gmail.com")
-  public void exportTalksHeaderWhenNoRows() {
+  public void exportDefaultsToDailyCtaTable() {
     String csv =
         given()
             .when()
-            .get("/private/admin/metrics/export?table=talks&q=nomatch")
+            .get("/private/admin/metrics/export")
             .then()
             .statusCode(200)
             .extract()
             .asString();
 
-    // The CSV must contain the header even when there are no data rows
-    assertTrue(csv.startsWith("Charla,Vistas,Registros,Conversion"));
+    List<String> lines = Arrays.stream(csv.split("\\R")).filter(l -> !l.isBlank()).toList();
+    assertEquals("Fecha,Releases,Issues,Ko-fi,Total", lines.get(0));
+    assertEquals(2, lines.size(), csv);
+    String today = LocalDate.now(ZoneOffset.UTC).toString();
+    assertEquals(today + ",1,0,1,2", lines.get(1));
   }
 
   @Test
   @TestSecurity(user = "sergio.canales.e@gmail.com")
-  public void exportTalksIncludesLowViewRows() {
+  public void exportKeepsHeaderWhenFilterMatchesNothing() {
     String csv =
         given()
             .when()
-            .get("/private/admin/metrics/export?table=talks")
+            .get("/private/admin/metrics/export?table=ctas&q=1999-01-01")
             .then()
             .statusCode(200)
             .extract()
             .asString();
 
-    String[] lines = csv.split("\\R");
-    java.util.List<String> nonBlank =
-        java.util.Arrays.stream(lines).filter(l -> !l.isBlank()).toList();
-    assertTrue(nonBlank.size() > 1, csv);
-    java.util.List<String> cols = parseCsvLine(nonBlank.get(1));
-    assertEquals("DevOps y Platform Engineering: Amigos, enemigos o algo más?", cols.get(0));
-    assertEquals("1", cols.get(1));
-    assertEquals("0", cols.get(2));
+    assertTrue(csv.startsWith("Fecha,Releases,Issues,Ko-fi,Total"));
+    assertEquals(1, Arrays.stream(csv.split("\\R")).filter(l -> !l.isBlank()).count(), csv);
   }
 
-  private static java.util.List<String> parseCsvLine(String line) {
-    java.util.List<String> fields = new ArrayList<>();
-    StringBuilder sb = new StringBuilder();
-    boolean inQuotes = false;
-    for (int i = 0; i < line.length(); i++) {
-      char c = line.charAt(i);
-      if (inQuotes) {
-        if (c == '"') {
-          if (i + 1 < line.length() && line.charAt(i + 1) == '"') {
-            sb.append('"');
-            i++;
-          } else {
-            inQuotes = false;
-          }
-        } else {
-          sb.append(c);
-        }
-      } else {
-        if (c == '"') {
-          inQuotes = true;
-        } else if (c == ',') {
-          fields.add(sb.toString());
-          sb.setLength(0);
-        } else {
-          sb.append(c);
-        }
-      }
-    }
-    fields.add(sb.toString());
-    return fields;
+  @Test
+  @TestSecurity(user = "sergio.canales.e@gmail.com")
+  public void exportRejectsRemovedEventTables() {
+    given().when().get("/private/admin/metrics/export?table=talks").then().statusCode(400);
+  }
+
+  @Test
+  @TestSecurity(user = "sergio.canales.e@gmail.com")
+  public void metricsDashboardRendersWithoutEventSections() {
+    String html =
+        given().when().get("/private/admin/metrics").then().statusCode(200).extract().asString();
+    assertTrue(html.contains("Funnel de producto"));
+    assertTrue(!html.contains("Top Charlas"));
+    assertTrue(!html.contains("/private/admin/metrics/registrations"));
   }
 }

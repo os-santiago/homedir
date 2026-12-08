@@ -1,11 +1,9 @@
 # Experiencia de Usuario — ¿Por qué Homedir es para mí?
 
-Homedir me ayuda a planificar y disfrutar eventos sin fricciones. Estas historias muestran cómo se vive cada funcionalidad:
+Homedir me ayuda a construir un perfil de desarrollador verificable sin fricciones. Estas historias muestran cómo se vive cada funcionalidad:
 
-- [Explorar y registrar charlas a mi ritmo](features/event-discovery-registration.md)
 - [Entrar con mi cuenta Google en segundos](features/google-sign-in.md)
-- [Panel de control seguro para organizadores](features/admin-area.md)
-- [Carga masiva sin dolores](features/import-events.md)
+- [Panel de control seguro para administradores](features/admin-area.md)
 - [Notificaciones que me acompañan sin estorbar](features/notifications.md)
 - [Confianza de extremo a extremo](features/supply-chain-security.md)
 

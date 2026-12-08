@@ -3,8 +3,7 @@ pattern, and deduplication of escapeHtml/escapeText across loaded JS files.
 
 Validates that:
 1. utils.js exposes escapeHtml, escapeAttr, formatDate, formatDateTime
-2. admin-notifications-sim.js uses IIFE pattern (not DOMContentLoaded) with
-   root-element guard
+2. admin-notifications.js uses IIFE pattern (not DOMContentLoaded)
 3. admin-notifications.js has root-element guard
 4. community-bundle.js escapeText (the HTML-escaping variant) delegates to
    HomeDirUtils.escapeHtml
@@ -72,10 +71,10 @@ def test_utils_exposes_shared_utilities() -> None:
     assert re.search(r"window\.HomeDirUtils\s*=\s*\{.*escapeHtml.*escapeAttr.*formatDate.*formatDateTime.*\}", utils, re.DOTALL)
 
 
-def test_admin_notifications_sim_uses_iife_with_guard() -> None:
-    """admin-notifications.js (consolidated) must use IIFE pattern with
-    root-element guard for the simulator section, not DOMContentLoaded
-    (redundant with defer)."""
+def test_admin_notifications_uses_iife_without_domcontentloaded() -> None:
+    """admin-notifications.js must use the IIFE pattern, not DOMContentLoaded
+    (redundant with defer). The simulator section was removed with the events
+    module (#1610)."""
     admin = _read_js("admin-notifications.js")
     stripped = admin.strip()
     assert stripped.startswith("(async function") or stripped.startswith("(function") or stripped.startswith("(()"), \
@@ -84,9 +83,6 @@ def test_admin_notifications_sim_uses_iife_with_guard() -> None:
     assert "addEventListener('DOMContentLoaded'" not in admin and \
            'addEventListener("DOMContentLoaded"' not in admin, \
         "admin-notifications.js must not use DOMContentLoaded event listener (defer makes it redundant)"
-    # Must have root-element guard for the simulator section
-    assert "if (!eventId" in admin or "if (!eventId ||" in admin, \
-        "admin-notifications.js must guard against missing simulator root elements"
 
 
 def test_admin_notifications_has_root_guard() -> None:

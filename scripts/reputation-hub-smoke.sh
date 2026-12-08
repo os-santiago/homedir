@@ -42,7 +42,7 @@ case "$PROFILE" in
     checks=(
       "get|/|200"
       "get|/comunidad|200"
-      "get|/eventos|200"
+      "get|/achievements|200"
       "get|/proyectos|200"
       "get|/comunidad/reputation-hub|404"
       "get|/comunidad/reputation-hub/how|404"
@@ -56,7 +56,7 @@ case "$PROFILE" in
     checks=(
       "get|/|200"
       "get|/comunidad|200"
-      "get|/eventos|200"
+      "get|/achievements|200"
       "get|/proyectos|200"
       "get|/comunidad/reputation-hub|200"
       "get|/comunidad/reputation-hub/how|200"

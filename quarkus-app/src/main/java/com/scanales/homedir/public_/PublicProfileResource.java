@@ -1,8 +1,5 @@
 package com.scanales.homedir.public_;
 
-import com.scanales.homedir.cfp.CfpSubmission;
-import com.scanales.homedir.cfp.CfpSubmissionService;
-import com.scanales.homedir.cfp.CfpSubmissionStatus;
 import com.scanales.homedir.challenges.ChallengeService;
 import com.scanales.homedir.config.AppMessages;
 import com.scanales.homedir.economy.EconomyInventoryItem;
@@ -14,18 +11,12 @@ import com.scanales.homedir.model.QuestProfile;
 import com.scanales.homedir.model.UserProfile;
 import com.scanales.homedir.reputation.ReputationProfileSummaryService;
 import com.scanales.homedir.service.CommunityService;
-import com.scanales.homedir.service.EventService;
 import com.scanales.homedir.service.GamificationService;
-import com.scanales.homedir.service.ProfileReadinessService;
 import com.scanales.homedir.service.QuestService;
-import com.scanales.homedir.service.SpeakerService;
 import com.scanales.homedir.service.UsageMetricsService;
 import com.scanales.homedir.service.UserProfileService;
 import com.scanales.homedir.util.AdminUtils;
 import com.scanales.homedir.util.TemplateLocaleUtil;
-import com.scanales.homedir.volunteers.VolunteerApplication;
-import com.scanales.homedir.volunteers.VolunteerApplicationService;
-import com.scanales.homedir.volunteers.VolunteerApplicationStatus;
 import io.quarkus.qute.Template;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.inject.Inject;
@@ -71,17 +62,10 @@ public class PublicProfileResource {
 
   @Inject AppMessages messages;
 
-  @Inject CfpSubmissionService cfpSubmissionService;
-
-  @Inject EventService eventService;
-  @Inject VolunteerApplicationService volunteerApplicationService;
-
   @Inject EconomyService economyService;
 
   @Inject ChallengeService challengeService;
   @Inject ReputationProfileSummaryService reputationProfileSummaryService;
-  @Inject ProfileReadinessService profileReadinessService;
-  @Inject SpeakerService speakerService;
 
   @GET
   @Path("/{username}")
@@ -120,11 +104,6 @@ public class PublicProfileResource {
 
     QuestProfile questProfile = questService.getProfile(resolved.userId(), 5);
     UserProfile profile = userProfileService.find(resolved.userId()).orElse(null);
-    UserProfile.SpeakerProfile speakerProfile =
-        profile != null ? profile.getSpeakerProfile() : null;
-    boolean speakerActiveRaw = speakerProfile != null && speakerProfile.active();
-    ProfileReadinessService.Readiness selectionReadiness =
-        profileReadinessService.evaluate(profile, resolved.displayName(), resolved.avatarUrl());
     List<PublicClassProgress> classProgress = buildClassProgress(profile, questProfile.currentXp);
     DominantClassSummary dominantClassSummary = resolveDominantClassSummary(classProgress);
     QuestClass dominantClass = dominantClassSummary.questClass();
@@ -142,53 +121,12 @@ public class PublicProfileResource {
     List<String> badges = resolved.badges() == null ? List.of() : resolved.badges();
     boolean hasGithub = resolved.githubLogin() != null;
     boolean hasDiscord = resolved.discordHandle() != null || resolved.discordProfileUrl() != null;
-    java.util.Set<String> cfpUserIds = resolveCfpUserIds(profile, resolved.userId());
-    boolean hasProfileGlow = hasInventoryItem(cfpUserIds, "profile-glow");
+    java.util.Set<String> profileUserIds = resolveProfileUserIds(profile, resolved.userId());
+    boolean hasProfileGlow = hasInventoryItem(profileUserIds, "profile-glow");
     List<PublicChallengeItem> completedChallenges =
-        buildPublicChallenges(cfpUserIds, resolved.canonicalUsername(), resolvedLocaleCode);
+        buildPublicChallenges(profileUserIds, resolved.canonicalUsername(), resolvedLocaleCode);
     ReputationProfileSummaryService.PublicProfileSummary reputationSummary =
         reputationProfileSummaryService.summaryForUser(resolved.userId()).orElse(null);
-    CfpSubmissionService.MineStats cfpStats =
-        cfpSubmissionService.visibleStatsMineAcrossEvents(cfpUserIds);
-    int cfpAcceptedCount = cfpStats.countsByStatus().getOrDefault(CfpSubmissionStatus.ACCEPTED, 0);
-    List<PublicCfpItem> cfpRecentAccepted =
-        cfpSubmissionService
-            .listMineAcrossEvents(cfpUserIds, CfpSubmissionService.SortOrder.UPDATED_DESC, 12, 0)
-            .stream()
-            .filter(
-                item -> cfpSubmissionService.visibleStatus(item) == CfpSubmissionStatus.ACCEPTED)
-            .limit(3)
-            .map(this::toPublicCfpItem)
-            .toList();
-    VolunteerApplicationService.MineStats volunteerStats =
-        volunteerApplicationService.statsMineAcrossEvents(cfpUserIds);
-    int volunteerSelectedCount =
-        volunteerStats.countsByStatus().getOrDefault(VolunteerApplicationStatus.SELECTED, 0);
-    List<PublicVolunteerItem> volunteerRecentSelected =
-        volunteerApplicationService
-            .listMineAcrossEvents(
-                cfpUserIds, VolunteerApplicationService.SortOrder.UPDATED_DESC, 12, 0)
-            .stream()
-            .filter(item -> item.status() == VolunteerApplicationStatus.SELECTED)
-            .limit(3)
-            .map(this::toPublicVolunteerItem)
-            .toList();
-    boolean selectionLocked =
-        (cfpAcceptedCount > 0 || volunteerSelectedCount > 0) && !selectionReadiness.ready();
-    boolean speakerActive = speakerActiveRaw && !selectionLocked;
-    List<PublicParticipationItem> participationHistory = buildParticipationHistory(cfpUserIds, 20);
-
-    String speakerPhoto = null;
-    if (resolved != null && resolved.userId() != null) {
-      com.scanales.homedir.model.Speaker speakerObj = speakerService.getSpeaker(resolved.userId());
-      if (speakerObj != null && speakerObj.getPhotoUrl() != null) {
-        speakerPhoto = speakerObj.getPhotoUrl();
-      }
-    }
-    if (speakerPhoto == null && resolved != null) {
-      speakerPhoto = resolved.avatarUrl();
-    }
-
     return Response.ok(
             TemplateLocaleUtil.apply(
                 publicProfile
@@ -220,16 +158,6 @@ public class PublicProfileResource {
                     .data("hasDiscord", hasDiscord)
                     .data("hasLinkedAccounts", hasGithub || hasDiscord)
                     .data("hasProfileGlow", hasProfileGlow)
-                    .data("cfpAcceptedCount", cfpAcceptedCount)
-                    .data("cfpRecentAccepted", cfpRecentAccepted)
-                    .data("speakerProfile", speakerProfile)
-                    .data("speakerActive", speakerActive)
-                    .data("speakerPhoto", speakerPhoto)
-                    .data("selectionReadiness", selectionReadiness)
-                    .data("selectionLocked", selectionLocked)
-                    .data("volunteerSelectedCount", volunteerSelectedCount)
-                    .data("volunteerRecentSelected", volunteerRecentSelected)
-                    .data("participationHistory", participationHistory)
                     .data("completedChallenges", completedChallenges)
                     .data("reputationSummary", reputationSummary)
                     .data("previewMode", previewMode)
@@ -272,7 +200,7 @@ public class PublicProfileResource {
     ResolvedPublicProfile resolved = resolvedOpt.get();
     List<PublicChallengeItem> completedChallenges =
         buildPublicChallenges(
-            resolveCfpUserIds(
+            resolveProfileUserIds(
                 userProfileService.find(resolved.userId()).orElse(null), resolved.userId()),
             resolved.canonicalUsername(),
             resolvedLocaleCode);
@@ -766,7 +694,7 @@ public class PublicProfileResource {
     }
   }
 
-  private java.util.Set<String> resolveCfpUserIds(UserProfile profile, String resolvedUserId) {
+  private java.util.Set<String> resolveProfileUserIds(UserProfile profile, String resolvedUserId) {
     java.util.LinkedHashSet<String> ids = new java.util.LinkedHashSet<>();
     addNormalizedUserId(ids, resolvedUserId);
     if (profile != null) {
@@ -774,105 +702,6 @@ public class PublicProfileResource {
       addNormalizedUserId(ids, profile.getEmail());
     }
     return ids.isEmpty() ? java.util.Set.of() : java.util.Collections.unmodifiableSet(ids);
-  }
-
-  private PublicCfpItem toPublicCfpItem(CfpSubmission submission) {
-    if (submission == null) {
-      return new PublicCfpItem("", "", "", "/eventos");
-    }
-    String eventId = submission.eventId() != null ? submission.eventId() : "";
-    com.scanales.homedir.model.Event event = eventService.getEvent(eventId);
-    String eventTitle =
-        event != null && event.getTitle() != null && !event.getTitle().isBlank()
-            ? event.getTitle()
-            : eventId;
-    return new PublicCfpItem(
-        submission.title() != null ? submission.title() : "",
-        submission.summary() != null ? submission.summary() : "",
-        eventTitle,
-        "/event/" + eventId);
-  }
-
-  private PublicVolunteerItem toPublicVolunteerItem(VolunteerApplication application) {
-    if (application == null) {
-      return new PublicVolunteerItem("", "", "");
-    }
-    String eventId = application.eventId() != null ? application.eventId() : "";
-    com.scanales.homedir.model.Event event = eventService.getEvent(eventId);
-    String eventTitle =
-        event != null && event.getTitle() != null && !event.getTitle().isBlank()
-            ? event.getTitle()
-            : eventId;
-    return new PublicVolunteerItem(eventTitle, "/event/" + eventId + "/volunteers", eventId);
-  }
-
-  private List<PublicParticipationItem> buildParticipationHistory(
-      java.util.Set<String> userIds, int limit) {
-    if (userIds == null || userIds.isEmpty()) {
-      return List.of();
-    }
-    java.util.List<PublicParticipationItem> combined = new java.util.ArrayList<>();
-
-    List<CfpSubmission> cfpAccepted =
-        cfpSubmissionService
-            .listMineAcrossEvents(
-                userIds, CfpSubmissionService.SortOrder.UPDATED_DESC, limit * 2, 0)
-            .stream()
-            .filter(
-                item -> cfpSubmissionService.visibleStatus(item) == CfpSubmissionStatus.ACCEPTED)
-            .toList();
-
-    for (CfpSubmission submission : cfpAccepted) {
-      String eventId = submission.eventId() != null ? submission.eventId() : "";
-      com.scanales.homedir.model.Event event = eventService.getEvent(eventId);
-      String eventTitle =
-          event != null && event.getTitle() != null && !event.getTitle().isBlank()
-              ? event.getTitle()
-              : eventId;
-      java.time.Instant participatedAt =
-          submission.moderatedAt() != null ? submission.moderatedAt() : submission.updatedAt();
-      combined.add(
-          new PublicParticipationItem(
-              "CFP",
-              submission.title() != null ? submission.title() : "",
-              eventTitle,
-              "/event/" + eventId + "/cfp/selected",
-              participatedAt));
-    }
-
-    List<VolunteerApplication> volunteersSelected =
-        volunteerApplicationService
-            .listMineAcrossEvents(
-                userIds, VolunteerApplicationService.SortOrder.UPDATED_DESC, limit * 2, 0)
-            .stream()
-            .filter(item -> item.status() == VolunteerApplicationStatus.SELECTED)
-            .toList();
-
-    for (VolunteerApplication application : volunteersSelected) {
-      String eventId = application.eventId() != null ? application.eventId() : "";
-      com.scanales.homedir.model.Event event = eventService.getEvent(eventId);
-      String eventTitle =
-          event != null && event.getTitle() != null && !event.getTitle().isBlank()
-              ? event.getTitle()
-              : eventId;
-      java.time.Instant participatedAt =
-          application.moderatedAt() != null ? application.moderatedAt() : application.updatedAt();
-      combined.add(
-          new PublicParticipationItem(
-              "VOLUNTEER",
-              eventTitle,
-              eventTitle,
-              "/event/" + eventId + "/volunteers/selected",
-              participatedAt));
-    }
-
-    return combined.stream()
-        .sorted(
-            java.util.Comparator.comparing(
-                PublicParticipationItem::participatedAt,
-                java.util.Comparator.nullsLast(java.util.Comparator.reverseOrder())))
-        .limit(limit)
-        .toList();
   }
 
   private static void addNormalizedUserId(java.util.Set<String> ids, String raw) {
@@ -936,17 +765,6 @@ public class PublicProfileResource {
       String discordProfileUrl,
       String homedirId,
       List<String> badges) {}
-
-  private record PublicCfpItem(String title, String summary, String eventTitle, String eventUrl) {}
-
-  private record PublicVolunteerItem(String eventTitle, String eventUrl, String eventId) {}
-
-  private record PublicParticipationItem(
-      String type,
-      String title,
-      String eventTitle,
-      String eventUrl,
-      java.time.Instant participatedAt) {}
 
   private record PublicChallengeCopy(
       String rewardHcoinPattern,

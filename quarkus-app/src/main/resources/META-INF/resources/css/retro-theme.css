@@ -2535,33 +2535,8 @@ body {
   text-align: center;
 }
 
-.events-stats-container {
-  margin-top: 2rem;
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
 .events-full-width {
   grid-column: 1 / -1;
-}
-
-.events-section-margin {
-  margin-top: 2rem;
-}
-
-.event-card-actions {
-  margin-top: 1rem;
-}
-
-.event-btn-small {
-  font-size: 0.8rem;
-}
-
-.event-btn-archive {
-  font-size: 0.8rem;
-  opacity: 0.7;
 }
 
 /* Event Detail Table Columns */
@@ -3493,15 +3468,6 @@ body {
 
 .form-inline {
   display: inline;
-}
-
-.agenda-day-title {
-  margin: 0 0 0.5rem 0;
-}
-
-.agenda-item-list {
-  list-style: none;
-  padding: 0.4rem 0;
 }
 
 /* Admin Dashboard Styles */
