@@ -18,17 +18,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.5.1
 
-      - name: Prefetch Maven wrapper jar
-        uses: ./.github/actions/maven-wrapper-jar
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@1bcf9fb12cf4aa7d266a90ae39939e61372fe520 # v5.4.0
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-          cache: 'maven'
-
-      - name: Resolve SBOM from deployed release (fallback to source build)
+      - name: Download SBOM from deployed release
+        id: sbom
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -37,11 +28,29 @@ jobs:
           mkdir -p quarkus-app/target
           if gh release download --repo "$REPO" --pattern "bom.json" --dir quarkus-app/target 2>/dev/null; then
             echo "Successfully downloaded bom.json asset from deployed release."
+            echo "found=true" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::No release bom.json asset found. Generating from source..."
-            cd quarkus-app
-            ./mvnw verify -B -q -DskipTests -Dcyclonedx.skip=false
+            echo "found=false" >> "$GITHUB_OUTPUT"
           fi
+
+      # Maven is only needed for the source-build fallback (#1594).
+      - name: Prefetch Maven wrapper jar
+        if: steps.sbom.outputs.found != 'true'
+        uses: ./.github/actions/maven-wrapper-jar
+
+      - name: Set up JDK 21
+        if: steps.sbom.outputs.found != 'true'
+        uses: actions/setup-java@1bcf9fb12cf4aa7d266a90ae39939e61372fe520 # v5.4.0
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Generate SBOM from source (fallback)
+        if: steps.sbom.outputs.found != 'true'
+        working-directory: quarkus-app
+        run: ./mvnw verify -B -q -DskipTests -Dcyclonedx.skip=false
 
       - name: Run OSV-Scanner
         uses: google/osv-scanner-action/v1@v1.9.2
