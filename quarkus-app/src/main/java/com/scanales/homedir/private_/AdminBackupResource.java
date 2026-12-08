@@ -164,6 +164,23 @@ public class AdminBackupResource {
             .build();
       }
 
+      // Pre-flight: decompress into a discarding sink to enforce entry-count and size limits
+      // (zip bomb protection) and learn the real expanded size before touching the data dir.
+      BackupArchiveService.ArchiveStats stats;
+      try (InputStream inspectIn = Files.newInputStream(file.filePath())) {
+        stats = backupArchiveService.inspectArchive(inspectIn);
+      }
+      if (free < stats.totalUncompressedBytes()) {
+        LOG.warnf(
+            "Not enough disk space for restore: expanded=%d bytes, free=%d bytes",
+            stats.totalUncompressedBytes(), free);
+        return Response.seeOther(
+                UriBuilder.fromPath(redirect)
+                    .queryParam("msg", "\u274c Espacio insuficiente.")
+                    .build())
+            .build();
+      }
+
       // Validate version compatibility from the backup-manifest.json inside the ZIP.
       // Falls back to the filename pattern for older backups without a manifest.
       String backupVersion;
@@ -207,6 +224,17 @@ public class AdminBackupResource {
       LOG.infof("Backup restored from %s (files=%d)", fileName, restoredFiles);
       return Response.seeOther(
               UriBuilder.fromPath(redirect).queryParam("msg", "\u2705 Backup restaurado.").build())
+          .build();
+    } catch (BackupArchiveService.ArchiveLimitException e) {
+      LOG.warnf("Backup %s rejected: %s", fileName, e.getMessage());
+      return Response.seeOther(
+              UriBuilder.fromPath(redirect)
+                  .queryParam(
+                      "msg",
+                      "\u274c Backup rechazado: excede los l\u00edmites de restauraci\u00f3n ("
+                          + e.reason()
+                          + ").")
+                  .build())
           .build();
     } catch (Exception e) {
       LOG.error("Failed to restore backup", e);
