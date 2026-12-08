@@ -1,7 +1,5 @@
 package com.scanales.homedir.observability;
 
-import com.scanales.homedir.insights.DevelopmentInsightsLedgerService;
-import com.scanales.homedir.insights.DevelopmentInsightsStatus;
 import com.scanales.homedir.service.UsageMetricsService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -13,7 +11,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-/** Combines product usage signals and delivery insights into a business observability snapshot. */
+/** Builds a business observability snapshot from product usage signals. */
 @ApplicationScoped
 public class BusinessObservabilityService {
 
@@ -22,18 +20,14 @@ public class BusinessObservabilityService {
 
   @Inject UsageMetricsService usageMetricsService;
 
-  @Inject DevelopmentInsightsLedgerService insightsLedgerService;
-
   public DashboardSnapshot dashboard(int hours) {
     UsageMetricsService.ObservabilityWindow window = usageMetricsService.observabilityWindow(hours);
-    DevelopmentInsightsStatus insights = insightsLedgerService.status();
     long activeModules = window.modules().stream().filter(row -> row.total() > 0L).count();
     HeatRow hottestModule = window.modules().stream().findFirst().map(this::toHeatRow).orElse(null);
     List<HeatRow> heatmap = window.modules().stream().map(this::toHeatRow).toList();
     List<ActivityRow> hotActions =
         window.actions().stream().limit(8).map(this::toActionRow).toList();
     List<FrictionRow> frictionWatch = buildFrictionWatch(window);
-    DeliveryPulse deliveryPulse = buildDeliveryPulse(insights);
     return new DashboardSnapshot(
         window.generatedAtMillis(),
         window.windowHours(),
@@ -41,7 +35,6 @@ public class BusinessObservabilityService {
         heatmap,
         hotActions,
         frictionWatch,
-        deliveryPulse,
         window.interactionsLastWindow(),
         trendPct(window.interactionsLastWindow(), window.interactionsPreviousWindow()),
         activeModules,
@@ -56,7 +49,6 @@ public class BusinessObservabilityService {
       List<HeatRow> heatmap,
       List<ActivityRow> hotActions,
       List<FrictionRow> frictionWatch,
-      DeliveryPulse deliveryPulse,
       long interactionsLastWindow,
       Long interactionsTrendPct,
       long activeModules,
@@ -76,14 +68,6 @@ public class BusinessObservabilityService {
 
   public record FrictionRow(
       String module, long interactions, long keyActions, Long conversionPct, String severity) {}
-
-  public record DeliveryPulse(
-      long eventsLast24Hours,
-      long activeInitiativesLast24Hours,
-      Long productionSuccessRatePctLast7Days,
-      Long prValidationSuccessRatePctLast7Days,
-      boolean stale,
-      Long minutesSinceLastEvent) {}
 
   private HeatRow toHeatRow(UsageMetricsService.ObservabilitySeriesSnapshot row) {
     String status = row.total() >= 12 ? "hot" : row.total() >= 4 ? "active" : "light";
@@ -139,16 +123,6 @@ public class BusinessObservabilityService {
       return List.copyOf(rows.subList(0, 5));
     }
     return List.copyOf(rows);
-  }
-
-  private DeliveryPulse buildDeliveryPulse(DevelopmentInsightsStatus insights) {
-    return new DeliveryPulse(
-        insights.eventsLast24Hours(),
-        insights.activeInitiativesLast24Hours(),
-        insights.productionSuccessRatePctLast7Days(),
-        insights.prValidationSuccessRatePctLast7Days(),
-        insights.stale(),
-        insights.minutesSinceLastEvent());
   }
 
   private String formatLastSeen(Long epochMillis) {

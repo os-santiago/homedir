@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.scanales.homedir.eventops.EventOperationsService;
 import com.scanales.homedir.eventops.EventStaffRole;
-import com.scanales.homedir.insights.DevelopmentInsightsLedgerService;
 import com.scanales.homedir.model.Event;
 import com.scanales.homedir.notifications.NotificationService;
 import com.scanales.homedir.service.EventService;
@@ -29,7 +28,6 @@ class VolunteerSubmissionApiResourceTest {
   @Inject VolunteerEventConfigService volunteerEventConfigService;
   @Inject EventService eventService;
   @Inject NotificationService notificationService;
-  @Inject DevelopmentInsightsLedgerService insightsLedger;
   @Inject EventOperationsService eventOperationsService;
 
   @BeforeEach
@@ -326,14 +324,13 @@ class VolunteerSubmissionApiResourceTest {
 
   @Test
   @TestSecurity(user = "admin@example.org")
-  void statusUpdateNotifiesApplicantAndTracksMetricsAndInsights() {
+  void statusUpdateNotifiesApplicantAndSyncsStaff() {
     VolunteerApplication created =
         volunteerApplicationService.create(
             "member@example.com",
             "Member",
             new VolunteerApplicationService.CreateRequest(
                 EVENT_ID, "About me", "Join reason", "Differentiator"));
-    long eventsBefore = insightsLedger.status().storedEvents();
 
     given()
         .contentType("application/json")
@@ -363,7 +360,5 @@ class VolunteerSubmissionApiResourceTest {
             .findStaffByEventAndUser(EVENT_ID, "member@example.com", EventStaffRole.VOLUNTEER)
             .map(item -> item.active() && "volunteer".equals(item.role()))
             .orElse(false));
-
-    assertTrue(insightsLedger.status().storedEvents() > eventsBefore);
   }
 }

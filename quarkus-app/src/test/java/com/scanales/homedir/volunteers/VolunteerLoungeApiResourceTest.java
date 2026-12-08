@@ -6,7 +6,6 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.scanales.homedir.insights.DevelopmentInsightsLedgerService;
 import com.scanales.homedir.model.Event;
 import com.scanales.homedir.service.EventService;
 import com.scanales.homedir.service.UsageMetricsService;
@@ -26,7 +25,6 @@ class VolunteerLoungeApiResourceTest {
   @Inject VolunteerEventConfigService volunteerEventConfigService;
   @Inject EventService eventService;
   @Inject UsageMetricsService usageMetricsService;
-  @Inject DevelopmentInsightsLedgerService insightsLedger;
 
   @BeforeEach
   void setup() {
@@ -52,7 +50,6 @@ class VolunteerLoungeApiResourceTest {
         "admin@example.org",
         "selected",
         created.updatedAt());
-    long insightsEventsBefore = insightsLedger.status().storedEvents();
 
     given()
         .contentType("application/json")
@@ -86,7 +83,6 @@ class VolunteerLoungeApiResourceTest {
         usageMetricsService.snapshot().getOrDefault("funnel:volunteer_lounge_post", 0L) >= 1L);
     assertTrue(
         usageMetricsService.snapshot().getOrDefault("funnel:volunteer.lounge.post", 0L) >= 1L);
-    assertTrue(insightsLedger.status().storedEvents() > insightsEventsBefore);
   }
 
   @Test

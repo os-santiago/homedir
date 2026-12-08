@@ -54,6 +54,6 @@ ssh -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "
 - [ ] Healthcheck passes (`/q/health` returns 200)
 - [ ] Critical routes return HTTP 200 (`/`, `/comunidad`, `/eventos`, `/proyectos`)
 - [ ] Rollback verified with manual smoke test
-- [ ] Root cause issue created with `wos-review` label
+- [ ] Root cause issue created
 - [ ] Fix PR opened with explicit prevention note
 

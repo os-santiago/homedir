@@ -7,11 +7,9 @@ import json
 import os
 import shlex
 import subprocess
-import shutil
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 
 
 def env_or_file(name: str, default: str = "") -> str:
@@ -37,19 +35,6 @@ ALERT_TIMEOUT_SECONDS = int(os.environ.get("GITHUB_WEBHOOK_ALERT_TIMEOUT_SECONDS
 OPENCLAW_HOOK_TIMEOUT_SECONDS = int(os.environ.get("OPENCLAW_GITHUB_MONITOR_TIMEOUT_SECONDS", "10"))
 DISCORD_TARGET = os.environ.get("GITHUB_WEBHOOK_DISCORD_TARGET", "community").strip().casefold() or "community"
 TARGET_BRANCH = os.environ.get("GITHUB_WEBHOOK_TARGET_BRANCH", "main").strip().casefold() or "main"
-WOS_REVIEW_LABEL = os.environ.get("GITHUB_WEBHOOK_WOS_REVIEW_LABEL", "wos-review").strip().casefold() or "wos-review"
-WOS_REVIEW_COMMAND = (
-    os.environ.get(
-        "GITHUB_WEBHOOK_WOS_REVIEW_COMMAND",
-        "{claude} --allow-dangerously-skip-permissions -p {prompt}",
-    ).strip()
-    or "{claude} --allow-dangerously-skip-permissions -p {prompt}"
-)
-WOS_REVIEW_DISCORD_TARGET = (
-    os.environ.get("GITHUB_WEBHOOK_WOS_REVIEW_DISCORD_TARGET", "openclaw").strip().casefold()
-    or "openclaw"
-)
-WOS_REVIEW_PROMPT_MAX_CHARS = int(os.environ.get("GITHUB_WEBHOOK_WOS_REVIEW_PROMPT_MAX_CHARS", "6000"))
 WEBHOOK_SHARED_SECRET = env_or_file("GITHUB_WEBHOOK_SHARED_SECRET", "")
 WEBHOOK_REQUIRE_SIGNATURE = (
     os.environ.get("GITHUB_WEBHOOK_REQUIRE_SIGNATURE", "true").strip().lower() == "true"
@@ -142,237 +127,6 @@ def verify_signature(body: bytes, signature_256: str | None, signature_1: str | 
 
 def repo_is_allowed(repo: str) -> bool:
     return not ALLOWED_REPOSITORIES or repo.casefold() in ALLOWED_REPOSITORIES
-
-
-def _claude_executable() -> str:
-    candidates = [
-        Path.home() / ".local" / "bin" / "claude",
-        Path.home() / ".local" / "bin" / "claude.exe",
-    ]
-    for candidate in candidates:
-        if candidate.is_file():
-            return str(candidate)
-    candidate = shutil.which("claude") or shutil.which("claude.exe")
-    return candidate or "claude"
-
-
-def _label_names(source: object) -> list[str]:
-    labels: list[str] = []
-    if not isinstance(source, list):
-        return labels
-    for item in source:
-        if not isinstance(item, dict):
-            continue
-        name = str(item.get("name") or "").strip()
-        if name:
-            labels.append(name)
-    return labels
-
-
-def _payload_labels(payload: dict[str, object], object_key: str) -> list[str]:
-    labels: list[str] = []
-    obj = payload.get(object_key) if isinstance(payload.get(object_key), dict) else {}
-    labels.extend(_label_names(obj.get("labels")))
-    labels.extend(_label_names(payload.get("labels")))
-    label = payload.get("label") if isinstance(payload.get("label"), dict) else {}
-    label_name = str(label.get("name") or "").strip()
-    if label_name:
-        labels.append(label_name)
-    deduped: list[str] = []
-    seen: set[str] = set()
-    for name in labels:
-        key = name.casefold()
-        if key in seen:
-            continue
-        seen.add(key)
-        deduped.append(name)
-    return deduped
-
-
-def _trim_text(value: object, max_chars: int) -> str:
-    text = str(value or "").strip()
-    if len(text) <= max_chars:
-        return text
-    return text[: max_chars - 3] + "..."
-
-
-def _github_object_context(
-    event_name: str,
-    payload: dict[str, object],
-) -> tuple[str, dict[str, object]] | None:
-    repository = payload.get("repository") if isinstance(payload.get("repository"), dict) else {}
-    repo = _repo_full_name(repository)
-    if not repo_is_allowed(repo):
-        return None
-
-    if event_name == "issues":
-        issue = payload.get("issue") if isinstance(payload.get("issue"), dict) else {}
-        number = _int(issue.get("number"))
-        title = str(issue.get("title") or "").strip()
-        return "issue", {
-            "kind": "issue",
-            "event": event_name,
-            "action": str(payload.get("action") or "").strip().casefold(),
-            "repo": repo,
-            "number": number,
-            "title": title,
-            "body": _trim_text(issue.get("body"), 4000),
-            "state": str(issue.get("state") or "").strip().casefold(),
-            "html_url": str(issue.get("html_url") or "").strip(),
-            "labels": _payload_labels(payload, "issue"),
-            "author": str((issue.get("user") or {}).get("login") if isinstance(issue.get("user"), dict) else "").strip(),
-        }
-
-    if event_name == "pull_request":
-        pr = payload.get("pull_request") if isinstance(payload.get("pull_request"), dict) else {}
-        number = _int(pr.get("number"))
-        title = str(pr.get("title") or "").strip()
-        base = pr.get("base") if isinstance(pr.get("base"), dict) else {}
-        head = pr.get("head") if isinstance(pr.get("head"), dict) else {}
-        return "pull_request", {
-            "kind": "pull_request",
-            "event": event_name,
-            "action": str(payload.get("action") or "").strip().casefold(),
-            "repo": repo,
-            "number": number,
-            "title": title,
-            "body": _trim_text(pr.get("body"), 4000),
-            "state": str(pr.get("state") or "").strip().casefold(),
-            "html_url": str(pr.get("html_url") or "").strip(),
-            "labels": _payload_labels(payload, "pull_request"),
-            "author": str((pr.get("user") or {}).get("login") if isinstance(pr.get("user"), dict) else "").strip(),
-            "merged": bool(pr.get("merged")),
-            "draft": bool(pr.get("draft")),
-            "base_ref": str(base.get("ref") or "").strip(),
-            "head_ref": str(head.get("ref") or "").strip(),
-        }
-
-    return None
-
-
-def _build_wos_review_prompt(context: dict[str, object]) -> str:
-    object_json = json.dumps(context, ensure_ascii=False, indent=2, sort_keys=True)
-    prompt = (
-        "You are Claude acting as the WOS delegation bridge for OpenClaw.\n"
-        f"The GitHub object was labeled `{WOS_REVIEW_LABEL}`.\n"
-        "Your job is to take the object definition below and delegate the work to WOS, "
-        "the local orchestration layer that routes work to the right agent.\n"
-        "Return a concise delegation plan, including the exact WOS-facing next action if one is obvious.\n"
-        "Do not mention API keys, webhook internals, or implementation details.\n\n"
-        "Object definition:\n"
-        f"{object_json}"
-    )
-    if len(prompt) <= WOS_REVIEW_PROMPT_MAX_CHARS:
-        return prompt
-    return (
-        prompt[: max(WOS_REVIEW_PROMPT_MAX_CHARS - 3, 0)]
-        + "..."
-        if WOS_REVIEW_PROMPT_MAX_CHARS > 3
-        else prompt[:WOS_REVIEW_PROMPT_MAX_CHARS]
-    )
-
-
-def _render_wos_review_command(prompt: str, context: dict[str, object]) -> list[str]:
-    rendered = WOS_REVIEW_COMMAND.format(
-        claude=_quoted_env(_claude_executable()),
-        prompt=_quoted_env(prompt),
-        prompt_json=_quoted_env(json.dumps(context, ensure_ascii=False, sort_keys=True)),
-        repo=_quoted_env(str(context.get("repo") or "")),
-        kind=_quoted_env(str(context.get("kind") or "")),
-        event=_quoted_env(str(context.get("event") or "")),
-        action=_quoted_env(str(context.get("action") or "")),
-        number=_quoted_env(str(context.get("number") or "")),
-        title=_quoted_env(str(context.get("title") or "")),
-        url=_quoted_env(str(context.get("html_url") or "")),
-        label=_quoted_env(WOS_REVIEW_LABEL),
-    )
-    return shlex.split(rendered)
-
-
-def _start_detached_process(command: list[str], env: dict[str, str], *, label: str) -> None:
-    try:
-        with open(LOGFILE, "a", encoding="utf-8") as log_fh:
-            subprocess.Popen(
-                command,
-                stdout=log_fh,
-                stderr=log_fh,
-                stdin=subprocess.DEVNULL,
-                env=env,
-                close_fds=True,
-                start_new_session=True,
-                text=True,
-            )
-        log_line(f"started detached {label} command={shlex.join(command)}")
-    except Exception as exc:  # noqa: BLE001
-        log_line(f"failed to start detached {label} command={shlex.join(command)} error={exc}")
-
-
-def run_wos_review_hook(event_name: str, payload: dict[str, object]) -> None:
-    object_kind, context = _github_object_context(event_name, payload) or (None, None)
-    if not context:
-        return
-
-    action = str(context.get("action") or "")
-    observed_labels = _payload_labels(payload, "issue" if object_kind == "issue" else "pull_request")
-    has_review_label = any(label.casefold() == WOS_REVIEW_LABEL.casefold() for label in observed_labels)
-    log_line(
-        "wos review eval "
-        f"kind={context.get('kind')} action={action} repo={context.get('repo')} "
-        f"number={context.get('number') or 'n/a'} labels={observed_labels} "
-        f"wanted={WOS_REVIEW_LABEL}"
-    )
-    log_line(
-        "wos review decision "
-        f"kind={context.get('kind')} action={action!r} has_review_label={has_review_label} "
-        f"action_is_labeled={action == 'labeled'}"
-    )
-    triggered = False
-    trigger_reason = ""
-    if action == "labeled" and has_review_label:
-        triggered = True
-        trigger_reason = "label-added"
-    elif action in {"opened", "reopened"} and has_review_label:
-        triggered = True
-        trigger_reason = f"label-present-on-{action}"
-
-    if not triggered:
-        return
-
-    prompt = _build_wos_review_prompt(context)
-    command = _render_wos_review_command(prompt, context)
-    log_line(
-        "wos review trigger "
-        f"kind={context.get('kind')} action={action} repo={context.get('repo')} "
-        f"number={context.get('number') or 'n/a'} reason={trigger_reason} label={WOS_REVIEW_LABEL}"
-    )
-    env = os.environ.copy()
-    env["OPENCLAW_WOS_REVIEW_EVENT_JSON"] = json.dumps(context, ensure_ascii=False)
-    env["OPENCLAW_WOS_REVIEW_PROMPT"] = prompt
-    env["OPENCLAW_WOS_REVIEW_TRIGGER_REASON"] = trigger_reason
-    env["OPENCLAW_WOS_REVIEW_LABEL"] = WOS_REVIEW_LABEL
-    env["OPENCLAW_WOS_REVIEW_KIND"] = str(context.get("kind") or "")
-    env["OPENCLAW_WOS_REVIEW_REPO"] = str(context.get("repo") or "")
-    env["OPENCLAW_WOS_REVIEW_NUMBER"] = str(context.get("number") or "")
-    env["OPENCLAW_WOS_REVIEW_TITLE"] = str(context.get("title") or "")
-    env["OPENCLAW_WOS_REVIEW_URL"] = str(context.get("html_url") or "")
-
-    synthetic_event = GitHubEvent(
-        event="wos_review",
-        action=action or "labeled",
-        repo=str(context.get("repo") or "unknown/unknown"),
-        number=_int(context.get("number")),
-        title=str(context.get("title") or ""),
-        url=str(context.get("html_url") or ""),
-        summary=(
-            f"WOS review trigger for {context.get('kind')} #{context.get('number') or '?'} "
-            f"in {context.get('repo')}: {context.get('title') or '(no title)'}"
-        ),
-        details=f"label={WOS_REVIEW_LABEL} reason={trigger_reason} url={context.get('html_url') or 'n/a'}",
-        severity="INFO",
-    )
-
-    run_alert(WOS_REVIEW_DISCORD_TARGET, synthetic_event)
-    _start_detached_process(command, env, label="wos-review")
 
 
 def classify_event(event_name: str, payload: dict[str, object]) -> GitHubEvent | None:
@@ -553,9 +307,6 @@ class Handler(BaseHTTPRequestHandler):
             "timestamp_utc": utc_timestamp(),
             "discord_target": DISCORD_TARGET,
             "openclaw_hook_enabled": bool(OPENCLAW_MONITOR_COMMAND),
-            "wos_review_hook_enabled": True,
-            "wos_review_label": WOS_REVIEW_LABEL,
-            "wos_review_discord_target": WOS_REVIEW_DISCORD_TARGET,
             "signature_required": WEBHOOK_REQUIRE_SIGNATURE,
             "allowed_repositories": sorted(ALLOWED_REPOSITORIES),
             "target_branch": TARGET_BRANCH,
@@ -635,9 +386,6 @@ class Handler(BaseHTTPRequestHandler):
             f"received remote={safe_remote(self)} event={event_name} delivery={delivery} "
             f"signature_valid={signature_valid} handled={bool(event)}"
         )
-
-        if isinstance(payload, dict):
-            run_wos_review_hook(event_name, payload)
 
         if event is not None:
             run_alert(DISCORD_TARGET, event)

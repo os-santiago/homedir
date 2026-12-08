@@ -17,7 +17,6 @@ import com.scanales.homedir.volunteers.VolunteerApplicationService;
 import com.scanales.homedir.volunteers.VolunteerApplicationStatus;
 import com.scanales.homedir.volunteers.VolunteerEventConfig;
 import com.scanales.homedir.volunteers.VolunteerEventConfigService;
-import com.scanales.homedir.volunteers.VolunteerInsightsService;
 import io.quarkus.security.Authenticated;
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.inject.Inject;
@@ -56,7 +55,6 @@ public class VolunteerSubmissionApiResource {
   @Inject GamificationService gamificationService;
   @Inject EventService eventService;
   @Inject NotificationService notificationService;
-  @Inject VolunteerInsightsService volunteerInsightsService;
   @Inject EventOperationsService eventOperationsService;
   @Inject SecurityIdentity identity;
 
@@ -84,7 +82,6 @@ public class VolunteerSubmissionApiResource {
       metrics.recordFunnelStep("volunteer_submit");
       metrics.recordFunnelStep("volunteer.submission.create");
       gamificationService.award(primaryUserId, GamificationActivity.VOLUNTEER_APPLY, eventId);
-      volunteerInsightsService.recordApplicationSubmitted(created);
       return Response.status(Response.Status.CREATED)
           .entity(new VolunteerSubmissionResponse(toView(created)))
           .build();
@@ -126,7 +123,6 @@ public class VolunteerSubmissionApiResource {
                   request != null ? request.aboutMe() : null,
                   request != null ? request.joinReason() : null,
                   request != null ? request.differentiator() : null));
-      volunteerInsightsService.recordApplicationUpdated(updated);
       return Response.ok(new VolunteerSubmissionResponse(toView(updated))).build();
     } catch (VolunteerApplicationService.ValidationException
         | VolunteerApplicationService.InvalidTransitionException e) {
@@ -156,7 +152,6 @@ public class VolunteerSubmissionApiResource {
           volunteerApplicationService.withdrawMine(id, eventId, primaryUserId);
       metrics.recordFunnelStep("volunteer.submission.withdraw");
       gamificationService.award(primaryUserId, GamificationActivity.VOLUNTEER_WITHDRAW, eventId);
-      volunteerInsightsService.recordApplicationWithdrawn(updated);
       syncVolunteerStaffAssignment(Optional.empty(), updated);
       return Response.ok(new VolunteerSubmissionResponse(toView(updated))).build();
     } catch (VolunteerApplicationService.ValidationException
@@ -399,7 +394,6 @@ public class VolunteerSubmissionApiResource {
             updated.applicantUserId(), GamificationActivity.VOLUNTEER_SELECTED, updated.eventId());
       }
       syncVolunteerStaffAssignment(beforeUpdate, updated);
-      volunteerInsightsService.recordStatusChange(beforeUpdate.orElse(null), updated);
       notifyApplicantStatusChange(beforeUpdate.orElse(null), updated);
       return Response.ok(new VolunteerSubmissionResponse(toView(updated))).build();
     } catch (VolunteerApplicationService.ValidationException
@@ -442,7 +436,6 @@ public class VolunteerSubmissionApiResource {
               request.differentiator(),
               currentModeratorName().orElse("admin"),
               request.expectedUpdatedAt());
-      volunteerInsightsService.recordRatingUpdated(updated);
       return Response.ok(new VolunteerSubmissionResponse(toView(updated))).build();
     } catch (VolunteerApplicationService.ValidationException e) {
       return Response.status(Response.Status.BAD_REQUEST)

@@ -38,8 +38,8 @@ This directory contains security analysis, vulnerability scanning specifications
 ### Key Findings
 
 - **5 Critical Issues**: Admin/private paths without security annotations *(as of snapshot)*
-  - `/api/internal/insights/events` (POST) — **✅ remediated**: protected by feature flag `insights.ingest.enabled` (default `false` → 404) + required `X-Insights-Key` header
-  - `/api/internal/insights/initiatives/start` (POST) — **✅ remediated**: same protection as above
+  - `/api/internal/insights/events` (POST) — **✅ resolved**: endpoint removed together with the development insights ledger (#1613)
+  - `/api/internal/insights/initiatives/start` (POST) — **✅ resolved**: endpoint removed (#1613)
   - `/private/github/callback` (GET) — review status
   - `/private/github/connect` (GET) — review status
   - `/private/github/start` (GET) — review status
@@ -76,7 +76,7 @@ yq '.endpoints | group_by(.risk) | map({risk: .[0].risk, count: length})' docs/s
 
 ### Next Steps
 
-1. ✅ Review and fix the 5 critical issues — insights endpoints now protected (feature flag + key header); verify the remaining `/private/github/*` paths
+1. ✅ Review and fix the 5 critical issues — insights endpoints removed (#1613); verify the remaining `/private/github/*` paths
 2. Add explicit security annotations to all 35 endpoints with NONE
 3. Verify OAuth callback security
 4. Consider implementing automated security annotation checks in CI/CD

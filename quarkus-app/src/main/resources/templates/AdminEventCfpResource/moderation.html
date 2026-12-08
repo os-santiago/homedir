@@ -206,12 +206,6 @@
       <div class="cfp-stats-item"><span>{i18n:events_cfp_status_withdrawn}</span><strong id="cfpStatWithdrawn">-</strong></div>
     </div>
     <p id="cfpStatsMeta" class="form-hint admin-shell-kpi-meta">{i18n:events_cfp_admin_last_update_prefix} {i18n:events_cfp_admin_not_available}</p>
-    <div class="cfp-insights-box" id="cfpInsightsSummary">
-      {i18n:events_cfp_admin_insights_loading}
-    </div>
-    <div class="action-group admin-shell-margin-top-sm">
-      <a href="/private/admin/insights" class="btn btn--secondary">{i18n:events_cfp_admin_insights_open}</a>
-    </div>
   </div>
   </section>
 
@@ -337,7 +331,6 @@
     const statRejectedEl = document.getElementById("cfpStatRejected");
     const statWithdrawnEl = document.getElementById("cfpStatWithdrawn");
     const statsMetaEl = document.getElementById("cfpStatsMeta");
-    const cfpInsightsSummaryEl = document.getElementById("cfpInsightsSummary");
     const i18n = {
       statusPending: "{i18n:events_cfp_status_pending}",
       statusUnderReview: "{i18n:events_cfp_status_under_review}",
@@ -377,14 +370,6 @@
       deliveryStatusUploaded: "{i18n:events_cfp_delivery_status_uploaded}",
       deliveryStatusPendingAssignment: "{i18n:events_cfp_delivery_status_pending_assignment}",
       deliveryStatusPending: "{i18n:events_cfp_delivery_status_pending}",
-      insightsTitle: "{i18n:events_cfp_admin_insights_title}",
-      insightsLoading: "{i18n:events_cfp_admin_insights_loading}",
-      insightsMissing: "{i18n:events_cfp_admin_insights_missing}",
-      insightsInitiative: "{i18n:events_cfp_admin_insights_initiative}",
-      insightsState: "{i18n:events_cfp_admin_insights_state}",
-      insightsEvents: "{i18n:events_cfp_admin_insights_events}",
-      insightsLastType: "{i18n:events_cfp_admin_insights_last_type}",
-      insightsLastUpdate: "{i18n:events_cfp_admin_insights_last_update}",
       publicStatusLabel: "{i18n:events_cfp_admin_public_status_label}",
       resultsPublished: "{i18n:events_cfp_admin_results_summary_published}",
       resultsHidden: "{i18n:events_cfp_admin_results_summary_hidden}",
@@ -567,34 +552,6 @@
       exportBtn.href = baseEndpoint + "/export.csv?" + params.toString();
     }
 
-    function toCfpInitiativeId(id) {
-      const raw = String(id || "").trim().toLowerCase();
-      if (!raw) {
-        return "event-cfp-unknown";
-      }
-      let out = "";
-      let lastDash = false;
-      for (let i = 0; i < raw.length; i += 1) {
-        const code = raw.charCodeAt(i);
-        const isLower = code >= 97 && code <= 122;
-        const isDigit = code >= 48 && code <= 57;
-        if (isLower || isDigit) {
-          out += raw.charAt(i);
-          lastDash = false;
-        } else if (!lastDash && out.length > 0) {
-          out += "-";
-          lastDash = true;
-        }
-      }
-      if (out.endsWith("-")) {
-        out = out.slice(0, -1);
-      }
-      if (!out) {
-        out = "unknown";
-      }
-      return "event-cfp-" + out;
-    }
-
     function fmtDate(value) {
       if (!value) return "";
       const dt = new Date(value);
@@ -637,47 +594,6 @@
         if (statsMetaEl) {
           statsMetaEl.textContent = i18n.lastUpdatePrefix + " " + i18n.statsUnavailableValue;
         }
-      }
-    }
-
-    function renderCfpInsightsSummary(item) {
-      if (!cfpInsightsSummaryEl) return;
-      if (!item) {
-        cfpInsightsSummaryEl.textContent = i18n.insightsMissing;
-        return;
-      }
-      const parts = [
-        i18n.insightsTitle,
-        i18n.insightsInitiative + " " + String(item.initiativeId || i18n.notAvailable),
-        i18n.insightsState + " " + String(item.state || i18n.notAvailable),
-        i18n.insightsEvents + " " + String(item.totalEvents ?? 0),
-        i18n.insightsLastType + " " + String(item.lastEventType || i18n.notAvailable),
-        i18n.insightsLastUpdate + " " + (fmtDate(item.lastEventAt) || i18n.notAvailable)
-      ];
-      cfpInsightsSummaryEl.innerHTML = parts.map((entry) => "<div>" + entry + "</div>").join("");
-    }
-
-    async function loadCfpInsightsSummary() {
-      if (!cfpInsightsSummaryEl) {
-        return;
-      }
-      cfpInsightsSummaryEl.textContent = i18n.insightsLoading;
-      try {
-        const response = await fetch("/api/private/admin/insights/initiatives?limit=500&offset=0", {
-          headers: { Accept: "application/json" }
-        });
-        if (!response.ok) {
-          cfpInsightsSummaryEl.textContent = i18n.insightsMissing;
-          return;
-        }
-        const initiatives = await response.json();
-        const wantedId = toCfpInitiativeId(eventId);
-        const item = Array.isArray(initiatives)
-          ? initiatives.find((candidate) => candidate && candidate.initiativeId === wantedId)
-          : null;
-        renderCfpInsightsSummary(item || null);
-      } catch (error) {
-        cfpInsightsSummaryEl.textContent = i18n.insightsMissing;
       }
     }
 
@@ -1516,7 +1432,6 @@
 
     reloadBtn?.addEventListener("click", () => {
       loadList();
-      loadCfpInsightsSummary();
     });
     prevPageBtn?.addEventListener("click", () => {
       if (activeOffset <= 0) {
@@ -1628,7 +1543,6 @@
       loadAgendaNoticeConfig();
       loadReviewers();
     }
-    loadCfpInsightsSummary();
     loadList();
   })();
 </script>

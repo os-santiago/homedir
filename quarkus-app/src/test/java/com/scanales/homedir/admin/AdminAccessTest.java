@@ -31,26 +31,10 @@ public class AdminAccessTest {
   }
 
   @Test
-  @TestSecurity(user = "alice")
-  public void nonAdminCannotAccessInsights() {
-    given().when().get("/private/admin/insights").then().statusCode(403);
-  }
-
-  @Test
   @TestSecurity(user = "sergio.canales.e@gmail.com")
-  public void adminCanAccessInsights() {
-    given()
-        .when()
-        .get("/private/admin/insights")
-        .then()
-        .statusCode(200)
-        .body(containsString("id=\"insightsStatus\""))
-        .body(containsString("id=\"insightsRefreshBtn\""))
-        .body(containsString("id=\"insightsInitiativesSearch\""))
-        .body(containsString("id=\"insightsInitiativesState\""))
-        .body(containsString("id=\"insightsInitiativesSort\""))
-        .body(containsString("id=\"insightsInitiativesWindow\""))
-        .body(containsString("id=\"insightsInitiativesCount\""));
+  public void developmentInsightsPagesAreRemoved() {
+    given().when().get("/private/admin/insights").then().statusCode(404);
+    given().when().get("/api/private/admin/insights/status").then().statusCode(404);
   }
 
   @Test

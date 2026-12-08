@@ -19,7 +19,6 @@
 
 1. **Application-level TTL caches** (in-memory, configurable via properties above)
 2. **Vert.x file cache** — disk-backed, for static/template resources stored under `quarkus.vertx.cache-directory`
-3. **Discord bot LRU cache** (in `tools/discord-bot/ARCHITECTURE.md`) — dual L1/L2 with RedisCache fallback
 
 ## Recommendations
 
