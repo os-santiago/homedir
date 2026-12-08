@@ -20,9 +20,50 @@ The only input is the user's evidence ledger: items from linked, opted-in source
 | `release_published` | Release published by the user in a repo that has at least 1 external contributor (a merged PR from another account) or at least 5 distinct stargazers | Draft and pre-release tags; more than 1 per repo per 7 days |
 | `repo_maintained` | Non-fork repo owned by the user with at least 1 external contributor | Forks; repos with no external contributors |
 
+An **external contributor** is a distinct account, not the user and not a bot, that has a merged PR in the repository.
+
+### 1.1.1 Ineligibility reason codes
+
+Ineligible items are recorded with exactly one reason code, which is shown in provenance as `ineligible:<code>`:
+
+| Code | Applies to | Meaning |
+|---|---|---|
+| `self-merged-own-repo` | `pr_merged` | Merged by the author in a repo the author owns |
+| `fork-owned-by-user` | `pr_merged`, `repo_maintained` | The repository is a fork owned by the user |
+| `bot-author` | `pr_merged` | Authored by a bot account |
+| `zero-line-change` | `pr_merged` | 0 additions and 0 deletions (a missing count is not zero) |
+| `own-pr-review` | `review_submitted` | Review on the user's own PR |
+| `empty-review` | `review_submitted` | `COMMENTED` with fewer than 20 characters of review text |
+| `dismissed-review` | `review_submitted` | The review was dismissed |
+| `not-planned` | `issue_resolved` | Closed as not planned |
+| `duplicate` | `issue_resolved` | Closed as duplicate |
+| `not-completed` | `issue_resolved` | Closed without a `completed` reason (a missing reason counts as not completed) |
+| `own-repo-issue` | `issue_resolved` | Issue in a repo the user owns |
+| `prerelease` | `release_published` | The release is a pre-release |
+| `repo-below-release-threshold` | `release_published` | The repo has no external contributor and fewer than 5 stargazers |
+| `release-rate-limited` | `release_published` | Another release in the same repo counted in the previous 7 days |
+| `no-external-contributors` | `repo_maintained` | No external contributor |
+| `reversed-at-source` | any | A previously eligible item reversed at the source (see 1.3) |
+
+### 1.1.2 Non-final states are not recorded
+
+Items whose source state is not final are **skipped, not recorded**: unmerged PRs, open issues, pending reviews and draft releases. Recording them would freeze them under deduplication, so they are recorded once they reach a final state.
+
 Each item records `language` (the repository's primary language), `topics` (repository topics), `size` (additions plus deletions, for `pr_merged`), `stargazers` (distinct count, for `repo_maintained`) and `occurredAt`.
 
-**Deduplication:** an item is unique by `(source, externalId)`. Importing the same item again never changes the sheet. At most one `review_submitted` counts per PR per user.
+**Deduplication:** an item is unique by `(source, externalId)`. Importing the same item again never changes the sheet. At most one `review_submitted` counts per PR per user (the first eligible review wins; ineligible reviews are still recorded).
+
+### 1.3 Facts that change over time
+
+The **identity and core facts** of an item (`source`, `externalId`, `kind`, author, repository, `occurredAt`, `size`) are immutable once recorded. Some facts legitimately change, and a later observation of the same item is handled like this:
+
+- **Metrics** (`stargazers`, the external contributor count on `repo_maintained`) are updated by re-observation. The item keeps its identity, the metric and `observedAt` are replaced, and the sheet is re-derived. Metrics always reflect the latest observation.
+- **Eligibility can be re-evaluated on re-observation.** An ineligible item may become eligible (a pre-release promoted to a release; a repo that gains its first external contributor). An eligible item becomes ineligible only when the source shows a reversal (an issue reopened, or a release deleted), recorded as `reversed-at-source`.
+- Re-observation never creates a second item. Provenance shows the latest observation and when it happened.
+
+### 1.4 Sync obligations
+
+Adapters evaluate rate-based rules on the data they receive. A sync must therefore pass, for each repository, at least the previous 7 days of releases (for `release-rate-limited`), and must re-observe `repo_maintained` items at least once per sync cycle.
 
 ### 1.2 Evidence kinds (later sources)
 
