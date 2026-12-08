@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.quarkus.test.InjectMock;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.security.TestSecurity;
 import jakarta.inject.Inject;
 import jakarta.json.Json;
 import jakarta.json.JsonObject;
@@ -20,24 +22,34 @@ import java.io.StringReader;
 import java.net.URI;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Set;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 @QuarkusTest
 public class GlobalNotificationsWsTest {
   @TestHTTPResource("ws/global-notifications")
   URI httpUri;
 
+  private static final String VICTIM = "victim@example.com";
+  private static final String HELLO = "{\"t\":\"hello\",\"cursor\":0}";
+
   @Inject GlobalNotificationService service;
+  @InjectMock NotificationAudienceResolver audienceResolver;
 
   private WsClient connect() throws Exception {
+    return connect(HELLO);
+  }
+
+  private WsClient connect(String hello) throws Exception {
     URI wsUri = URI.create("ws://" + httpUri.getAuthority() + "/ws/global-notifications");
     WebSocketContainer c = ContainerProvider.getWebSocketContainer();
-    WsClient client = new WsClient();
+    WsClient client = new WsClient(hello);
     c.connectToServer(client, ClientEndpointConfig.Builder.create().build(), wsUri);
     return client;
   }
@@ -51,12 +63,86 @@ public class GlobalNotificationsWsTest {
 
   static class WsClient extends Endpoint {
     final BlockingQueue<String> messages = new LinkedBlockingQueue<>();
+    final String hello;
+
+    WsClient(String hello) {
+      this.hello = hello;
+    }
 
     @Override
     public void onOpen(Session session, EndpointConfig config) {
       session.addMessageHandler(String.class, messages::add);
-      session.getAsyncRemote().sendText("{\"t\":\"hello\",\"cursor\":0}");
+      session.getAsyncRemote().sendText(hello);
     }
+  }
+
+  private static GlobalNotification notification(String id, String audience) {
+    GlobalNotification n = new GlobalNotification();
+    n.id = id;
+    n.type = "TEST";
+    n.title = id;
+    n.message = id;
+    n.dedupeKey = id + "-" + System.nanoTime();
+    n.createdAt = System.currentTimeMillis();
+    if (audience != null) {
+      n.audience = audience;
+      n.eventId = "ev-1524";
+    }
+    return n;
+  }
+
+  private static JsonObject parse(String raw) {
+    assertNotNull(raw);
+    return Json.createReader(new StringReader(raw)).readObject();
+  }
+
+  private void targetAudienceAtVictim() {
+    Mockito.when(audienceResolver.resolveAudience("staff", "ev-1524")).thenReturn(Set.of(VICTIM));
+  }
+
+  @Test
+  public void spoofedUserIdIsIgnoredForBacklogAndBroadcast() throws Exception {
+    targetAudienceAtVictim();
+    assertTrue(service.enqueue(notification("public-backlog", null)));
+    assertTrue(service.enqueue(notification("targeted-backlog", "staff")));
+
+    WsClient c = connect("{\"t\":\"hello\",\"cursor\":0,\"userId\":\"" + VICTIM + "\"}");
+    assertEquals("hello-ack", parse(c.messages.poll(5, TimeUnit.SECONDS)).getString("t"));
+    assertEquals("public-backlog", parse(c.messages.poll(5, TimeUnit.SECONDS)).getString("id"));
+    assertNull(c.messages.poll(1, TimeUnit.SECONDS));
+
+    assertTrue(service.enqueue(notification("targeted-live", "staff")));
+    assertNull(c.messages.poll(1, TimeUnit.SECONDS));
+    assertTrue(service.enqueue(notification("public-live", null)));
+    assertEquals("public-live", parse(c.messages.poll(5, TimeUnit.SECONDS)).getString("id"));
+  }
+
+  @Test
+  @TestSecurity(user = "someone-else@example.com")
+  public void authenticatedUserOutsideAudienceCannotClaimVictimIdentity() throws Exception {
+    targetAudienceAtVictim();
+    assertTrue(service.enqueue(notification("targeted-backlog", "staff")));
+
+    WsClient c = connect("{\"t\":\"hello\",\"cursor\":0,\"userId\":\"" + VICTIM + "\"}");
+    assertEquals("hello-ack", parse(c.messages.poll(5, TimeUnit.SECONDS)).getString("t"));
+    assertNull(c.messages.poll(1, TimeUnit.SECONDS));
+
+    assertTrue(service.enqueue(notification("targeted-live", "staff")));
+    assertNull(c.messages.poll(1, TimeUnit.SECONDS));
+  }
+
+  @Test
+  @TestSecurity(user = "Victim@Example.com")
+  public void authenticatedAudienceMemberReceivesTargetedBacklogAndBroadcast() throws Exception {
+    targetAudienceAtVictim();
+    assertTrue(service.enqueue(notification("targeted-backlog", "staff")));
+
+    WsClient c = connect();
+    assertEquals("hello-ack", parse(c.messages.poll(5, TimeUnit.SECONDS)).getString("t"));
+    assertEquals("targeted-backlog", parse(c.messages.poll(5, TimeUnit.SECONDS)).getString("id"));
+
+    assertTrue(service.enqueue(notification("targeted-live", "staff")));
+    assertEquals("targeted-live", parse(c.messages.poll(5, TimeUnit.SECONDS)).getString("id"));
   }
 
   @Test

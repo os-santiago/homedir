@@ -8,7 +8,8 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.Deque;
-import java.util.Locale;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedDeque;
@@ -23,7 +24,7 @@ public class GlobalNotificationService {
   private final java.util.concurrent.ConcurrentHashMap<String, Long> dedupe =
       new java.util.concurrent.ConcurrentHashMap<>();
   private final Set<Session> sessions = ConcurrentHashMap.newKeySet();
-  private final ConcurrentHashMap<Session, String> sessionUsers = new ConcurrentHashMap<>();
+  private final ConcurrentHashMap<Session, Set<String>> sessionUsers = new ConcurrentHashMap<>();
 
   @Inject GlobalNotificationRepository repo;
   @Inject NotificationAudienceResolver audienceResolver;
@@ -57,40 +58,25 @@ public class GlobalNotificationService {
 
   public void broadcast(GlobalNotification n) {
     String json = Json.message("notif", n);
-
-    // If no audience specified, broadcast to all
-    if (n.audience == null || n.audience.isBlank()) {
-      for (Session s : sessions) {
-        s.getAsyncRemote().sendText(json);
-      }
-      return;
-    }
-
-    // Resolve target audience
-    Set<String> targetUserIds = audienceResolver.resolveAudience(n.audience, n.eventId);
-
-    // Broadcast only to users in the target audience
+    Map<String, Set<String>> audienceCache = new HashMap<>();
     for (Session s : sessions) {
-      String userId = sessionUsers.get(s);
-      if (userId != null && targetUserIds.contains(sanitizeUserId(userId))) {
+      if (isVisibleTo(n, sessionUsers.getOrDefault(s, Set.of()), audienceCache)) {
         s.getAsyncRemote().sendText(json);
       }
     }
   }
 
-  public void register(Session s) {
+  /** Registers a session bound to the given server-side identity (empty set for anonymous). */
+  public void register(Session s, Set<String> userIds) {
     sessions.add(s);
+    if (userIds != null && !userIds.isEmpty()) {
+      sessionUsers.put(s, Set.copyOf(userIds));
+    }
   }
 
   public void unregister(Session s) {
     sessions.remove(s);
     sessionUsers.remove(s);
-  }
-
-  public void associateUserWithSession(Session s, String userId) {
-    if (userId != null && !userId.isBlank()) {
-      sessionUsers.put(s, sanitizeUserId(userId));
-    }
   }
 
   public void sendBacklog(Session s, long cursor) {
@@ -100,10 +86,44 @@ public class GlobalNotificationService {
             .toInstant()
             .toEpochMilli();
     long effectiveCursor = Math.max(cursor, startOfDay);
+    Set<String> userIds = sessionUsers.getOrDefault(s, Set.of());
+    Map<String, Set<String>> audienceCache = new HashMap<>();
     buffer.stream()
         .filter(n -> n.createdAt > effectiveCursor)
+        .filter(n -> isVisibleTo(n, userIds, audienceCache))
         .sorted(Comparator.comparingLong(n -> n.createdAt))
         .forEach(n -> s.getAsyncRemote().sendText(Json.message("notif", n)));
+  }
+
+  /**
+   * Whether a notification may be delivered to a session with the given identity. Notifications
+   * without an audience are public; audience-targeted ones require an authenticated identity that
+   * belongs to the resolved audience. Fails closed when the audience cannot be resolved.
+   */
+  private boolean isVisibleTo(
+      GlobalNotification n, Set<String> userIds, Map<String, Set<String>> audienceCache) {
+    if (n.audience == null || n.audience.isBlank()) {
+      return true;
+    }
+    if (userIds.isEmpty()) {
+      return false;
+    }
+    Set<String> audience =
+        audienceCache.computeIfAbsent(n.audience + "|" + n.eventId, k -> resolveAudience(n));
+    for (String id : userIds) {
+      if (audience.contains(id)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private Set<String> resolveAudience(GlobalNotification n) {
+    try {
+      return audienceResolver.resolveAudience(n.audience, n.eventId);
+    } catch (IllegalArgumentException e) {
+      return Set.of();
+    }
   }
 
   /** Return the latest N notifications from the buffer (newest first). */
@@ -133,14 +153,6 @@ public class GlobalNotificationService {
   private void cleanupDedupe(long now) {
     long window = GlobalNotificationConfig.dedupeWindow.toMillis();
     dedupe.entrySet().removeIf(e -> now - e.getValue() > window);
-  }
-
-  private static String sanitizeUserId(String raw) {
-    if (raw == null) {
-      return null;
-    }
-    String value = raw.trim().toLowerCase(Locale.ROOT);
-    return value.isBlank() ? null : value;
   }
 }
 
