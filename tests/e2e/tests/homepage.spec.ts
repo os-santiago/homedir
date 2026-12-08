@@ -35,7 +35,7 @@ test.describe('homepage and main pages', () => {
   });
 
   test('loads public pages', async ({ page }) => {
-    for (const path of ['/eventos', '/comunidad', '/proyectos'] as const) {
+    for (const path of ['/eventos', '/proyectos'] as const) {
       await page.goto(path);
       await expect(page).toHaveURL(new RegExp(path.replace('/', '\\/')));
       await page.waitForLoadState('networkidle');

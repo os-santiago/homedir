@@ -35,47 +35,52 @@ class ChallengeServiceTest {
   }
 
   @Test
-  void communityScoutCompletesAndRewardsOnlyOnce() {
+  void retiredCommunityActivitiesDoNotAdvanceAnyChallenge() {
     String userId = "challenge-scout@example.com";
     userProfileService.upsert(userId, "Challenge Scout", userId);
 
     gamificationService.award(userId, GamificationActivity.COMMUNITY_BOARD_MEMBERS_VIEW, "members");
     gamificationService.award(userId, GamificationActivity.COMMUNITY_VOTE, "pick-1");
-    gamificationService.award(userId, GamificationActivity.COMMUNITY_VOTE, "pick-2");
-    gamificationService.award(userId, GamificationActivity.COMMUNITY_VOTE, "pick-3");
     gamificationService.award(userId, GamificationActivity.BOARD_PROFILE_OPEN, "member-1");
 
-    ChallengeService.ChallengeProgressCard card =
-        challengeService.listProgressForUser(userId).stream()
-            .filter(item -> "community-scout".equals(item.id()))
-            .findFirst()
-            .orElseThrow();
-
-    assertTrue(card.completed());
-    assertEquals(5, card.completedSteps());
-    assertEquals(5, card.totalSteps());
-    assertNotNull(card.completedAt());
-    assertNotNull(card.rewardGrantedAt());
-
-    List<EconomyTransaction> transactions = economyService.listTransactions(userId, 100, 0).items();
-    long challengeRewards =
-        transactions.stream()
-            .filter(tx -> "challenge:community-scout".equals(tx.reference()))
-            .count();
-    assertEquals(1, challengeRewards);
-    EconomyTransaction reward =
-        transactions.stream()
-            .filter(tx -> "challenge:community-scout".equals(tx.reference()))
-            .findFirst()
-            .orElseThrow();
-    assertEquals(30L, reward.amountHcoin());
-
-    gamificationService.award(userId, GamificationActivity.COMMUNITY_VOTE, "pick-4");
-    long challengeRewardsAfterRepeat =
+    List<ChallengeService.ChallengeProgressCard> cards =
+        challengeService.listProgressForUser(userId);
+    assertTrue(cards.stream().noneMatch(item -> "community-scout".equals(item.id())));
+    assertTrue(
         economyService.listTransactions(userId, 100, 0).items().stream()
-            .filter(tx -> "challenge:community-scout".equals(tx.reference()))
+            .noneMatch(tx -> "challenge:community-scout".equals(tx.reference())));
+  }
+
+  @Test
+  void challengeRewardIsGrantedOnlyOnce() {
+    String userId = "identity-repeat@example.com";
+    userProfileService.upsert(userId, "Identity Repeat", userId);
+    userProfileService.linkGithub(
+        userId,
+        "Identity Repeat",
+        userId,
+        new UserProfile.GithubAccount(
+            "identity-repeat", "https://github.com/identity-repeat", null, "gh-2", Instant.now()));
+    userProfileService.linkDiscord(
+        userId,
+        "Identity Repeat",
+        userId,
+        new UserProfile.DiscordAccount(
+            "discord-2",
+            "identity-repeat",
+            "https://discord.com/users/discord-2",
+            null,
+            Instant.now()));
+
+    gamificationService.award(userId, GamificationActivity.GITHUB_LINKED);
+    gamificationService.award(userId, GamificationActivity.DISCORD_LINKED);
+    gamificationService.award(userId, GamificationActivity.GITHUB_LINKED, "again");
+
+    long rewards =
+        economyService.listTransactions(userId, 100, 0).items().stream()
+            .filter(tx -> "challenge:open-source-identity".equals(tx.reference()))
             .count();
-    assertEquals(1, challengeRewardsAfterRepeat);
+    assertEquals(1, rewards);
   }
 
   @Test

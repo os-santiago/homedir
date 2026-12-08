@@ -6,7 +6,7 @@ import { defineConfig, devices } from '@playwright/test';
  * Tests run against a locally started Quarkus instance (dev profile), which
  * exposes:
  *   - form login at /login.html with embedded users
- *   - the public pages (/, /eventos, /comunidad, ...)
+ *   - the public pages (/, /eventos, ...)
  *   - the global notifications WebSocket at /ws/global-notifications
  *
  * Start Quarkus with:

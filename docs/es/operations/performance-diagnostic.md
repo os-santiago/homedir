@@ -46,13 +46,11 @@ iconfont. Ver [§4](#4-benchmark-lighthouse-core-web-vitals).
 
 | Bundle | Tamaño | Líneas | Se carga en |
 |--------|--------|--------|-------------|
-| `community-bundle.js` | 76.9 KB | 2242 | Página Community |
 | `core-bundle.js` | 50.5 KB | 1373 | **Todas las páginas** (layout base) |
 | `community-content.js` | 46.2 KB | 1388 | Community |
 | `beta-map.js` | 37.9 KB | 1211 | Beta |
 | `app.js` | 23.5 KB | 658 | fuente (no bundle) |
 | `retro-theme.js` | 20.5 KB | 518 | páginas de tema retro |
-| `home-lightning.js` | 17.3 KB | 487 | Home |
 | `notifications-center.js` | 11.6 KB | 345 | Notificaciones |
 
 ### 2.2 CSS (`META-INF/resources/css/`)

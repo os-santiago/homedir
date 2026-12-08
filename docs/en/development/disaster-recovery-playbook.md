@@ -97,7 +97,7 @@ Optional flags:
 3. Execute `homedir-dr-recover.sh` with encrypted env + backup.
 4. Verify:
    - `/q/health` returns 200
-   - `/`, `/comunidad`, `/eventos`, `/proyectos` return 200
+   - `/`, `/eventos`, `/proyectos` return 200
    - `homedir-cfp-traffic-guard.timer` is enabled and active
    - `/usr/local/bin/homedir-security-hardening.sh audit` reports zero FAIL checks
    - admin backup page can list/download/restore as expected

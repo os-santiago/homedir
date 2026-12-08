@@ -8,7 +8,6 @@ import com.scanales.homedir.cfp.CfpSubmission;
 import com.scanales.homedir.cfp.CfpSubmissionService;
 import com.scanales.homedir.cfp.CfpSubmissionStatus;
 import com.scanales.homedir.challenges.ChallengeService;
-import com.scanales.homedir.community.CommunityBoardService;
 import com.scanales.homedir.model.Event;
 import com.scanales.homedir.model.GamificationActivity;
 import com.scanales.homedir.model.QuestClass;
@@ -23,8 +22,6 @@ import io.quarkus.security.identity.SecurityIdentity;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import jakarta.inject.Inject;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,7 +35,6 @@ public class ProfileResourceTest {
 
   @Inject UserScheduleService userSchedule;
   @Inject UserProfileService userProfiles;
-  @Inject CommunityBoardService boardService;
   @Inject EventService eventService;
   @Inject CfpSubmissionService cfpSubmissionService;
   @Inject VolunteerApplicationService volunteerApplicationService;
@@ -105,26 +101,8 @@ public class ProfileResourceTest {
             "https://avatars.githubusercontent.com/u/101",
             "101",
             Instant.now()));
-    challengeService.recordActivity(currentUserEmail(), GamificationActivity.COMMUNITY_VOTE);
     challengeService.recordActivity(currentUserEmail(), GamificationActivity.EVENT_VIEW);
     challengeService.recordActivity(currentUserEmail(), GamificationActivity.AGENDA_VIEW);
-    Path discordFile =
-        Path.of(System.getProperty("homedir.data.dir"), "community", "board", "discord-users.yml");
-    Files.createDirectories(discordFile.getParent());
-    Files.writeString(
-        discordFile,
-        """
-        members:
-          - id: discord-claim-001
-            display_name: Claimed Discord User
-            handle: claimed_discord#1001
-            avatar_url: https://cdn.discordapp.com/avatars/claim-001.png
-          - id: discord-claim-002
-            display_name: Claimed Discord User Two
-            handle: claimed_discord_two#1002
-            avatar_url: https://cdn.discordapp.com/avatars/claim-002.png
-        """);
-    boardService.resetDiscordCacheForTests();
   }
 
   @Test
@@ -367,12 +345,12 @@ public class ProfileResourceTest {
         .follow(false)
         .contentType("application/x-www-form-urlencoded")
         .formParam("locale", "en")
-        .formParam("redirect", "/comunidad")
+        .formParam("redirect", "/comunidad/reputation-hub")
         .when()
         .post("/private/profile/update-locale")
         .then()
         .statusCode(303)
-        .header("Location", endsWith("/comunidad"))
+        .header("Location", endsWith("/comunidad/reputation-hub"))
         .header("Set-Cookie", containsString("QP_LOCALE=en"));
 
     UserProfile profile = userProfiles.find(currentUserEmail()).orElseThrow();
@@ -507,11 +485,9 @@ public class ProfileResourceTest {
         .statusCode(200)
         .body(containsString("data-profile-nav=\"challenges-panel\""))
         .body(containsString("My challenges"))
-        .body(containsString("Community Scout"))
         .body(containsString("Event Explorer"))
         .body(containsString("Open Source Identity"))
-        .body(containsString("Explore Events"))
-        .body(containsString("Open Community Picks"));
+        .body(containsString("Explore Events"));
   }
 
   @Test

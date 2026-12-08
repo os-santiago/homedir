@@ -7,13 +7,11 @@ import com.scanales.homedir.challenges.ChallengeService;
 import com.scanales.homedir.config.AppMessages;
 import com.scanales.homedir.economy.EconomyInventoryItem;
 import com.scanales.homedir.economy.EconomyService;
-import com.scanales.homedir.model.CommunityMember;
 import com.scanales.homedir.model.GamificationActivity;
 import com.scanales.homedir.model.QuestClass;
 import com.scanales.homedir.model.QuestProfile;
 import com.scanales.homedir.model.UserProfile;
 import com.scanales.homedir.reputation.ReputationProfileSummaryService;
-import com.scanales.homedir.service.CommunityService;
 import com.scanales.homedir.service.EventService;
 import com.scanales.homedir.service.GamificationService;
 import com.scanales.homedir.service.ProfileReadinessService;
@@ -56,8 +54,6 @@ public class PublicProfileResource {
   @Inject Template publicProfile;
 
   @Inject Template publicChallenge;
-
-  @Inject CommunityService communityService;
 
   @Inject QuestService questService;
 
@@ -533,34 +529,7 @@ public class PublicProfileResource {
   }
 
   private Optional<ResolvedPublicProfile> resolveProfile(String requestedUsername) {
-    Optional<ResolvedPublicProfile> direct = resolveFromUserProfiles(requestedUsername);
-    if (direct.isPresent()) {
-      return direct;
-    }
-
-    Optional<CommunityMember> memberOpt = communityService.findByGithub(requestedUsername);
-    if (memberOpt.isEmpty()) {
-      return Optional.empty();
-    }
-    CommunityMember member = memberOpt.get();
-    String githubLogin = normalizeId(member.getGithub());
-    String canonical = firstNonBlank(githubLogin, requestedUsername);
-    String userId = firstNonBlank(member.getUserId(), canonical);
-    String homedirId = homedirMemberId(member.getUserId(), null);
-    return Optional.of(
-        new ResolvedPublicProfile(
-            canonical,
-            userId,
-            firstNonBlank(member.getDisplayName(), canonical),
-            member.getAvatarUrl(),
-            githubLogin,
-            firstNonBlank(
-                member.getProfileUrl(),
-                githubLogin != null ? "https://github.com/" + githubLogin : null),
-            null,
-            null,
-            homedirId,
-            member.getBadges() == null ? List.of() : member.getBadges()));
+    return resolveFromUserProfiles(requestedUsername);
   }
 
   private String resolveEmailFromHomedirId(String homedirId) {
@@ -572,12 +541,6 @@ public class PublicProfileResource {
       String id = homedirMemberId(seed, null);
       if (homedirId.equalsIgnoreCase(id)) {
         return seed;
-      }
-    }
-    for (CommunityMember member : communityService.listMembers()) {
-      String id = homedirMemberId(member.getUserId(), null);
-      if (homedirId.equalsIgnoreCase(id)) {
-        return member.getUserId();
       }
     }
     return null;
@@ -592,12 +555,6 @@ public class PublicProfileResource {
       String resolvedEmail = resolveEmailFromHomedirId(normalized);
       if (resolvedEmail != null) {
         normalized = normalizeId(resolvedEmail);
-      } else if (normalized.startsWith("gh-")) {
-        String ghLogin = normalized.substring(3);
-        Optional<CommunityMember> m = communityService.findByGithub(ghLogin);
-        if (m.isPresent()) {
-          normalized = normalizeId(m.get().getUserId());
-        }
       }
     }
     Optional<UserProfile> profileOpt = userProfileService.find(normalized);
@@ -607,27 +564,6 @@ public class PublicProfileResource {
       if (resolved.isPresent()) {
         return resolved;
       }
-    }
-    Optional<CommunityMember> memberOpt = communityService.findByUserId(normalized);
-    if (memberOpt.isPresent()) {
-      CommunityMember member = memberOpt.get();
-      String githubLogin = normalizeId(member.getGithub());
-      String canonical = firstNonBlank(githubLogin, normalized);
-      String userIdResolved = firstNonBlank(member.getUserId(), normalized, canonical);
-      return Optional.of(
-          new ResolvedPublicProfile(
-              canonical,
-              userIdResolved,
-              firstNonBlank(member.getDisplayName(), canonical),
-              member.getAvatarUrl(),
-              githubLogin,
-              firstNonBlank(
-                  member.getProfileUrl(),
-                  githubLogin != null ? "https://github.com/" + githubLogin : null),
-              null,
-              null,
-              homedirMemberId(member.getUserId(), null),
-              member.getBadges() == null ? List.of() : member.getBadges()));
     }
     return Optional.empty();
   }
@@ -665,11 +601,7 @@ public class PublicProfileResource {
     String discordHandle =
         firstNonBlank(
             profile.getDiscord() != null ? profile.getDiscord().handle() : null, discordId);
-    List<String> badges =
-        communityService.findByUserId(userId).map(CommunityMember::getBadges).orElse(List.of());
-    if (badges == null) {
-      badges = List.of();
-    }
+    List<String> badges = List.of();
     return Optional.of(
         new ResolvedPublicProfile(
             canonicalUsername,

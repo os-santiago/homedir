@@ -12,7 +12,6 @@ Automatizacion de ejecucion:
 - Endpoints de salud validados:
   - `/q/health`
   - `/`
-  - `/comunidad`
   - `/eventos`
   - `/proyectos`
 

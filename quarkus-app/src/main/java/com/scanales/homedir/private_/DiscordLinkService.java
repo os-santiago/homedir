@@ -34,7 +34,6 @@ public class DiscordLinkService {
 
   @Inject UserProfileService profiles;
   @Inject GamificationService gamificationService;
-  @Inject com.scanales.homedir.community.CommunityBoardService boardService;
   @Inject ObjectMapper objectMapper;
 
   @ConfigProperty(name = "app.public-url", defaultValue = "http://localhost:8080")
@@ -169,7 +168,6 @@ public class DiscordLinkService {
               Instant.now()));
       try {
         gamificationService.award(userId, GamificationActivity.DISCORD_LINKED);
-        boardService.requestRefresh("discord-oauth-claim");
       } catch (Exception e) {
         LOG.warnf("Discord post-link operations failed (link already saved): %s", e.getMessage());
       }

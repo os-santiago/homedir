@@ -12,7 +12,6 @@ Execution automation:
 - Health endpoints validated:
   - `/q/health`
   - `/`
-  - `/comunidad`
   - `/eventos`
   - `/proyectos`
 

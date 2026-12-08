@@ -1,12 +1,6 @@
 package com.scanales.homedir.public_;
 
 import com.scanales.homedir.challenges.ChallengeService;
-import com.scanales.homedir.community.CommunityBoardService;
-import com.scanales.homedir.community.CommunityBoardSummary;
-import com.scanales.homedir.community.CommunityContentItem;
-import com.scanales.homedir.community.CommunityContentService;
-import com.scanales.homedir.community.CommunityLightningService;
-import com.scanales.homedir.community.CommunityVoteService;
 import com.scanales.homedir.economy.EconomyService;
 import com.scanales.homedir.economy.EconomyWallet;
 import com.scanales.homedir.model.Event;
@@ -29,13 +23,11 @@ import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.net.URI;
 import java.time.Duration;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -65,14 +57,6 @@ public class PublicPagesResource {
 
   @Inject EventService eventService;
 
-  @Inject CommunityContentService communityContentService;
-
-  @Inject CommunityBoardService communityBoardService;
-
-  @Inject CommunityLightningService communityLightningService;
-
-  @Inject CommunityVoteService communityVoteService;
-
   @Inject EconomyService economyService;
 
   @Inject GamificationService gamificationService;
@@ -100,24 +84,6 @@ public class PublicPagesResource {
     List<Event> popularEvents = upcomingEvents.stream().limit(3).toList();
     int upcomingCount = upcomingEvents.size();
 
-    List<CommunityContentItem> socialHighlights = communityContentService.listNew(3, 0);
-    List<CommunityContentItem> allCommunityItems = communityContentService.allItems();
-    CommunityBoardSummary boardSummary = communityBoardService.summary();
-    int socialHighlightsCount = communityContentService.metrics().cacheSize();
-    Instant todayCutoff = Instant.now().minus(Duration.ofHours(24));
-    long recentPicksCount =
-        allCommunityItems.stream()
-            .filter(item -> item.createdAt() != null && !item.createdAt().isBefore(todayCutoff))
-            .count();
-    long recentMemberPicksCount =
-        allCommunityItems.stream()
-            .filter(this::isMemberOrigin)
-            .filter(item -> item.createdAt() != null && !item.createdAt().isBefore(todayCutoff))
-            .count();
-    int recentLtaThreads = communityLightningService.countPublishedSince(todayCutoff);
-    long homeStarterVoteCount =
-        currentUserId.map(communityVoteService::countVotesByUser).orElse(0L);
-    boolean homeStarterHasVote = homeStarterVoteCount > 0L;
     Optional<UserProfile> currentProfile = currentUserId.flatMap(userProfileService::find);
     String homeExperienceLocale =
         currentProfile
@@ -134,15 +100,11 @@ public class PublicPagesResource {
         currentProfile
             .map(profile -> profile.getDiscord() != null && profile.hasDiscord())
             .orElse(false);
-    int homeStarterRemainingXp =
-        starterXpRemaining(homeAccountHasGithub, homeAccountHasDiscord, homeStarterHasVote);
+    int homeStarterRemainingXp = starterXpRemaining(homeAccountHasGithub, homeAccountHasDiscord);
     int homeStarterRemainingHcoin =
         economyService.previewGamificationReward(homeStarterRemainingXp);
     int homeLinkedSignals = 1 + (homeAccountHasGithub ? 1 : 0) + (homeAccountHasDiscord ? 1 : 0);
-    int homeStarterCompleted =
-        (homeAccountHasGithub ? 1 : 0)
-            + (homeAccountHasDiscord ? 1 : 0)
-            + (homeStarterHasVote ? 1 : 0);
+    int homeStarterCompleted = (homeAccountHasGithub ? 1 : 0) + (homeAccountHasDiscord ? 1 : 0);
     long homeWalletBalance =
         currentUserId.map(economyService::getWallet).map(EconomyWallet::balanceHcoin).orElse(0L);
     int homeInventoryCount =
@@ -223,23 +185,17 @@ public class PublicPagesResource {
         home.data("topContributors", contributors)
             .data("projectHighlights", projectHighlights)
             .data("popularEvents", popularEvents)
-            .data("socialHighlights", socialHighlights)
-            .data("socialHighlightsCount", socialHighlightsCount)
             .data("upcomingCount", upcomingCount)
             .data("projectContributorCount", contributors.size())
             .data("contributorCount", contributors.size())
             .data("projectContributionTotal", contributionTotal)
-            .data("homeTodayFreshPicks", toIntSafely(recentPicksCount))
-            .data("homeTodayMemberPicks", toIntSafely(recentMemberPicksCount))
-            .data("homeTodayLtaThreads", recentLtaThreads)
             .data("homeAccountHasGithub", homeAccountHasGithub)
             .data("homeAccountHasDiscord", homeAccountHasDiscord)
             .data("homeLinkedSignals", homeLinkedSignals)
-            .data("homeStarterHasVote", homeStarterHasVote)
             .data("homeStarterCompleted", homeStarterCompleted)
             .data("homeStarterRemainingXp", homeStarterRemainingXp)
             .data("homeStarterRemainingHcoin", homeStarterRemainingHcoin)
-            .data("homeStarterAllDone", homeStarterCompleted >= 3)
+            .data("homeStarterAllDone", homeStarterCompleted >= 2)
             .data("homeWalletBalance", homeWalletBalance)
             .data("homeInventoryCount", homeInventoryCount)
             .data("homeRewardsCatalogCount", homeRewardsCatalogCount)
@@ -258,41 +214,11 @@ public class PublicPagesResource {
             .data("homeChallengeLoopCopy", homeChallengeLoopCopy)
             .data("homeTrendingChallenges", homeTrendingChallenges)
             .data("homeChallengeLeaderboard", homeChallengeLeaderboard)
-            .data("homeBoardSummary", boardSummary)
+            .data("homeMemberCount", userProfileService.allProfiles().size())
             .data("noLoginModal", true),
         "home",
         resolvedLocale,
         headers);
-  }
-
-  @GET
-  @Path("/community")
-  public Response community() {
-    return Response.seeOther(URI.create("/comunidad")).build();
-  }
-
-  @GET
-  @Path("/community/feed")
-  public Response communityFeed() {
-    return Response.seeOther(URI.create("/comunidad/propose")).build();
-  }
-
-  @GET
-  @Path("/community/picks")
-  public Response communityPicks() {
-    return Response.seeOther(URI.create("/comunidad/picks")).build();
-  }
-
-  @GET
-  @Path("/community/board")
-  public Response communityBoard() {
-    return Response.seeOther(URI.create("/comunidad/board")).build();
-  }
-
-  @GET
-  @Path("/community/board/{group}")
-  public Response communityBoardGroup(@PathParam("group") String group) {
-    return Response.seeOther(URI.create("/comunidad/board/" + group)).build();
   }
 
   @GET
@@ -389,32 +315,17 @@ public class PublicPagesResource {
     return java.util.Optional.empty();
   }
 
-  private boolean isMemberOrigin(CommunityContentItem item) {
-    if (item == null) {
-      return false;
-    }
-    String id = item.id() == null ? "" : item.id().toLowerCase(Locale.ROOT);
-    String source = item.source() == null ? "" : item.source().trim().toLowerCase(Locale.ROOT);
-    return id.startsWith("submission-")
-        || "community member".equals(source)
-        || "member".equals(source);
-  }
-
   private int toIntSafely(long value) {
     return value > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) Math.max(0, value);
   }
 
-  private int starterXpRemaining(
-      boolean homeAccountHasGithub, boolean homeAccountHasDiscord, boolean homeStarterHasVote) {
+  private int starterXpRemaining(boolean homeAccountHasGithub, boolean homeAccountHasDiscord) {
     int total = 0;
     if (!homeAccountHasGithub) {
       total += GamificationActivity.GITHUB_LINKED.xp();
     }
     if (!homeAccountHasDiscord) {
       total += GamificationActivity.DISCORD_LINKED.xp();
-    }
-    if (!homeStarterHasVote) {
-      total += GamificationActivity.COMMUNITY_VOTE.xp();
     }
     return total;
   }
@@ -686,7 +597,6 @@ public class PublicPagesResource {
       return "/private/profile#challenges-panel";
     }
     return switch (challengeId) {
-      case "community-scout" -> "/comunidad/picks";
       case "event-explorer" -> "/eventos";
       case "open-source-identity" -> "/private/profile#integrations-panel";
       default -> "/private/profile#challenges-panel";

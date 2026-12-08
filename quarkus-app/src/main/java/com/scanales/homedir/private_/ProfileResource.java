@@ -7,7 +7,6 @@ import com.scanales.homedir.cfp.CfpSubmissionStatus;
 import com.scanales.homedir.cfp.CfpTimelinePlanner;
 import com.scanales.homedir.cfp.CfpTimelineView;
 import com.scanales.homedir.challenges.ChallengeService;
-import com.scanales.homedir.community.CommunityBoardService;
 import com.scanales.homedir.config.AppMessages;
 import com.scanales.homedir.model.GamificationActivity;
 import com.scanales.homedir.model.QuestClass;
@@ -236,7 +235,6 @@ public class ProfileResource {
   @Inject EventService eventService;
   @Inject UserScheduleService userSchedule;
   @Inject UserProfileService userProfiles;
-  @Inject CommunityBoardService boardService;
   @Inject UsageMetricsService metrics;
   @Inject SecurityIdentity identity;
   @Inject QuestService questService;
@@ -977,7 +975,6 @@ public class ProfileResource {
     String userId = getEmail();
     String target = RedirectSanitizer.sanitizeInternalRedirect(redirect, "/private/profile");
     userProfiles.unlinkDiscord(userId);
-    boardService.requestRefresh("discord-unlink");
     return redirectWithStatus(target, "discordUnlinked", "1");
   }
 
@@ -1145,21 +1142,6 @@ public class ProfileResource {
 
   private java.util.List<ActivityClassMapping> buildActivityClassMap(AppMessages i18n) {
     return java.util.List.of(
-        new ActivityClassMapping(
-            i18n.profile_activity_category_curation(),
-            i18n.profile_activity_examples_curation(),
-            QuestClass.SCIENTIST.getDisplayName(),
-            "/comunidad?view=featured"),
-        new ActivityClassMapping(
-            i18n.profile_activity_category_lta(),
-            i18n.profile_activity_examples_lta(),
-            i18n.profile_activity_class_lta(),
-            "/comunidad/picks"),
-        new ActivityClassMapping(
-            i18n.profile_activity_category_members(),
-            i18n.profile_activity_examples_members(),
-            QuestClass.SCIENTIST.getDisplayName(),
-            "/comunidad/board"),
         new ActivityClassMapping(
             i18n.profile_activity_category_events(),
             i18n.profile_activity_examples_events(),
@@ -1519,7 +1501,6 @@ public class ProfileResource {
       return "/private/profile#challenges-panel";
     }
     return switch (challengeId) {
-      case "community-scout" -> "/comunidad/picks";
       case "event-explorer" -> "/eventos";
       case "open-source-identity" -> "/private/profile#integrations-panel";
       default -> "/private/profile#challenges-panel";

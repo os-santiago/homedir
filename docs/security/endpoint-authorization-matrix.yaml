@@ -96,84 +96,12 @@ endpoints:
   risk: ESCRITURA_ADMIN
   source: quarkus-app/src/main/java/io/homedir/notifications/global/AdminNotificationResource.java
   method_name: delete
-- route: /api/community/content/{id}/vote
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityContentApiResource.java
-  method_name: vote
-- route: /api/community/lightning/comments/{id}
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityLightningApiResource.java
-  method_name: editComment
-- route: /api/community/lightning/comments/{id}/like
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityLightningApiResource.java
-  method_name: likeComment
-- route: /api/community/lightning/comments/{id}/report
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityLightningApiResource.java
-  method_name: reportComment
-- route: /api/community/lightning/threads
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityLightningApiResource.java
-  method_name: createThread
-- route: /api/community/lightning/threads/{id}
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityLightningApiResource.java
-  method_name: editThread
-- route: /api/community/lightning/threads/{id}/comments
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityLightningApiResource.java
-  method_name: addComment
-- route: /api/community/lightning/threads/{id}/like
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityLightningApiResource.java
-  method_name: likeThread
-- route: /api/community/lightning/threads/{id}/report
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityLightningApiResource.java
-  method_name: reportThread
 - route: /api/community/reputation/recognitions/api/community/reputation/recognitions
   method: POST
   security: '@Authenticated'
   risk: ESCRITURA_USUARIO
   source: quarkus-app/src/main/java/com/scanales/homedir/public_/ReputationRecognitionApiResource.java
   method_name: createRecognition
-- route: /api/community/submissions/api/community/submissions
-  method: POST
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunitySubmissionApiResource.java
-  method_name: create
-- route: /api/community/submissions/{id}/approve
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunitySubmissionApiResource.java
-  method_name: approve
-- route: /api/community/submissions/{id}/reject
-  method: PUT
-  security: '@Authenticated'
-  risk: ESCRITURA_USUARIO
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunitySubmissionApiResource.java
-  method_name: reject
 - route: /api/economy/purchase
   method: POST
   security: '@Authenticated'
@@ -642,18 +570,6 @@ endpoints:
   risk: LECTURA_AUTENTICADA
   source: quarkus-app/src/main/java/io/homedir/notifications/global/AdminNotificationSimulationPageResource.java
   method_name: page
-- route: /api/community/submissions/mine
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunitySubmissionApiResource.java
-  method_name: mine
-- route: /api/community/submissions/pending
-  method: GET
-  security: '@Authenticated'
-  risk: LECTURA_AUTENTICADA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunitySubmissionApiResource.java
-  method_name: pending
 - route: /api/economy/inventory
   method: GET
   security: '@Authenticated'
@@ -1092,24 +1008,6 @@ endpoints:
   risk: LECTURA_PUBLICA
   source: quarkus-app/src/main/java/com/scanales/homedir/public_/BetaInteractionApiResource.java
   method_name: track
-- route: /api/community/content/api/community/content
-  method: GET
-  security: NONE
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityContentApiResource.java
-  method_name: list
-- route: /api/community/content/{id}
-  method: GET
-  security: NONE
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityContentApiResource.java
-  method_name: detail
-- route: /api/community/lightning/api/community/lightning
-  method: GET
-  security: NONE
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityLightningApiResource.java
-  method_name: list
 - route: /api/community/reputation/web-vitals/api/community/reputation/web-vitals
   method: POST
   security: '@PermitAll'
@@ -1206,12 +1104,6 @@ endpoints:
   risk: LECTURA_PUBLICA
   source: quarkus-app/src/main/java/com/scanales/homedir/public_/PublicPagesResource.java
   method_name: communityFeed
-- route: /community/member/{group}/{id}
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityMemberResource.java
-  method_name: profileRedirect
 - route: /community/picks
   method: GET
   security: NONE
@@ -1230,60 +1122,6 @@ endpoints:
   risk: LECTURA_PUBLICA
   source: quarkus-app/src/main/java/com/scanales/homedir/public_/PublicPagesResource.java
   method_name: communityReputationHubHow
-- route: /comunidad/board/comunidad/board
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityBoardResource.java
-  method_name: board
-- route: /comunidad/board/{group}
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityBoardResource.java
-  method_name: detail
-- route: /comunidad/comunidad
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityResource.java
-  method_name: view
-- route: /comunidad/feed
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityResource.java
-  method_name: feed
-- route: /comunidad/lta
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityResource.java
-  method_name: lta
-- route: /comunidad/member/{group}/{id}
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityMemberAliasResource.java
-  method_name: redirect
-- route: /comunidad/moderation
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityResource.java
-  method_name: moderation
-- route: /comunidad/picks
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityResource.java
-  method_name: picks
-- route: /comunidad/propose
-  method: GET
-  security: '@PermitAll'
-  risk: LECTURA_PUBLICA
-  source: quarkus-app/src/main/java/com/scanales/homedir/public_/CommunityResource.java
-  method_name: propose
 - route: /comunidad/reputation-hub/comunidad/reputation-hub
   method: GET
   security: '@PermitAll'

@@ -6,9 +6,7 @@ Validates that:
 2. admin-notifications-sim.js uses IIFE pattern (not DOMContentLoaded) with
    root-element guard
 3. admin-notifications.js has root-element guard
-4. community-bundle.js escapeText (the HTML-escaping variant) delegates to
-   HomeDirUtils.escapeHtml
-5. Dead JS files (homedir.js, app.js, community-content.js, etc.) are not
+4. Dead JS files (homedir.js, app.js, community-content.js, etc.) are not
    referenced by any template
 """
 
@@ -94,32 +92,6 @@ def test_admin_notifications_has_root_guard() -> None:
     admin = _read_js("admin-notifications.js")
     assert "if (!listEl)" in admin, \
         "admin-notifications.js must guard against missing #admin-list element"
-
-
-def test_community_bundle_escape_text_delegates_to_homedirutils() -> None:
-    """The HTML-escaping escapeText in community-bundle.js must delegate to
-    HomeDirUtils.escapeHtml (first IIFE section, used in innerHTML templates)."""
-    bundle = _read_js("community-bundle.js")
-    # The first escapeText (line ~67) is the one used in innerHTML — it must
-    # delegate to HomeDirUtils.escapeHtml
-    first_escape = re.search(
-        r'function escapeText\(value\)\s*\{.*?return "";',
-        bundle,
-        re.DOTALL,
-    )
-    assert first_escape, "First escapeText function not found"
-    # Find the full function body
-    first_func = re.search(
-        r'function escapeText\(value\)\s*\{(.*?)\n  \}',
-        bundle,
-        re.DOTALL,
-    )
-    assert first_func, "First escapeText function body not found"
-    body = first_func.group(1)
-    assert re.search(
-        r"return\s+window\.HomeDirUtils\.escapeHtml\(value\)",
-        body,
-    ), "First escapeText must delegate to HomeDirUtils.escapeHtml"
 
 
 def test_dead_js_files_not_referenced_by_templates() -> None:

@@ -36,7 +36,6 @@ kill $PID
 Si el paso anterior fue exitoso, el backend está sano. Para validar el frontend "site functionality":
 - Navegar a `http://localhost:8080/`
 - Verificar carga de imágenes y estilos.
-- Navegar a `/comunidad` y verificar la lista de miembros.
 - Verificar flujo de "Ingresar" (Login).
 
 > Nota: Las pruebas de integración en el paso 1 ya cubren gran parte de la lógica, pero la inspección visual es recomendada para cambios de UI.

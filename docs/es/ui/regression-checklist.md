@@ -9,7 +9,6 @@ Revisar visual y funcionalmente después de cambios relevantes en la UI:
   - [ ] "Para quién es"
   - [ ] CTA final
 - [ ] `/eventos`
-- [ ] `/comunidad`
 - [ ] `/docs`
 - [ ] `/contacto`
 - [ ] `/ingresar` (login)

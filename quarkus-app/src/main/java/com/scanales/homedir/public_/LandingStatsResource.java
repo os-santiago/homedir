@@ -1,6 +1,5 @@
 package com.scanales.homedir.public_;
 
-import com.scanales.homedir.service.CommunityService;
 import com.scanales.homedir.service.UserProfileService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
@@ -19,7 +18,6 @@ import java.util.Objects;
 @PermitAll
 public class LandingStatsResource {
 
-  @Inject CommunityService communityService;
   @Inject UserProfileService userProfileService;
 
   @GET
@@ -27,7 +25,7 @@ public class LandingStatsResource {
     LandingStats stats = new LandingStats();
     Map<String, com.scanales.homedir.model.UserProfile> profiles = userProfileService.allProfiles();
 
-    stats.totalMembers = communityService.countMembers();
+    stats.totalMembers = profiles.size();
     stats.totalXP = profiles.values().stream().mapToLong(p -> Math.max(0, p.getCurrentXp())).sum();
     stats.totalQuests =
         profiles.values().stream()

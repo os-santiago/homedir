@@ -45,13 +45,11 @@ to network transfer weight under real mobile conditions, dominated by the icon f
 
 | Bundle | Size | Lines | Loaded on |
 |--------|------|-------|-----------|
-| `community-bundle.js` | 76.9 KB | 2242 | Community page |
 | `core-bundle.js` | 50.5 KB | 1373 | **Every page** (base layout) |
 | `community-content.js` | 46.2 KB | 1388 | Community |
 | `beta-map.js` | 37.9 KB | 1211 | Beta |
 | `app.js` | 23.5 KB | 658 | source (not a bundle) |
 | `retro-theme.js` | 20.5 KB | 518 | retro theme pages |
-| `home-lightning.js` | 17.3 KB | 487 | Home |
 | `notifications-center.js` | 11.6 KB | 345 | Notifications |
 
 ### 2.2 CSS (`META-INF/resources/css/`)

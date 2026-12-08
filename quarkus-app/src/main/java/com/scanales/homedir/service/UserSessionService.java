@@ -16,8 +16,6 @@ public class UserSessionService {
   @Inject SecurityIdentity identity;
   @Inject UserProfileService userProfileService;
 
-  @Inject CommunityService communityService;
-
   @Inject QuestService questService;
 
   // Optional: Inject UserInfo if available (standard in OIDC)
@@ -70,15 +68,6 @@ public class UserSessionService {
       }
     }
 
-    // Community Member check:
-    boolean communityMember = false;
-    if (email != null) {
-      communityMember = communityService.findByUserId(email).isPresent();
-    }
-    if (!communityMember && githubLogin != null) {
-      communityMember = communityService.findByGithub(githubLogin).isPresent();
-    }
-
     boolean isAdmin = com.scanales.homedir.util.AdminUtils.canViewAdminBackoffice(identity);
 
     int level = questService.calculateLevel(currentXp);
@@ -101,7 +90,6 @@ public class UserSessionService {
         picture,
         githubLinked,
         githubLogin,
-        communityMember,
         isAdmin,
         level,
         currentXp,

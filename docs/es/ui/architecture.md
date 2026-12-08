@@ -16,7 +16,6 @@ Este documento describe cómo está organizada la interfaz de usuario de Homedir
 - **Páginas públicas (v2)**
   - Home: `quarkus-app/src/main/resources/templates/HomeResource/home.html` (ruta `/`).
   - Eventos: `quarkus-app/src/main/resources/templates/pages/eventos.html` (ruta `/eventos`).
-  - Comunidad: `quarkus-app/src/main/resources/templates/pages/comunidad.html` (ruta `/comunidad`, v2 en construcción). El recurso actual usa `templates/CommunityResource/community.html` mientras se completa la migración.
   - Documentación: `quarkus-app/src/main/resources/templates/pages/docs.html` (ruta `/docs`).
   - Contacto: `quarkus-app/src/main/resources/templates/pages/contacto.html` (ruta `/contacto`).
 

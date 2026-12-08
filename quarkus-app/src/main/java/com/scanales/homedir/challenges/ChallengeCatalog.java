@@ -9,15 +9,6 @@ public final class ChallengeCatalog {
   private static final List<ChallengeDefinition> DEFINITIONS =
       List.of(
           new ChallengeDefinition(
-              "community-scout",
-              "Community Scout",
-              "Learn the community loop by voting, exploring the board, and opening a member profile.",
-              30,
-              Map.of(
-                  "community_vote", 3,
-                  "community_board_members_view", 1,
-                  "board_profile_open", 1)),
-          new ChallengeDefinition(
               "event-explorer",
               "Event Explorer",
               "Navigate an event, inspect the agenda, and open a talk.",
