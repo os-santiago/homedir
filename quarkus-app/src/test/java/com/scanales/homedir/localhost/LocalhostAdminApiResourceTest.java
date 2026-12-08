@@ -180,4 +180,42 @@ public class LocalhostAdminApiResourceTest {
         .statusCode(401)
         .body("error", equalTo("missing_token"));
   }
+
+  @Test
+  public void testSpoofedXForwardedForLoopbackWithValidTokenIsRejected() {
+    given()
+        .header("Authorization", "Bearer " + VALID_TOKEN)
+        .header("X-Forwarded-For", "127.0.0.1")
+        .when()
+        .get("/api/localhost-admin/status")
+        .then()
+        .statusCode(403)
+        .body("error", equalTo("localhost_only"));
+  }
+
+  @Test
+  public void testProxiedRequestFromRemoteClientIsRejected() {
+    // What a co-located nginx sends: loopback socket peer plus forwarding headers.
+    given()
+        .header("Authorization", "Bearer " + VALID_TOKEN)
+        .header("X-Forwarded-For", "203.0.113.7")
+        .header("X-Real-IP", "203.0.113.7")
+        .when()
+        .get("/api/localhost-admin/users")
+        .then()
+        .statusCode(403)
+        .body("error", equalTo("localhost_only"));
+  }
+
+  @Test
+  public void testForwardedHeaderIsRejected() {
+    given()
+        .header("Authorization", "Bearer " + VALID_TOKEN)
+        .header("Forwarded", "for=127.0.0.1")
+        .when()
+        .get("/api/localhost-admin/status")
+        .then()
+        .statusCode(403)
+        .body("error", equalTo("localhost_only"));
+  }
 }
