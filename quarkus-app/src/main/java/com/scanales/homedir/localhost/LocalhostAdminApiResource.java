@@ -6,7 +6,9 @@ import com.scanales.homedir.service.EventService;
 import com.scanales.homedir.service.UsageMetricsService;
 import com.scanales.homedir.service.UserProfileService;
 import com.scanales.homedir.volunteers.VolunteerApplicationService;
+import io.vertx.core.http.HttpConnection;
 import io.vertx.core.http.HttpServerRequest;
+import io.vertx.core.net.SocketAddress;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -60,13 +62,38 @@ public class LocalhostAdminApiResource {
   @ConfigProperty(name = "LOCALHOST_ADMIN_TOKEN")
   Optional<String> adminToken;
 
-  /** Validates that: 1. Request comes from localhost 2. Bearer token matches configured token */
-  private Response validateAccess(HttpServerRequest request, String authHeader) {
-    // Check 1: Request must come from localhost
-    String remoteHost = request.remoteAddress().host();
-    if (!isLocalhost(remoteHost)) {
+  /**
+   * Runtime kill-switch. When {@code false} the whole resource answers 404 regardless of origin or
+   * token. Override with {@code HOMEDIR_LOCALHOST_ADMIN_ENABLED=false}.
+   */
+  @ConfigProperty(name = "homedir.localhost-admin.enabled", defaultValue = "true")
+  boolean enabled;
+
+  /**
+   * Headers that indicate the request was relayed by a proxy. A co-located reverse proxy (nginx)
+   * connects from loopback, so a loopback socket peer alone does not prove the caller is on the
+   * box. Direct callers with SSH access never send these headers.
+   */
+  private static final List<String> FORWARDING_HEADERS =
+      List.of("Forwarded", "X-Forwarded-For", "X-Forwarded-Host", "X-Real-IP");
+
+  /**
+   * Validates that: 0. The resource is enabled 1. The TCP peer is loopback and the request was not
+   * relayed by a proxy 2. Bearer token matches configured token
+   */
+  Response validateAccess(HttpServerRequest request, String authHeader) {
+    // Check 0: Runtime kill-switch
+    if (!enabled) {
+      return Response.status(Response.Status.NOT_FOUND).build();
+    }
+
+    // Check 1: The real socket peer must be loopback. request.remoteAddress() is rewritten from
+    // client-controlled X-Forwarded-For / Forwarded headers when proxy-address-forwarding is on,
+    // so it must not be used here.
+    String remoteHost = socketPeerHost(request);
+    if (remoteHost == null || !isLocalhost(remoteHost) || hasForwardingHeaders(request)) {
       LOG.warnf(
-          "Rejected localhost-admin request from non-localhost address: %s",
+          "Rejected localhost-admin request from non-localhost or proxied peer: %s",
           sanitizeLog(remoteHost));
       return Response.status(Response.Status.FORBIDDEN)
           .entity(
@@ -105,6 +132,25 @@ public class LocalhostAdminApiResource {
     }
 
     return null; // Access granted
+  }
+
+  /** Address of the actual TCP peer, ignoring any forwarded headers. */
+  private static String socketPeerHost(HttpServerRequest request) {
+    HttpConnection connection = request.connection();
+    if (connection == null) {
+      return null;
+    }
+    SocketAddress peer = connection.remoteAddress();
+    return peer == null ? null : peer.host();
+  }
+
+  private static boolean hasForwardingHeaders(HttpServerRequest request) {
+    for (String header : FORWARDING_HEADERS) {
+      if (request.getHeader(header) != null) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private boolean isLocalhost(String host) {

@@ -254,11 +254,17 @@ python3 tools/homedir-cli/mcp_server.py
 
 ## Security Features
 
-1. **Localhost-only**: The API validates that requests come from localhost (127.0.0.1, ::1, localhost)
+1. **Localhost-only**: The API checks the real TCP peer address (127.0.0.1, ::1), never
+   `X-Forwarded-For` / `Forwarded`, so spoofed proxy headers cannot bypass it. Requests carrying
+   `Forwarded`, `X-Forwarded-For`, `X-Forwarded-Host` or `X-Real-IP` are rejected even from
+   loopback, because a co-located reverse proxy (nginx) also connects from loopback. Call the
+   application port directly (for example `http://localhost:8080`), not through nginx.
 2. **Bearer token required**: All requests must include `Authorization: Bearer TOKEN` header
 3. **Token validation**: The provided token must exactly match `LOCALHOST_ADMIN_TOKEN`
 4. **Logging**: All access attempts are logged with IP addresses
 5. **Error messages**: Intentionally vague to prevent information disclosure
+6. **Kill-switch**: Set `HOMEDIR_LOCALHOST_ADMIN_ENABLED=false` (property
+   `homedir.localhost-admin.enabled`) to disable the whole API; every endpoint then returns `404`
 
 ## Error Responses
 
