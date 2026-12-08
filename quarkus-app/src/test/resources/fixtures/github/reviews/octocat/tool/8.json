@@ -1,0 +1,46 @@
+[
+  {
+    "id": 8201,
+    "node_id": "MDE3OlB1bGxSZXF1ZXN0UmV2aWV38201",
+    "user": {
+      "login": "octocat",
+      "id": 583231,
+      "node_id": "MDQ6VXNlcj583231",
+      "avatar_url": "https://avatars.githubusercontent.com/u/583231?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/octocat",
+      "html_url": "https://github.com/octocat",
+      "type": "User",
+      "site_admin": false
+    },
+    "body": "Self-review notes on my own change",
+    "state": "COMMENTED",
+    "html_url": "https://github.com/octocat/tool/pull/8#pullrequestreview-8201",
+    "pull_request_url": "https://api.github.com/repos/octocat/tool/pulls/8",
+    "author_association": "CONTRIBUTOR",
+    "commit_id": "ecdd80bb57125d7ba9641ffaa4d7d2c19d3f3091",
+    "submitted_at": "2026-10-10T12:00:00Z"
+  },
+  {
+    "id": 8202,
+    "node_id": "MDE3OlB1bGxSZXF1ZXN0UmV2aWV38202",
+    "user": {
+      "login": "alice",
+      "id": 1002,
+      "node_id": "MDQ6VXNlcj1002",
+      "avatar_url": "https://avatars.githubusercontent.com/u/1002?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/alice",
+      "html_url": "https://github.com/alice",
+      "type": "User",
+      "site_admin": false
+    },
+    "body": "Looks good to me",
+    "state": "APPROVED",
+    "html_url": "https://github.com/octocat/tool/pull/8#pullrequestreview-8202",
+    "pull_request_url": "https://api.github.com/repos/octocat/tool/pulls/8",
+    "author_association": "CONTRIBUTOR",
+    "commit_id": "ecdd80bb57125d7ba9641ffaa4d7d2c19d3f3091",
+    "submitted_at": "2026-10-10T13:00:00Z"
+  }
+]

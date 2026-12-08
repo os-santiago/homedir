@@ -1,0 +1,141 @@
+{
+  "total_count": 5,
+  "incomplete_results": false,
+  "items": [
+    {
+      "url": "https://api.github.com/repos/octocat/tool/issues/8",
+      "repository_url": "https://api.github.com/repos/octocat/tool",
+      "html_url": "https://github.com/octocat/tool/pull/8",
+      "id": 40008,
+      "number": 8,
+      "title": "Merged change 8",
+      "user": {
+        "login": "octocat",
+        "id": 583231,
+        "node_id": "MDQ6VXNlcj583231",
+        "avatar_url": "https://avatars.githubusercontent.com/u/583231?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/octocat",
+        "html_url": "https://github.com/octocat",
+        "type": "User",
+        "site_admin": false
+      },
+      "state": "closed",
+      "closed_at": "2026-10-10T15:00:00Z",
+      "pull_request": {
+        "url": "https://api.github.com/repos/octocat/tool/pulls/8",
+        "html_url": "https://github.com/octocat/tool/pull/8",
+        "merged_at": "2026-10-10T15:00:00Z"
+      },
+      "score": 1.0
+    },
+    {
+      "url": "https://api.github.com/repos/octocat/tool/issues/11",
+      "repository_url": "https://api.github.com/repos/octocat/tool",
+      "html_url": "https://github.com/octocat/tool/pull/11",
+      "id": 40011,
+      "number": 11,
+      "title": "Merged change 11",
+      "user": {
+        "login": "alice",
+        "id": 1002,
+        "node_id": "MDQ6VXNlcj1002",
+        "avatar_url": "https://avatars.githubusercontent.com/u/1002?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/alice",
+        "html_url": "https://github.com/alice",
+        "type": "User",
+        "site_admin": false
+      },
+      "state": "closed",
+      "closed_at": "2026-08-01T10:00:00Z",
+      "pull_request": {
+        "url": "https://api.github.com/repos/octocat/tool/pulls/11",
+        "html_url": "https://github.com/octocat/tool/pull/11",
+        "merged_at": "2026-08-01T10:00:00Z"
+      },
+      "score": 1.0
+    },
+    {
+      "url": "https://api.github.com/repos/octocat/tool/issues/12",
+      "repository_url": "https://api.github.com/repos/octocat/tool",
+      "html_url": "https://github.com/octocat/tool/pull/12",
+      "id": 40012,
+      "number": 12,
+      "title": "Merged change 12",
+      "user": {
+        "login": "alice",
+        "id": 1002,
+        "node_id": "MDQ6VXNlcj1002",
+        "avatar_url": "https://avatars.githubusercontent.com/u/1002?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/alice",
+        "html_url": "https://github.com/alice",
+        "type": "User",
+        "site_admin": false
+      },
+      "state": "closed",
+      "closed_at": "2026-08-02T10:00:00Z",
+      "pull_request": {
+        "url": "https://api.github.com/repos/octocat/tool/pulls/12",
+        "html_url": "https://github.com/octocat/tool/pull/12",
+        "merged_at": "2026-08-02T10:00:00Z"
+      },
+      "score": 1.0
+    },
+    {
+      "url": "https://api.github.com/repos/octocat/tool/issues/13",
+      "repository_url": "https://api.github.com/repos/octocat/tool",
+      "html_url": "https://github.com/octocat/tool/pull/13",
+      "id": 40013,
+      "number": 13,
+      "title": "Merged change 13",
+      "user": {
+        "login": "bob",
+        "id": 1003,
+        "node_id": "MDQ6VXNlcj1003",
+        "avatar_url": "https://avatars.githubusercontent.com/u/1003?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/bob",
+        "html_url": "https://github.com/bob",
+        "type": "User",
+        "site_admin": false
+      },
+      "state": "closed",
+      "closed_at": "2026-08-03T10:00:00Z",
+      "pull_request": {
+        "url": "https://api.github.com/repos/octocat/tool/pulls/13",
+        "html_url": "https://github.com/octocat/tool/pull/13",
+        "merged_at": "2026-08-03T10:00:00Z"
+      },
+      "score": 1.0
+    },
+    {
+      "url": "https://api.github.com/repos/octocat/tool/issues/14",
+      "repository_url": "https://api.github.com/repos/octocat/tool",
+      "html_url": "https://github.com/octocat/tool/pull/14",
+      "id": 40014,
+      "number": 14,
+      "title": "Merged change 14",
+      "user": {
+        "login": "dependabot[bot]",
+        "id": 49699333,
+        "node_id": "MDQ6VXNlcj49699333",
+        "avatar_url": "https://avatars.githubusercontent.com/u/49699333?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/dependabot[bot]",
+        "html_url": "https://github.com/dependabot[bot]",
+        "type": "Bot",
+        "site_admin": false
+      },
+      "state": "closed",
+      "closed_at": "2026-08-04T10:00:00Z",
+      "pull_request": {
+        "url": "https://api.github.com/repos/octocat/tool/pulls/14",
+        "html_url": "https://github.com/octocat/tool/pull/14",
+        "merged_at": "2026-08-04T10:00:00Z"
+      },
+      "score": 1.0
+    }
+  ]
+}

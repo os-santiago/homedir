@@ -1,0 +1,33 @@
+{
+  "total_count": 1,
+  "incomplete_results": false,
+  "items": [
+    {
+      "url": "https://api.github.com/repos/octocat/lib-fork/issues/1",
+      "repository_url": "https://api.github.com/repos/octocat/lib-fork",
+      "html_url": "https://github.com/octocat/lib-fork/pull/1",
+      "id": 40001,
+      "number": 1,
+      "title": "Merged change 1",
+      "user": {
+        "login": "alice",
+        "id": 1002,
+        "node_id": "MDQ6VXNlcj1002",
+        "avatar_url": "https://avatars.githubusercontent.com/u/1002?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/alice",
+        "html_url": "https://github.com/alice",
+        "type": "User",
+        "site_admin": false
+      },
+      "state": "closed",
+      "closed_at": "2026-07-05T10:00:00Z",
+      "pull_request": {
+        "url": "https://api.github.com/repos/octocat/lib-fork/pulls/1",
+        "html_url": "https://github.com/octocat/lib-fork/pull/1",
+        "merged_at": "2026-07-05T10:00:00Z"
+      },
+      "score": 1.0
+    }
+  ]
+}

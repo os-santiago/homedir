@@ -1,0 +1,133 @@
+[
+  {
+    "id": 8001,
+    "node_id": "MDE3OlB1bGxSZXF1ZXN0UmV2aWV38001",
+    "user": {
+      "login": "octocat",
+      "id": 583231,
+      "node_id": "MDQ6VXNlcj583231",
+      "avatar_url": "https://avatars.githubusercontent.com/u/583231?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/octocat",
+      "html_url": "https://github.com/octocat",
+      "type": "User",
+      "site_admin": false
+    },
+    "body": "",
+    "state": "APPROVED",
+    "html_url": "https://github.com/octo/lib/pull/200#pullrequestreview-8001",
+    "pull_request_url": "https://api.github.com/repos/octo/lib/pulls/200",
+    "author_association": "CONTRIBUTOR",
+    "commit_id": "ecdd80bb57125d7ba9641ffaa4d7d2c19d3f3091",
+    "submitted_at": "2026-10-10T10:00:00Z"
+  },
+  {
+    "id": 8002,
+    "node_id": "MDE3OlB1bGxSZXF1ZXN0UmV2aWV38002",
+    "user": {
+      "login": "octocat",
+      "id": 583231,
+      "node_id": "MDQ6VXNlcj583231",
+      "avatar_url": "https://avatars.githubusercontent.com/u/583231?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/octocat",
+      "html_url": "https://github.com/octocat",
+      "type": "User",
+      "site_admin": false
+    },
+    "body": "Please add a test for the retry path.",
+    "state": "CHANGES_REQUESTED",
+    "html_url": "https://github.com/octo/lib/pull/200#pullrequestreview-8002",
+    "pull_request_url": "https://api.github.com/repos/octo/lib/pulls/200",
+    "author_association": "CONTRIBUTOR",
+    "commit_id": "ecdd80bb57125d7ba9641ffaa4d7d2c19d3f3091",
+    "submitted_at": "2026-10-11T10:00:00Z"
+  },
+  {
+    "id": 8003,
+    "node_id": "MDE3OlB1bGxSZXF1ZXN0UmV2aWV38003",
+    "user": {
+      "login": "octocat",
+      "id": 583231,
+      "node_id": "MDQ6VXNlcj583231",
+      "avatar_url": "https://avatars.githubusercontent.com/u/583231?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/octocat",
+      "html_url": "https://github.com/octocat",
+      "type": "User",
+      "site_admin": false
+    },
+    "body": "LGTM",
+    "state": "COMMENTED",
+    "html_url": "https://github.com/octo/lib/pull/200#pullrequestreview-8003",
+    "pull_request_url": "https://api.github.com/repos/octo/lib/pulls/200",
+    "author_association": "CONTRIBUTOR",
+    "commit_id": "ecdd80bb57125d7ba9641ffaa4d7d2c19d3f3091",
+    "submitted_at": "2026-10-11T11:00:00Z"
+  },
+  {
+    "id": 8004,
+    "node_id": "MDE3OlB1bGxSZXF1ZXN0UmV2aWV38004",
+    "user": {
+      "login": "octocat",
+      "id": 583231,
+      "node_id": "MDQ6VXNlcj583231",
+      "avatar_url": "https://avatars.githubusercontent.com/u/583231?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/octocat",
+      "html_url": "https://github.com/octocat",
+      "type": "User",
+      "site_admin": false
+    },
+    "body": "draft notes",
+    "state": "PENDING",
+    "html_url": "https://github.com/octo/lib/pull/200#pullrequestreview-8004",
+    "pull_request_url": "https://api.github.com/repos/octo/lib/pulls/200",
+    "author_association": "CONTRIBUTOR",
+    "commit_id": "ecdd80bb57125d7ba9641ffaa4d7d2c19d3f3091"
+  },
+  {
+    "id": 8005,
+    "node_id": "MDE3OlB1bGxSZXF1ZXN0UmV2aWV38005",
+    "user": {
+      "login": "maintainer",
+      "id": 1001,
+      "node_id": "MDQ6VXNlcj1001",
+      "avatar_url": "https://avatars.githubusercontent.com/u/1001?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/maintainer",
+      "html_url": "https://github.com/maintainer",
+      "type": "User",
+      "site_admin": false
+    },
+    "body": "Ship it",
+    "state": "APPROVED",
+    "html_url": "https://github.com/octo/lib/pull/200#pullrequestreview-8005",
+    "pull_request_url": "https://api.github.com/repos/octo/lib/pulls/200",
+    "author_association": "CONTRIBUTOR",
+    "commit_id": "ecdd80bb57125d7ba9641ffaa4d7d2c19d3f3091",
+    "submitted_at": "2026-10-12T09:00:00Z"
+  },
+  {
+    "id": 8006,
+    "node_id": "MDE3OlB1bGxSZXF1ZXN0UmV2aWV38006",
+    "user": {
+      "login": "octocat",
+      "id": 583231,
+      "node_id": "MDQ6VXNlcj583231",
+      "avatar_url": "https://avatars.githubusercontent.com/u/583231?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/octocat",
+      "html_url": "https://github.com/octocat",
+      "type": "User",
+      "site_admin": false
+    },
+    "body": "Outdated review of the first push",
+    "state": "DISMISSED",
+    "html_url": "https://github.com/octo/lib/pull/200#pullrequestreview-8006",
+    "pull_request_url": "https://api.github.com/repos/octo/lib/pulls/200",
+    "author_association": "CONTRIBUTOR",
+    "commit_id": "ecdd80bb57125d7ba9641ffaa4d7d2c19d3f3091",
+    "submitted_at": "2026-10-09T10:00:00Z"
+  }
+]
