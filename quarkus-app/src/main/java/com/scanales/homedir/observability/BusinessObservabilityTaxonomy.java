@@ -60,9 +60,6 @@ public final class BusinessObservabilityTaxonomy {
         || normalized.startsWith("/talk/")) {
       return "events";
     }
-    if (normalized.startsWith("/proyectos") || normalized.startsWith("/projects")) {
-      return "project";
-    }
     if (normalized.startsWith("/private/profile") || normalized.startsWith("/u/")) {
       return "profile";
     }
@@ -107,9 +104,6 @@ public final class BusinessObservabilityTaxonomy {
     }
     if (normalized.startsWith("volunteer.")) {
       return "volunteer_activity";
-    }
-    if (normalized.startsWith("beta.")) {
-      return "beta_activity";
     }
     return null;
   }
@@ -190,7 +184,6 @@ public final class BusinessObservabilityTaxonomy {
     modules.put("volunteer_lounge_post", "events");
     modules.put("volunteer_activity", "events");
     modules.put("economy_purchase", "profile");
-    modules.put("beta_activity", "other");
     return modules;
   }
 }

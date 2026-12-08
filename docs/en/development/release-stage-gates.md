@@ -21,7 +21,7 @@ Required:
 1. CI quality gates enabled and stable for at least 2 weeks.
 2. `PR Validation` success rate `>= 95%` over rolling 14 days.
 3. `Production Release` success rate `>= 95%` over rolling 14 days.
-4. Public smoke routes stable (`/`, `/comunidad`, `/eventos`, `/proyectos`) with no critical regressions.
+4. Public smoke routes stable (`/`, `/comunidad`, `/eventos`) with no critical regressions.
 5. Core product loops available (community content, events, identity/profile) without blocking empty states.
 
 ## Beta -> Release Candidate (RC)

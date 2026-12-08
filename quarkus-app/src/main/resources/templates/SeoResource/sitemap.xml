@@ -28,26 +28,6 @@
   </url>
 
   <url>
-    <loc>{publicUrl}/beta</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.3</priority>
-  </url>
-
-  <url>
-    <loc>{publicUrl}/proyectos</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="{publicUrl}/projects" />
-  </url>
-
-  <url>
-    <loc>{publicUrl}/projects</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="{publicUrl}/proyectos" />
-  </url>
-
-  <url>
     <loc>{publicUrl}/eventos</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>

@@ -12,7 +12,7 @@ class BusinessObservabilityTaxonomyTest {
     assertEquals("home", BusinessObservabilityTaxonomy.moduleForRoute("/"));
     assertEquals("community", BusinessObservabilityTaxonomy.moduleForRoute("/comunidad"));
     assertEquals("events", BusinessObservabilityTaxonomy.moduleForRoute("/event/devopsdays"));
-    assertEquals("project", BusinessObservabilityTaxonomy.moduleForRoute("/proyectos"));
+    assertEquals("other", BusinessObservabilityTaxonomy.moduleForRoute("/proyectos"));
     assertEquals("profile", BusinessObservabilityTaxonomy.moduleForRoute("/u/scanalesespinoza"));
     assertEquals("admin", BusinessObservabilityTaxonomy.moduleForRoute("/private/admin/metrics"));
     assertEquals("info", BusinessObservabilityTaxonomy.moduleForRoute("/privacy-policy"));

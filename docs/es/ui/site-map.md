@@ -19,7 +19,6 @@ Este documento describe el mapa de navegación actual de Homedir y una propuesta
 | `ScenarioResource/detail.html` | Listado de charlas por escenario dentro de un evento. |
 | `TalkResource/detail.html` | Ficha de charla (uso tanto en `/talk/{id}` como en `/event/{eventId}/talk/{talkId}`). |
 | `SpeakerResource/detail.html` | Perfil de ponente con charlas asociadas. |
-| `ProjectsResource/proyectos.html` | Listado de módulos/proyectos de Homedir. |
 | `CommunityResource/community.html` | Directorio de comunidad con formulario de búsqueda y alta. |
 | `LoginPage/ingresar.html` | Pantalla de ingreso con opciones local/GitHub. |
 | `PublicResource/publicPage.html` | Página pública mínima de inicio de sesión (legacy OAuth). |
@@ -49,7 +48,6 @@ Este documento describe el mapa de navegación actual de Homedir y una propuesta
 | `/speaker/{id}` | Pública | `SpeakerResource/detail.html` | Perfil de ponente y charlas asociadas. |
 | `/comunidad` | Pública (con flujo de alta autenticado) | `CommunityResource/community.html` | Directorio y registro de comunidad. |
 | `/comunidad/unirse` | Privada (POST) | `CommunityResource/community.html` | Alta en comunidad (redirecciona con estado). |
-| `/proyectos` | Pública | `ProjectsResource/proyectos.html` | Catálogo de proyectos de Homedir. |
 | `/ingresar` | Pública | `LoginPage/ingresar.html` | Pantalla de login (local/GitHub). |
 | `/public` | Pública | `PublicResource/publicPage.html` | Landing pública de login (legacy OAuth). |
 | `/legacy` | Pública con cookie | `META-INF/resources/private.html` | Página legacy protegida por cookie `user`. |
@@ -84,7 +82,6 @@ Este documento describe el mapa de navegación actual de Homedir y una propuesta
   - Sección "Comunidad" (`/#comunidad`)
 - Página "Eventos" (`/eventos`)
 - Página "Comunidad" (`/comunidad`)
-- Página "Proyectos" (`/proyectos`)
 - Página "Contacto" (`/contacto` - por definir)
 - Ruta de login: `/ingresar`
 - Área privada: `/private/**` (perfil, agenda y administración)

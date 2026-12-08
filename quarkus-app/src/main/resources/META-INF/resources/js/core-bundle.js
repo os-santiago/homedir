@@ -525,7 +525,6 @@ function updateProfileDisplay() {
 document.addEventListener('DOMContentLoaded', () => {
   const communityCard = document.getElementById('communityCard');
   const eventsCard = document.getElementById('eventsCard');
-  const projectsCard = document.getElementById('projectsCard');
 
   if (communityCard) {
     communityCard.addEventListener('click', (event) => {
@@ -546,16 +545,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       event.preventDefault();
       window.location.href = '/eventos';
-    });
-  }
-
-  if (projectsCard) {
-    projectsCard.addEventListener('click', (event) => {
-      if (event.target.closest('a') || event.target.closest('button')) {
-        return;
-      }
-      event.preventDefault();
-      window.location.href = '/proyectos';
     });
   }
 

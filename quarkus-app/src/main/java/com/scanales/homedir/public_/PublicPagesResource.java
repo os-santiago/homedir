@@ -320,12 +320,6 @@ public class PublicPagesResource {
   }
 
   @GET
-  @Path("/projects")
-  public Response projects() {
-    return Response.seeOther(URI.create("/proyectos")).build();
-  }
-
-  @GET
   @Path("/events")
   public TemplateInstance events(
       @jakarta.ws.rs.CookieParam("QP_LOCALE") String localeCookie,

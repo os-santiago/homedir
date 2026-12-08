@@ -15,12 +15,10 @@
     <a href="/" class="nav-link {#if activePage == 'home'}nav-link-active{/if}">{i18n:nav_home}</a>
     {! <a href="/comunidad" class="nav-link {#if activePage == 'comunidad'}nav-link-active{/if}">{i18n:nav_community}</a> !}
     <a href="/eventos" class="nav-link {#if activePage == 'eventos'}nav-link-active{/if}">{i18n:nav_events}</a>
-    {! <a href="/trending" class="nav-link {#if activePage == 'trending'}nav-link-active{/if}">{i18n:nav_trending}</a> !}
     {#if reputationHubNavEnabled}
     <a href="/comunidad/reputation-hub" class="nav-link {#if activePage == 'reputation-hub'}nav-link-active{/if}">{i18n:nav_reputation_hub}</a>
     {/if}
     <a href="/achievements" class="nav-link {#if activePage == 'achievements'}nav-link-active{/if}">{i18n:nav_achievements}</a>
-    <a href="{#if resolvedLocaleCode == 'en'}/projects{#else}/proyectos{/if}" class="nav-link {#if activePage == 'proyectos'}nav-link-active{/if}">{i18n:nav_projects}</a>
 
     <a href="/notifications/center"
       class="hd-circle-btn notifications-bell {#if activePage == 'notifications'}active-circle-btn{/if}"
@@ -141,7 +139,7 @@
     <a href="/login.html" class="login-btn-nav">{i18n:nav_login}</a>
     {#else}
     <a
-      href="/private/login-callback?redirect={#if activePage == 'comunidad'}/comunidad{#else if activePage == 'eventos'}/eventos{#else if activePage == 'reputation-hub'}/comunidad/reputation-hub{#else if activePage == 'proyectos'}{#if resolvedLocaleCode == 'en'}/projects{#else}/proyectos{/if}{#else if activePage == 'beta'}/beta{#else if activePage == 'notifications'}/notifications/center{#else}/{/if}"
+      href="/private/login-callback?redirect={#if activePage == 'comunidad'}/comunidad{#else if activePage == 'eventos'}/eventos{#else if activePage == 'reputation-hub'}/comunidad/reputation-hub{#else if activePage == 'notifications'}/notifications/center{#else}/{/if}"
       class="login-btn-nav"
       data-login-return-current="true">{i18n:nav_login}</a>
     {/if}
@@ -149,10 +147,10 @@
   </div>
 </nav>
 <div class="alpha-banner">
-  <span class="alpha-badge">{#if activePage == 'proyectos' || activePage == 'about'}ALPHA v{app:version()}{#else}HomeDir v{app:version()}{/if}</span>
+  <span class="alpha-badge">{#if activePage == 'about'}ALPHA v{app:version()}{#else}HomeDir v{app:version()}{/if}</span>
   · <a href="https://github.com/os-santiago/homedir" target="_blank"
     class="link-white-underline">{i18n:header_alpha_repo}</a>
-  · <span class="text-opacity-80">{#if activePage == 'proyectos' || activePage == 'about'}{i18n:header_alpha_text}{#else}{i18n:header_release_text}{/if}</span>
+  · <span class="text-opacity-80">{#if activePage == 'about'}{i18n:header_alpha_text}{#else}{i18n:header_release_text}{/if}</span>
 </div>
 {#if system.degraded}
 <div class="system-banner">

@@ -21,7 +21,6 @@ const BASE_URL = 'http://localhost:8080';
 
 const endpoints = [
   { path: '/api/content', name: 'Content' },
-  { path: '/api/trending', name: 'Trending' },
   { path: '/q/health/ready', name: 'Health' },
 ];
 

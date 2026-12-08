@@ -11,7 +11,6 @@
 |--------|------|--------------------|------------|------------|--------------|
 | **Community** | Member profiles, board posts, votes | Daily encrypted backup (homedir-dr-backup.sh) | 24h | 2h | DR drill + restore test |
 | **Economy** | Transaction history, balances | Daily backup (included in data dump) | 24h | 4h | Verify tx log replay |
-| **Trending** | Computed scores, activity aggregates | Recomputable from source data | 0 (recompute) | 1h | Re-trigger trend pipeline |
 | **Events/CFP** | Proposals, reviews, schedules | Daily backup | 24h | 2h | CFP-specific restore test |
 | **Configuration** | OIDC, env vars, nginx | Versioned in repo + VPS clone | 0 (git) | 30min | Redeploy from repo |
 | **Discord Bot** | Economy state, cached guild data | LRU cache + Redis persistence | 1h | 30min | Bot restart + cache warm |

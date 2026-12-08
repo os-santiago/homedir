@@ -14,7 +14,6 @@ Automatizacion de ejecucion:
   - `/`
   - `/comunidad`
   - `/eventos`
-  - `/proyectos`
 
 ## Gate 2: Drill de Incidente de Primer Nivel
 

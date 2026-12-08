@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Homedir (`com.scanales:homedir`, repo `os-santiago/homedir`) is a single-module Quarkus 3.26 / Java 21 server-rendered web platform for a DevRel / open-source community: events and CFP, talks and speakers, volunteers, community picks, GitHub trending, gamification (quests, achievements, economy, reputation, bounty hunters) and contributor identity (Google OIDC plus GitHub/Discord account linking). Everything user-facing is Qute HTML rendered server-side; the JS under `META-INF/resources/js/` is progressive enhancement, not a SPA.
+Homedir (`com.scanales:homedir`, repo `os-santiago/homedir`) is a single-module Quarkus 3.26 / Java 21 server-rendered web platform for a DevRel / open-source community: events and CFP, talks and speakers, volunteers, community picks, gamification (quests, achievements, economy, reputation, bounty hunters) and contributor identity (Google OIDC plus GitHub/Discord account linking). Everything user-facing is Qute HTML rendered server-side; the JS under `META-INF/resources/js/` is progressive enhancement, not a SPA.
 
 ## Commands
 
@@ -62,7 +62,7 @@ Dev-mode login (OIDC is disabled under the `dev` profile, embedded users instead
 
 **Feature flags are plain config properties**, boolean and default-off, e.g. `reputation.engine.enabled`, `reputation.hub.ui.enabled`, `homedir.ui.v2.enabled`. New surfaces ship hidden behind one of these and are enabled progressively in production rather than staged in a separate environment.
 
-**Background work** is Quarkus `@Scheduled` inside services (`TrendingService` scrapes GitHub trending with JDK `HttpClient` and regex, no scraping library; `CommunitySyncService` pulls `members.yaml` from the `os-santiago.github.io` repo). Live notifications go over a WebSocket owned by `notifications/NotificationSocketService`, with `NotificationStore` / `NotificationRepository` persisting through `PersistenceService`.
+**Background work** is Quarkus `@Scheduled` inside services (`CommunitySyncService` pulls `members.yaml` from the `os-santiago.github.io` repo). Live notifications go over a WebSocket owned by `notifications/NotificationSocketService`, with `NotificationStore` / `NotificationRepository` persisting through `PersistenceService`.
 
 ## Repository layout beyond `quarkus-app/`
 
