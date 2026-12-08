@@ -6,6 +6,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import org.jboss.logging.Logger;
 
 @ApplicationScoped
@@ -24,6 +26,14 @@ public class UserProfileService {
   @Inject PersistenceService persistence;
 
   private final Map<String, UserProfile> profiles = new ConcurrentHashMap<>();
+
+  /**
+   * Serializes every mutation of stored profiles and the snapshot handed to the persistence writer.
+   * Reads stay lock-free through the concurrent map. One lock for all users (rather than one per
+   * user) keeps each deep-copied snapshot consistent across profiles and schedules snapshots in the
+   * same order as the mutations they reflect.
+   */
+  private final Object mutationLock = new Object();
 
   @PostConstruct
   void init() {
@@ -46,33 +56,104 @@ public class UserProfileService {
   }
 
   public UserProfile upsert(String userId, String name, String email) {
-    String key = normalize(userId);
-    UserProfile profile = profiles.computeIfAbsent(key, k -> new UserProfile(k, name, email, null));
-    if (name != null && !name.isBlank()) {
-      profile.setName(name);
+    synchronized (mutationLock) {
+      UserProfile profile = upsertLocked(userId, name, email);
+      persistLocked();
+      return profile;
     }
-    if (email != null && !email.isBlank()) {
-      profile.setEmail(email);
-    }
-    persist();
-    return profile;
   }
 
+  /**
+   * Replaces the stored profile with the given instance. Prefer {@link #mutate} for changes to an
+   * existing profile: this method cannot see changes made by other threads between reading the
+   * profile and calling it.
+   */
   public void update(UserProfile profile) {
     if (profile != null && profile.getUserId() != null) {
-      profiles.put(normalize(profile.getUserId()), profile);
-      persist();
+      synchronized (mutationLock) {
+        profiles.put(normalize(profile.getUserId()), profile);
+        persistLocked();
+      }
     }
+  }
+
+  /**
+   * Applies {@code mutation} to the stored profile of {@code userId} while holding the profile
+   * mutation lock, so check-and-apply sequences are atomic against every other profile mutation.
+   * The mutation returns {@code true} when it changed the profile, and only then is a snapshot
+   * persisted. A mutation must validate before it changes anything: if it throws, nothing is
+   * persisted and the exception propagates to the caller.
+   *
+   * @return {@code false} when the profile does not exist or the mutation reported no change
+   */
+  public boolean mutate(String userId, Predicate<UserProfile> mutation) {
+    if (userId == null || userId.isBlank() || mutation == null) {
+      return false;
+    }
+    synchronized (mutationLock) {
+      UserProfile profile = profiles.get(normalize(userId));
+      if (profile == null || !mutation.test(profile)) {
+        return false;
+      }
+      persistLocked();
+      return true;
+    }
+  }
+
+  /**
+   * Like {@link #mutate}, but first creates the profile when it does not exist, using {@code
+   * userId} as name and email. A newly created profile is persisted even when the mutation reports
+   * no change.
+   *
+   * @return whether the mutation reported a change
+   */
+  public boolean mutateOrCreate(String userId, Predicate<UserProfile> mutation) {
+    if (userId == null || userId.isBlank() || mutation == null) {
+      return false;
+    }
+    synchronized (mutationLock) {
+      UserProfile profile = profiles.get(normalize(userId));
+      boolean created = profile == null;
+      if (created) {
+        profile = upsertLocked(userId, userId, userId);
+      }
+      boolean changed = mutation.test(profile);
+      if (changed || created) {
+        persistLocked();
+      }
+      return changed;
+    }
+  }
+
+  /**
+   * Adds XP, class XP and a history entry to {@code profile}. Only call this on a stored profile
+   * from inside {@link #mutate} or {@link #mutateOrCreate}, which hold the mutation lock.
+   *
+   * @return whether the profile changed
+   */
+  public static boolean applyXp(
+      UserProfile profile, int amount, String reason, QuestClass questClass) {
+    if (profile == null || amount == 0) {
+      return false;
+    }
+    profile.setCurrentXp(Math.max(0, profile.getCurrentXp() + amount));
+    if (amount > 0 && questClass != null) {
+      profile.addClassXp(questClass, amount);
+    }
+    profile.addHistoryItem(
+        new UserProfile.QuestHistoryItem(reason, amount, LocalDate.now().toString()));
+    return true;
   }
 
   public UserProfile updateQuestClass(String userId, QuestClass questClass) {
     if (userId == null) return null;
-    UserProfile profile = find(userId).orElse(null);
-    if (profile != null) {
-      profile.setQuestClass(questClass);
-      persist();
-    }
-    return profile;
+    mutate(
+        userId,
+        profile -> {
+          profile.setQuestClass(questClass);
+          return true;
+        });
+    return find(userId).orElse(null);
   }
 
   public UserProfile addXp(String userId, int amount, String reason) {
@@ -81,23 +162,13 @@ public class UserProfileService {
 
   public UserProfile addXp(String userId, int amount, String reason, QuestClass questClass) {
     if (userId == null) return null;
-    UserProfile profile = find(userId).orElseGet(() -> upsert(userId, userId, userId));
-    if (profile != null && amount != 0) {
-      profile.setCurrentXp(Math.max(0, profile.getCurrentXp() + amount));
-      if (amount > 0 && questClass != null) {
-        profile.addClassXp(questClass, amount);
-      }
-      profile.addHistoryItem(
-          new UserProfile.QuestHistoryItem(reason, amount, java.time.LocalDate.now().toString()));
-      persist();
-    }
-    return profile;
+    mutateOrCreate(userId, profile -> applyXp(profile, amount, reason, questClass));
+    return find(userId).orElse(null);
   }
 
   public UserProfile linkGithub(
       String userId, String name, String email, UserProfile.GithubAccount githubAccount) {
 
-    UserProfile profile = upsert(userId, name, email);
     UserProfile.GithubAccount updated =
         new UserProfile.GithubAccount(
             githubAccount.login(),
@@ -105,14 +176,16 @@ public class UserProfileService {
             githubAccount.avatarUrl(),
             githubAccount.id(),
             githubAccount.linkedAt() != null ? githubAccount.linkedAt() : Instant.now());
-    profile.setGithub(updated);
-    persist();
-    return profile;
+    synchronized (mutationLock) {
+      UserProfile profile = upsertLocked(userId, name, email);
+      profile.setGithub(updated);
+      persistLocked();
+      return profile;
+    }
   }
 
   public UserProfile linkDiscord(
       String userId, String name, String email, UserProfile.DiscordAccount discordAccount) {
-    UserProfile profile = upsert(userId, name, email);
     UserProfile.DiscordAccount updated =
         new UserProfile.DiscordAccount(
             normalizeDiscordId(discordAccount.id()),
@@ -120,31 +193,36 @@ public class UserProfileService {
             discordAccount.profileUrl(),
             discordAccount.avatarUrl(),
             discordAccount.linkedAt() != null ? discordAccount.linkedAt() : Instant.now());
-    profile.setDiscord(updated);
-    persist();
-    return profile;
+    synchronized (mutationLock) {
+      UserProfile profile = upsertLocked(userId, name, email);
+      profile.setDiscord(updated);
+      persistLocked();
+      return profile;
+    }
   }
 
   public UserProfile unlinkDiscord(String userId) {
     if (userId == null) {
       return null;
     }
-    UserProfile profile = find(userId).orElse(null);
-    if (profile != null) {
-      profile.setDiscord(null);
-      persist();
-    }
-    return profile;
+    mutate(
+        userId,
+        profile -> {
+          profile.setDiscord(null);
+          return true;
+        });
+    return find(userId).orElse(null);
   }
 
   public UserProfile updateLocale(String userId, String locale) {
     if (userId == null) return null;
-    UserProfile profile = find(userId).orElse(null);
-    if (profile != null) {
-      profile.setPreferredLocale(locale);
-      persist();
-    }
-    return profile;
+    mutate(
+        userId,
+        profile -> {
+          profile.setPreferredLocale(locale);
+          return true;
+        });
+    return find(userId).orElse(null);
   }
 
   public Optional<UserProfile> findByGithubLogin(String githubLogin) {
@@ -179,24 +257,26 @@ public class UserProfileService {
   }
 
   public UserProfile activateSpeakerProfile(String userId, String name, String email) {
-    UserProfile profile = upsert(userId, name, email);
-    Instant now = Instant.now();
-    UserProfile.SpeakerProfile current = profile.getSpeakerProfile();
-    Instant activatedAt =
-        current != null && current.activatedAt() != null ? current.activatedAt() : now;
-    profile.setSpeakerProfile(
-        new UserProfile.SpeakerProfile(
-            true,
-            current != null ? current.headline() : null,
-            current != null ? current.bio() : null,
-            current != null ? current.organization() : null,
-            current != null ? current.website() : null,
-            current != null ? current.linkedin() : null,
-            current != null ? current.topicsCsv() : null,
-            activatedAt,
-            now));
-    persist();
-    return profile;
+    synchronized (mutationLock) {
+      UserProfile profile = upsertLocked(userId, name, email);
+      Instant now = Instant.now();
+      UserProfile.SpeakerProfile current = profile.getSpeakerProfile();
+      Instant activatedAt =
+          current != null && current.activatedAt() != null ? current.activatedAt() : now;
+      profile.setSpeakerProfile(
+          new UserProfile.SpeakerProfile(
+              true,
+              current != null ? current.headline() : null,
+              current != null ? current.bio() : null,
+              current != null ? current.organization() : null,
+              current != null ? current.website() : null,
+              current != null ? current.linkedin() : null,
+              current != null ? current.topicsCsv() : null,
+              activatedAt,
+              now));
+      persistLocked();
+      return profile;
+    }
   }
 
   public UserProfile updateSpeakerProfile(
@@ -210,29 +290,56 @@ public class UserProfileService {
     if (userId == null || userId.isBlank()) {
       return null;
     }
-    UserProfile profile = find(userId).orElseGet(() -> upsert(userId, userId, userId));
-    Instant now = Instant.now();
-    UserProfile.SpeakerProfile current = profile.getSpeakerProfile();
-    Instant activatedAt = current != null ? current.activatedAt() : null;
-    boolean active = current != null && current.active();
-    profile.setSpeakerProfile(
-        new UserProfile.SpeakerProfile(
-            active,
-            sanitizeText(headline, 120),
-            sanitizeText(bio, 2000),
-            sanitizeText(organization, 120),
-            sanitizeUrl(website),
-            sanitizeUrl(linkedin),
-            normalizeTopicsCsv(topics),
-            activatedAt,
-            now));
-    persist();
+    String cleanHeadline = sanitizeText(headline, 120);
+    String cleanBio = sanitizeText(bio, 2000);
+    String cleanOrganization = sanitizeText(organization, 120);
+    String cleanWebsite = sanitizeUrl(website);
+    String cleanLinkedin = sanitizeUrl(linkedin);
+    String topicsCsv = normalizeTopicsCsv(topics);
+    mutateOrCreate(
+        userId,
+        profile -> {
+          UserProfile.SpeakerProfile current = profile.getSpeakerProfile();
+          Instant activatedAt = current != null ? current.activatedAt() : null;
+          boolean active = current != null && current.active();
+          profile.setSpeakerProfile(
+              new UserProfile.SpeakerProfile(
+                  active,
+                  cleanHeadline,
+                  cleanBio,
+                  cleanOrganization,
+                  cleanWebsite,
+                  cleanLinkedin,
+                  topicsCsv,
+                  activatedAt,
+                  Instant.now()));
+          return true;
+        });
+    return find(userId).orElse(null);
+  }
+
+  /** Returns the stored profile, creating it when absent. Caller must hold the mutation lock. */
+  private UserProfile upsertLocked(String userId, String name, String email) {
+    String key = normalize(userId);
+    UserProfile profile = profiles.computeIfAbsent(key, k -> new UserProfile(k, name, email, null));
+    if (name != null && !name.isBlank()) {
+      profile.setName(name);
+    }
+    if (email != null && !email.isBlank()) {
+      profile.setEmail(email);
+    }
     return profile;
   }
 
-  private void persist() {
+  /**
+   * Hands a deep copy of every profile to the asynchronous writer. Caller must hold the mutation
+   * lock, so the writer never serializes collections that request threads are changing.
+   */
+  private void persistLocked() {
     try {
-      persistence.saveUserProfiles(new HashMap<>(profiles));
+      Map<String, UserProfile> snapshot = new HashMap<>();
+      profiles.forEach((key, profile) -> snapshot.put(key, profile.copy()));
+      persistence.saveUserProfiles(snapshot);
     } catch (Exception e) {
       LOG.error("Failed to persist user profiles", e);
     }

@@ -663,8 +663,12 @@ public class ProfileResource {
       return redirectWithStatus(target, "speakerError", "inactive");
     }
     if (name != null && !name.isBlank()) {
-      profile.setName(name);
-      userProfiles.update(profile);
+      userProfiles.mutate(
+          email,
+          stored -> {
+            stored.setName(name);
+            return true;
+          });
 
       com.scanales.homedir.model.Speaker sp = speakerService.getSpeaker(email);
       if (sp == null) {

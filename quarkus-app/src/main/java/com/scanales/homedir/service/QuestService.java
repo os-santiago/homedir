@@ -201,24 +201,27 @@ public class QuestService {
   }
 
   public void startQuest(String userId, String questId, String githubToken) {
-    var profileOpt = userProfileService.find(userId);
-    if (profileOpt.isEmpty()) {
+    if (userProfileService.find(userId).isEmpty()) {
       throw new IllegalArgumentException("User not found");
     }
-    var profile = profileOpt.get();
 
-    // 1. Check if already active
-    if (profile.getActiveQuests() != null && profile.getActiveQuests().contains(questId)) {
+    boolean started =
+        userProfileService.mutate(
+            userId,
+            profile -> {
+              // getActiveQuests() returns an immutable copy, so build the new list explicitly.
+              List<String> activeQuests = new ArrayList<>(profile.getActiveQuests());
+              if (activeQuests.contains(questId)) {
+                return false;
+              }
+              activeQuests.add(questId);
+              profile.setActiveQuests(activeQuests);
+              return true;
+            });
+    if (!started) {
       Log.info("Quest " + questId + " already active for user " + userId);
       return;
     }
-
-    // 2. Add to active quests
-    if (profile.getActiveQuests() == null) {
-      profile.setActiveQuests(new ArrayList<>());
-    }
-    profile.getActiveQuests().add(questId);
-    userProfileService.update(profile);
     Log.info("User " + userId + " started quest " + questId);
 
     // 3. Automation (Specific to Zero to Hero)
@@ -265,11 +268,9 @@ public class QuestService {
   }
 
   public void completeQuest(String userId, String questId) {
-    var profileOpt = userProfileService.find(userId);
-    if (profileOpt.isEmpty()) {
+    if (userProfileService.find(userId).isEmpty()) {
       throw new IllegalArgumentException("User not found");
     }
-    var profile = profileOpt.get();
 
     // Find Quest Definition
     Quest quest =
@@ -278,50 +279,55 @@ public class QuestService {
             .findFirst()
             .orElseThrow(() -> new IllegalArgumentException("Quest not found"));
 
-    // Validate Quest is Active (Must be started first)
-    if (profile.getActiveQuests() == null || !profile.getActiveQuests().contains(questId)) {
-      Log.warn(
-          "User " + userId + " tried to complete quest " + questId + " without starting it first.");
-      throw new IllegalArgumentException("Quest must be started before completion");
-    }
+    // Validation, XP award and active-list removal happen atomically under the profile lock, so a
+    // non-repeatable quest completed twice concurrently is only rewarded once.
+    String historyTitle = "Completada Misión: " + quest.title();
+    userProfileService.mutate(
+        userId,
+        profile -> {
+          List<String> activeQuests = new ArrayList<>(profile.getActiveQuests());
+          // Validate Quest is Active (Must be started first)
+          if (!activeQuests.contains(questId)) {
+            Log.warn(
+                "User "
+                    + userId
+                    + " tried to complete quest "
+                    + questId
+                    + " without starting it first.");
+            throw new IllegalArgumentException("Quest must be started before completion");
+          }
 
-    // Validate History (Deduplication)
-    if (!quest.repeatable()) {
-      boolean alreadyCompleted = false;
-      if (profile.getHistory() != null) {
-        // Check by title since history items store title, not ID directly (historical
-        // design)
-        // Using "Completada Misión: " prefix convention or just title match
-        String expectedTitle = "Completada Misión: " + quest.title();
-        alreadyCompleted =
-            profile.getHistory().stream().anyMatch(item -> item.title().equals(expectedTitle));
-      }
+          // Validate History (Deduplication). History items store the title, not the quest id
+          // (historical design), so match on the "Completada Misión: " title convention.
+          if (!quest.repeatable()
+              && profile.getHistory() != null
+              && profile.getHistory().stream()
+                  .anyMatch(item -> item.title().equals(historyTitle))) {
+            Log.warn(
+                "User "
+                    + userId
+                    + " tried to complete non-repeatable quest "
+                    + questId
+                    + " again.");
+            // Idempotent success (don't throw to avoid a UI crash, just don't award XP)
+            return false;
+          }
 
-      if (alreadyCompleted) {
-        Log.warn(
-            "User " + userId + " tried to complete non-repeatable quest " + questId + " again.");
-        return; // Idempotent success (don't throw error to avoid UI crash, just don't award XP)
-      }
-    }
-
-    // Award XP
-    userProfileService.addXp(userId, quest.xpReward(), "Completada Misión: " + quest.title());
-
-    // Remove from active list if present
-    if (profile.getActiveQuests() != null && profile.getActiveQuests().contains(questId)) {
-      profile.getActiveQuests().remove(questId);
-      userProfileService.update(profile);
-    }
+          UserProfileService.applyXp(profile, quest.xpReward(), historyTitle, null);
+          activeQuests.remove(questId);
+          profile.setActiveQuests(activeQuests);
+          return true;
+        });
   }
 
   public void fixQuestHistory(String userId) {
-    var profileOpt = userProfileService.find(userId);
-    if (profileOpt.isEmpty()) {
-      return;
-    }
-    var profile = profileOpt.get();
+    userProfileService.mutate(userId, profile -> dedupeQuestHistory(userId, profile));
+  }
+
+  /** Runs under the profile mutation lock; returns whether the profile changed. */
+  private static boolean dedupeQuestHistory(String userId, UserProfile profile) {
     if (profile.getHistory() == null || profile.getHistory().isEmpty()) {
-      return;
+      return false;
     }
 
     List<UserProfile.QuestHistoryItem> originalHistory = new ArrayList<>(profile.getHistory());
@@ -371,8 +377,8 @@ public class QuestService {
       // But usually CurrentXP = Sum(History). Let's trust the recalc for safety
       // against inflation.
       profile.setCurrentXp(recalculatedXp);
-
-      userProfileService.update(profile);
+      return true;
     }
+    return false;
   }
 }
