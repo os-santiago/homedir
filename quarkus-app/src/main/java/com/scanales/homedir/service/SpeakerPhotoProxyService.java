@@ -4,8 +4,11 @@ import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.IOException;
+import java.net.Inet4Address;
+import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.URI;
+import java.net.UnknownHostException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -17,7 +20,9 @@ import java.security.MessageDigest;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
+import java.util.Locale;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.coobird.thumbnailator.Thumbnails;
@@ -35,10 +40,17 @@ public class SpeakerPhotoProxyService {
           "secure.gravatar.com",
           "lh3.googleusercontent.com", // Google Photos public URLs
           "drive.google.com", // migrated via direct download endpoint
+          "drive.usercontent.google.com", // redirect target of drive.google.com/uc downloads
           "cloudinary.com",
           "res.cloudinary.com",
           "imgur.com",
           "i.imgur.com");
+
+  /** Maximum redirects followed per fetch; every hop is re-validated (issue #1528). */
+  static final int MAX_REDIRECTS = 3;
+
+  private static final String USER_AGENT =
+      "HomedirBot/1.0 (+https://homedir.opensourcesantiago.io)";
 
   private static final Pattern DRIVE_VIEW_PATTERN =
       Pattern.compile("drive\\.google\\.com/file/d/([A-Za-z0-9_-]+)");
@@ -188,32 +200,47 @@ public class SpeakerPhotoProxyService {
 
   private PhotoResult fetchAndCache(String speakerId, String url) {
     String fetchUrl = toDirectImageUrl(url);
-    if (!isAllowedUrl(fetchUrl)) {
+    URI startUri;
+    try {
+      startUri = new URI(fetchUrl);
+    } catch (Exception e) {
+      Log.warnf("Rejected malformed photo URL: %s", url);
+      return null;
+    }
+    if (!isAllowedUri(startUri, InetAddress::getAllByName)) {
       Log.warnf("Rejected photo URL from disallowed domain: %s", url);
       return null;
     }
 
+    Path tempFile = null;
     try {
+      // The client never follows redirects itself: fetchFollowingRedirects() follows them
+      // manually so every hop is re-validated against the same allow-list (issue #1528).
       HttpClient client =
           HttpClient.newBuilder()
               .connectTimeout(Duration.ofSeconds(fetchTimeoutSeconds))
-              .followRedirects(HttpClient.Redirect.NORMAL)
+              .followRedirects(HttpClient.Redirect.NEVER)
               .build();
 
-      Path tempFile = Files.createTempFile("speaker_photo_", ".tmp");
-
-      HttpRequest request =
-          HttpRequest.newBuilder()
-              .uri(URI.create(fetchUrl))
-              .timeout(Duration.ofSeconds(fetchTimeoutSeconds))
-              .header("User-Agent", "HomedirBot/1.0 (+https://homedir.opensourcesantiago.io)")
-              .build();
+      tempFile = Files.createTempFile("speaker_photo_", ".tmp");
 
       HttpResponse<Path> response =
-          client.send(request, HttpResponse.BodyHandlers.ofFile(tempFile));
+          fetchFollowingRedirects(
+              client,
+              startUri,
+              uri -> isAllowedUri(uri, InetAddress::getAllByName),
+              tempFile,
+              Duration.ofSeconds(fetchTimeoutSeconds),
+              MAX_REDIRECTS);
+
+      if (response == null) {
+        Log.warnf("Rejected photo fetch for speaker %s: redirect chain refused", speakerId);
+        Files.deleteIfExists(tempFile);
+        return null;
+      }
 
       if (response.statusCode() != 200) {
-        Log.warnf("Failed to fetch photo from %s: HTTP %d", fetchUrl, response.statusCode());
+        Log.warnf("Failed to fetch photo from %s: HTTP %d", response.uri(), response.statusCode());
         Files.deleteIfExists(tempFile);
         return null;
       }
@@ -267,7 +294,11 @@ public class SpeakerPhotoProxyService {
       }
 
     } catch (Exception e) {
+      if (e instanceof InterruptedException) {
+        Thread.currentThread().interrupt();
+      }
       Log.warnf(e, "Error fetching photo from %s for speaker %s", url, speakerId);
+      deleteQuietly(tempFile);
       return null;
     }
   }
@@ -287,13 +318,87 @@ public class SpeakerPhotoProxyService {
     return url;
   }
 
-  private boolean isAllowedUrl(String urlStr) {
-    try {
-      URI uri = new URI(urlStr);
+  /**
+   * Fetches {@code start} with a client that must have redirects disabled, following up to {@code
+   * maxRedirects} redirects manually. Every hop, including the first, must pass {@code validator}
+   * before any request is sent to it. Only a final {@code 200} body is written to {@code target};
+   * redirect and error bodies are discarded.
+   *
+   * @return the final non-redirect response, or {@code null} when a hop is refused, a redirect has
+   *     no usable {@code Location}, or the redirect limit is exceeded
+   */
+  static HttpResponse<Path> fetchFollowingRedirects(
+      HttpClient client,
+      URI start,
+      Predicate<URI> validator,
+      Path target,
+      Duration timeout,
+      int maxRedirects)
+      throws IOException, InterruptedException {
+    HttpResponse.BodyHandler<Path> handler =
+        info ->
+            info.statusCode() == 200
+                ? HttpResponse.BodySubscribers.ofFile(target)
+                : HttpResponse.BodySubscribers.replacing(null);
+    URI current = start;
+    for (int hop = 0; hop <= maxRedirects; hop++) {
+      if (!validator.test(current)) {
+        Log.warnf("Rejected photo URL at hop %d: %s", hop, current);
+        return null;
+      }
+      HttpRequest request =
+          HttpRequest.newBuilder()
+              .uri(current)
+              .timeout(timeout)
+              .header("User-Agent", USER_AGENT)
+              .GET()
+              .build();
+      HttpResponse<Path> response = client.send(request, handler);
+      if (!isRedirect(response.statusCode())) {
+        return response;
+      }
+      String location = response.headers().firstValue("Location").orElse("").trim();
+      if (location.isEmpty()) {
+        Log.warnf("Rejected redirect without Location from %s", current);
+        return null;
+      }
+      try {
+        current = current.resolve(location);
+      } catch (IllegalArgumentException e) {
+        Log.warnf("Rejected malformed redirect Location from %s", current);
+        return null;
+      }
+    }
+    Log.warnf("Rejected photo fetch: more than %d redirects starting at %s", maxRedirects, start);
+    return null;
+  }
 
+  private static boolean isRedirect(int status) {
+    return status == 301 || status == 302 || status == 303 || status == 307 || status == 308;
+  }
+
+  /** Resolves a host name to all of its addresses. Seam for tests; production uses DNS. */
+  @FunctionalInterface
+  interface HostResolver {
+    InetAddress[] resolve(String host) throws UnknownHostException;
+  }
+
+  /**
+   * Accepts only HTTPS URLs on an allow-listed host whose every resolved address is public.
+   *
+   * <p>Residual risk (DNS rebinding): the JDK HttpClient resolves the host again when it connects,
+   * so the address validated here is not pinned for the connection. Pinning is not done because the
+   * client has no per-request resolver, and connecting to a raw IP would break TLS SNI and hostname
+   * verification. The gap is narrowed by (1) the host allow-list, which restricts targets to a few
+   * public CDNs whose DNS an attacker does not control, (2) rejecting the host when any resolved
+   * address is non-public, and (3) TLS hostname verification, which an internal service reached via
+   * rebinding fails unless it holds a valid certificate for the allow-listed name.
+   */
+  static boolean isAllowedUri(URI uri, HostResolver resolver) {
+    try {
       // Only HTTPS
-      if (!"https".equalsIgnoreCase(uri.getScheme())) {
-        Log.warnf("Rejected non-HTTPS URL: %s", urlStr);
+      if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())) {
+        Log.warnf("Rejected non-HTTPS URL: %s", uri);
         return false;
       }
 
@@ -303,23 +408,96 @@ public class SpeakerPhotoProxyService {
       }
 
       // Check whitelist
-      if (!ALLOWED_PHOTO_DOMAINS.contains(host.toLowerCase())) {
+      if (!ALLOWED_PHOTO_DOMAINS.contains(host.toLowerCase(Locale.ROOT))) {
         Log.warnf("Rejected URL from non-whitelisted domain: %s", host);
         return false;
       }
 
-      // Reject private IPs
-      InetAddress addr = InetAddress.getByName(host);
-      if (addr.isLoopbackAddress() || addr.isSiteLocalAddress()) {
-        Log.warnf("Rejected private IP address: %s", addr.getHostAddress());
+      // Reject the host if any resolved address is non-public
+      InetAddress[] addresses = resolver.resolve(host);
+      if (addresses == null || addresses.length == 0) {
         return false;
+      }
+      for (InetAddress addr : addresses) {
+        if (isBlockedAddress(addr)) {
+          Log.warnf("Rejected non-public IP address %s for host %s", addr.getHostAddress(), host);
+          return false;
+        }
       }
 
       return true;
 
     } catch (Exception e) {
-      Log.warnf(e, "Error validating URL: %s", urlStr);
+      Log.warnf(e, "Error validating URL: %s", uri);
       return false;
+    }
+  }
+
+  /**
+   * Returns {@code true} for any address that is not public unicast: unspecified, loopback, private
+   * (RFC 1918), link-local (169.254.0.0/16, fe80::/10), CGNAT (100.64.0.0/10), IPv6 unique-local
+   * (fc00::/7) and deprecated site-local (fec0::/10), multicast, other reserved IPv4 ranges, and
+   * IPv4-mapped or IPv4-compatible IPv6 addresses.
+   */
+  static boolean isBlockedAddress(InetAddress addr) {
+    if (addr == null) {
+      return true;
+    }
+    if (addr.isAnyLocalAddress()
+        || addr.isLoopbackAddress()
+        || addr.isLinkLocalAddress()
+        || addr.isSiteLocalAddress()
+        || addr.isMulticastAddress()) {
+      return true;
+    }
+    byte[] b = addr.getAddress();
+    if (addr instanceof Inet4Address) {
+      return isBlockedIpv4(b);
+    }
+    if (addr instanceof Inet6Address) {
+      // IPv4-mapped (::ffff:0:0/96) and IPv4-compatible (::/96) forms embed an IPv4 address and
+      // are never needed to reach the allow-listed CDNs, so refuse them outright.
+      boolean firstTenZero = true;
+      for (int i = 0; i < 10; i++) {
+        if (b[i] != 0) {
+          firstTenZero = false;
+          break;
+        }
+      }
+      if (firstTenZero
+          && ((b[10] == (byte) 0xff && b[11] == (byte) 0xff) || (b[10] | b[11]) == 0)) {
+        return true;
+      }
+      // Unique local fc00::/7
+      return (b[0] & 0xfe) == 0xfc;
+    }
+    return true;
+  }
+
+  private static boolean isBlockedIpv4(byte[] b) {
+    int b0 = b[0] & 0xff;
+    int b1 = b[1] & 0xff;
+    int b2 = b[2] & 0xff;
+    return b0 == 0 // 0.0.0.0/8 "this network"
+        || b0 == 10 // 10.0.0.0/8
+        || b0 == 127 // 127.0.0.0/8
+        || (b0 == 100 && (b1 & 0xc0) == 64) // 100.64.0.0/10 CGNAT
+        || (b0 == 169 && b1 == 254) // 169.254.0.0/16 link-local, cloud metadata
+        || (b0 == 172 && (b1 & 0xf0) == 16) // 172.16.0.0/12
+        || (b0 == 192 && b1 == 168) // 192.168.0.0/16
+        || (b0 == 192 && b1 == 0 && b2 == 0) // 192.0.0.0/24 IETF protocol assignments
+        || (b0 == 198 && (b1 & 0xfe) == 18) // 198.18.0.0/15 benchmarking
+        || b0 >= 224; // 224.0.0.0/4 multicast, 240.0.0.0/4 reserved, broadcast
+  }
+
+  private static void deleteQuietly(Path file) {
+    if (file == null) {
+      return;
+    }
+    try {
+      Files.deleteIfExists(file);
+    } catch (IOException e) {
+      Log.debugf(e, "Could not delete temp file %s", file);
     }
   }
 
