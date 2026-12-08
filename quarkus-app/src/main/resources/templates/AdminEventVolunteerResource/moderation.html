@@ -191,6 +191,10 @@
 
     const state = { status: "all", sort: "created", limit: 20, offset: 0, total: 0, nextOffset: null };
 
+    // Applicant- and moderator-supplied fields are untrusted: escape every value
+    // interpolated into innerHTML (see issue #1525).
+    const escapeHtml = (value) => window.HomeDirUtils.escapeHtml(value);
+
     function toLocalDateTimeInput(value) {
       if (!value) return "";
       const d = new Date(value);
@@ -257,7 +261,7 @@
 
     function makeStatusChip(status) {
       const normalized = (status || "applied").toLowerCase();
-      return '<span class="vol-status-chip vol-status-chip--' + normalized + '">' + statusLabel(normalized) + '</span>';
+      return '<span class="vol-status-chip vol-status-chip--' + escapeHtml(normalized) + '">' + statusLabel(normalized) + '</span>';
     }
 
     async function fetchJson(url, options) {
@@ -328,7 +332,7 @@
 
     function scoreLabel(item) {
       if (item.rating_weighted == null) return i18n.scoreNotAvailable;
-      return i18n.scorePrefix + ": " + String(item.rating_weighted);
+      return i18n.scorePrefix + ": " + escapeHtml(String(item.rating_weighted));
     }
 
     function statusActions(item) {
@@ -414,16 +418,16 @@
         const differentiator = item.differentiator ? item.differentiator : i18n.noDifferentiator;
         card.innerHTML =
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;">'
-          + '<h3>' + (item.applicant_name || item.applicant_user_id || item.id) + '</h3>'
+          + '<h3>' + escapeHtml(item.applicant_name || item.applicant_user_id || item.id) + '</h3>'
           + '<div>' + makeStatusChip(item.status) + ' <span class="vol-status-chip">' + scoreLabel(item) + '</span></div>'
           + '</div>'
-          + '<p class="vol-admin-meta">' + i18n.by + ': ' + (item.applicant_user_id || i18n.notAvailable) + ' · '
-          + i18n.createdAt + ': ' + formatDate(item.created_at) + ' · '
-          + i18n.updatedAt + ': ' + formatDate(item.updated_at) + '</p>'
-          + '<p class="vol-admin-text"><strong>' + i18n.labelAbout + ':</strong><br>' + (item.about_me || '') + '</p>'
-          + '<p class="vol-admin-text"><strong>' + i18n.labelReason + ':</strong><br>' + (item.join_reason || '') + '</p>'
-          + '<p class="vol-admin-text"><strong>' + i18n.labelDifferentiator + ':</strong><br>' + differentiator + '</p>'
-          + '<textarea class="form-textarea vol-admin-note" rows="2" maxlength="500" placeholder="' + i18n.notePlaceholder + '">' + (item.moderation_note || '') + '</textarea>'
+          + '<p class="vol-admin-meta">' + i18n.by + ': ' + escapeHtml(item.applicant_user_id || i18n.notAvailable) + ' · '
+          + i18n.createdAt + ': ' + escapeHtml(formatDate(item.created_at)) + ' · '
+          + i18n.updatedAt + ': ' + escapeHtml(formatDate(item.updated_at)) + '</p>'
+          + '<p class="vol-admin-text"><strong>' + i18n.labelAbout + ':</strong><br>' + escapeHtml(item.about_me || '') + '</p>'
+          + '<p class="vol-admin-text"><strong>' + i18n.labelReason + ':</strong><br>' + escapeHtml(item.join_reason || '') + '</p>'
+          + '<p class="vol-admin-text"><strong>' + i18n.labelDifferentiator + ':</strong><br>' + escapeHtml(differentiator) + '</p>'
+          + '<textarea class="form-textarea vol-admin-note" rows="2" maxlength="500" placeholder="' + i18n.notePlaceholder + '">' + escapeHtml(item.moderation_note || '') + '</textarea>'
           + '<div class="vol-admin-actions">'
           + '<button type="button" class="btn btn--secondary" data-vol-action="under_review">' + i18n.actionUnderReview + '</button>'
           + '<button type="button" class="btn btn--secondary" data-vol-action="selected">' + i18n.actionSelect + '</button>'

@@ -185,6 +185,10 @@
 
     let currentMine = null;
 
+    // Moderator-written notes and server timestamps are untrusted: escape every
+    // value interpolated into innerHTML (see issue #1525).
+    const escapeHtml = (value) => window.HomeDirUtils.escapeHtml(value);
+
     function formatDate(value) {
       if (!value) return "-";
       const d = new Date(value);
@@ -288,14 +292,14 @@
       }
 
       const noteBlock = item.moderation_note
-        ? '<p><strong>' + i18n.moderationNote + ':</strong> ' + item.moderation_note + '</p>'
+        ? '<p><strong>' + i18n.moderationNote + ':</strong> ' + escapeHtml(item.moderation_note) + '</p>'
         : '';
       mineInfoEl.innerHTML =
         '<div class="volunteer-application-item">'
-        + '<div><span class="volunteer-status-chip volunteer-status-chip--' + status + '">' + statusLabel(status) + '</span></div>'
+        + '<div><span class="volunteer-status-chip volunteer-status-chip--' + escapeHtml(status) + '">' + statusLabel(status) + '</span></div>'
         + '<p>' + statusDescription(status) + '</p>'
-        + '<p><strong>' + i18n.appliedAt + ':</strong> ' + formatDate(item.created_at) + '</p>'
-        + '<p><strong>' + i18n.updatedAt + ':</strong> ' + formatDate(item.updated_at) + '</p>'
+        + '<p><strong>' + i18n.appliedAt + ':</strong> ' + escapeHtml(formatDate(item.created_at)) + '</p>'
+        + '<p><strong>' + i18n.updatedAt + ':</strong> ' + escapeHtml(formatDate(item.updated_at)) + '</p>'
         + noteBlock
         + '</div>';
       setSelectedState(status === "selected");
