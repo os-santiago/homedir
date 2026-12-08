@@ -1,0 +1,39 @@
+name: Prefetch Maven wrapper jar
+description: >-
+  Download maven-wrapper.jar with retries and verify its checksum before ./mvnw runs (#1594).
+  mvnw's own download uses a single quiet wget and discards the file on failure, which surfaces
+  as "Could not find or load main class org.apache.maven.wrapper.MavenWrapperMain".
+inputs:
+  project-dir:
+    description: Directory that contains .mvn/wrapper
+    required: false
+    default: quarkus-app
+runs:
+  using: composite
+  steps:
+    - name: Prefetch and verify maven-wrapper.jar
+      shell: bash
+      env:
+        PROJECT_DIR: ${{ inputs.project-dir }}
+        # Keep in sync with wrapperVersion in .mvn/wrapper/maven-wrapper.properties.
+        WRAPPER_VERSION: 3.3.2
+        # SHA-256 of maven-wrapper-3.3.2.jar (cross-checked against Maven Central's published SHA-1).
+        WRAPPER_SHA256: 3d8f20ce6103913be8b52aef6d994e0c54705fb527324ceb9b835b338739c7a8
+      run: |
+        set -euo pipefail
+        props="$PROJECT_DIR/.mvn/wrapper/maven-wrapper.properties"
+        if ! grep -q "^wrapperVersion=${WRAPPER_VERSION}\s*$" "$props"; then
+          echo "::error::$props does not declare wrapperVersion=${WRAPPER_VERSION}; update this action."
+          exit 1
+        fi
+        jar="$PROJECT_DIR/.mvn/wrapper/maven-wrapper.jar"
+        if [ -f "$jar" ] && echo "${WRAPPER_SHA256}  $jar" | sha256sum -c --quiet -; then
+          echo "maven-wrapper.jar already present and verified"
+          exit 0
+        fi
+        url="https://repo.maven.apache.org/maven2/org/apache/maven/wrapper/maven-wrapper/${WRAPPER_VERSION}/maven-wrapper-${WRAPPER_VERSION}.jar"
+        curl --fail --show-error --silent --location \
+          --retry 5 --retry-all-errors --retry-delay 3 \
+          --connect-timeout 15 --max-time 120 \
+          -o "$jar" "$url"
+        echo "${WRAPPER_SHA256}  $jar" | sha256sum -c -
