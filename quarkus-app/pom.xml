@@ -246,6 +246,7 @@
                         <ignoredDependency>io.quarkus:quarkus-jackson</ignoredDependency>
                         <ignoredDependency>io.quarkus:quarkus-scheduler-api</ignoredDependency>
                         <ignoredDependency>io.quarkus:quarkus-test-common</ignoredDependency>
+                        <ignoredDependency>io.quarkus:quarkus-websockets-client</ignoredDependency>
                         <ignoredDependency>io.quarkus.arc:arc</ignoredDependency>
                         <ignoredDependency>io.quarkus.qute:qute-core</ignoredDependency>
                         <ignoredDependency>io.quarkus.resteasy.reactive:resteasy-reactive</ignoredDependency>
