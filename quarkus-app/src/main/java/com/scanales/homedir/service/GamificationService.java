@@ -35,37 +35,21 @@ public class GamificationService {
     if (userId == null || userId.isBlank() || activity == null) {
       return false;
     }
-    UserProfile profile = ensureProfile(userId);
-    if (profile == null) {
-      return false;
-    }
-
+    String normalizedUserId = userId.trim().toLowerCase(Locale.ROOT);
     String title = formatTitle(activity, reference);
-    if (activity.onceEver() && profile.hasHistoryTitle(title)) {
+    // The eligibility checks and the XP grant run as one atomic step under the profile mutation
+    // lock, so concurrent identical awards grant exactly once.
+    boolean awarded =
+        userProfiles.mutateOrCreate(
+            normalizedUserId, profile -> checkAndApply(profile, activity, reference, title));
+    if (!awarded) {
       return false;
     }
-    // Reference-scoped activities repeat but target a specific entity, so voting or submitting the
-    // same target again is not new activity. The history title already embeds the reference, which
-    // is what makes the check exact rather than heuristic. Returning here also stops the challenge
-    // and reputation side effects from being replayed.
-    if (activity.referenceScoped() && profile.hasHistoryTitle(title)) {
-      return false;
+    UserProfile profile = userProfiles.find(normalizedUserId).orElse(null);
+    if (profile == null) {
+      return true;
     }
 
-    String today = LocalDate.now().toString();
-    if (activity.oncePerDay()) {
-      String dailyKey = dailyKey(activity, reference);
-      if (today.equals(profile.getActivityDailyStamps().get(dailyKey))) {
-        return false;
-      }
-      profile.getActivityDailyStamps().put(dailyKey, today);
-      if (activity == GamificationActivity.DAILY_CHECKIN) {
-        profile.setLastDailyCheckinDate(today);
-      }
-      userProfiles.update(profile);
-    }
-
-    userProfiles.addXp(profile.getUserId(), activity.xp(), title, activity.questClass());
     try {
       economyService.rewardFromGamification(
           profile.getUserId(),
@@ -115,11 +99,37 @@ public class GamificationService {
     return true;
   }
 
-  private UserProfile ensureProfile(String userId) {
-    String normalized = userId.trim().toLowerCase(Locale.ROOT);
-    return userProfiles
-        .find(normalized)
-        .orElseGet(() -> userProfiles.upsert(normalized, normalized, normalized));
+  /**
+   * Checks whether {@code activity} may be awarded and, if so, records it on the profile. Runs
+   * inside {@link UserProfileService#mutateOrCreate}, which holds the profile mutation lock.
+   *
+   * @return whether the award was granted
+   */
+  private static boolean checkAndApply(
+      UserProfile profile, GamificationActivity activity, String reference, String title) {
+    if (activity.onceEver() && profile.hasHistoryTitle(title)) {
+      return false;
+    }
+    // Reference-scoped activities repeat but target a specific entity, so voting or submitting the
+    // same target again is not new activity. The history title already embeds the reference, which
+    // is what makes the check exact rather than heuristic. Returning here also stops the challenge
+    // and reputation side effects from being replayed.
+    if (activity.referenceScoped() && profile.hasHistoryTitle(title)) {
+      return false;
+    }
+    if (activity.oncePerDay()) {
+      String today = LocalDate.now().toString();
+      String dailyKey = dailyKey(activity, reference);
+      if (today.equals(profile.getActivityDailyStamps().get(dailyKey))) {
+        return false;
+      }
+      profile.getActivityDailyStamps().put(dailyKey, today);
+      if (activity == GamificationActivity.DAILY_CHECKIN) {
+        profile.setLastDailyCheckinDate(today);
+      }
+    }
+    UserProfileService.applyXp(profile, activity.xp(), title, activity.questClass());
+    return true;
   }
 
   private static String formatTitle(GamificationActivity activity, String reference) {

@@ -62,6 +62,36 @@ public class UserProfile {
     this(userId, name, email, null, github, null, null, null, 0, null, null, null, null, null);
   }
 
+  /**
+   * Returns a deep copy with fresh collections, used to hand a stable snapshot to the persistence
+   * writer. Nested records are immutable and therefore shared.
+   */
+  public UserProfile copy() {
+    UserProfile copy = new UserProfile();
+    copy.userId = userId;
+    copy.name = name;
+    copy.email = email;
+    copy.preferredLocale = preferredLocale;
+    copy.github = github;
+    copy.discord = discord;
+    copy.speakerProfile = speakerProfile;
+    copy.questClass = questClass;
+    copy.currentXp = currentXp;
+    // Null stays null so the serialized JSON is identical to the original's.
+    if (classXp != null) {
+      copy.classXp = new java.util.EnumMap<>(QuestClass.class);
+      copy.classXp.putAll(classXp);
+    } else {
+      copy.classXp = null;
+    }
+    copy.lastDailyCheckinDate = lastDailyCheckinDate;
+    copy.activityDailyStamps =
+        activityDailyStamps != null ? new java.util.HashMap<>(activityDailyStamps) : null;
+    copy.activeQuests = activeQuests != null ? new java.util.ArrayList<>(activeQuests) : null;
+    copy.history = history != null ? new java.util.ArrayList<>(history) : null;
+    return copy;
+  }
+
   public String getPreferredLocale() {
     return preferredLocale;
   }
