@@ -5,18 +5,12 @@ This document describes architectural patterns, design decisions, and technical 
 
 ## Key Improvements (Issue #733)
 
-### 1. H2 Database Path Externalization ✅
-- **File**: CommunityVoteService.java
-- **Change**: The H2 database **path** is configurable via `community.votes.db.path` (no longer a hardcoded location); credentials are **not** externalized
-- **Configuration**: Use `community.votes.db.path` (defaults to `data/community/votes/community-votes`)
-- **Note**: The connection still uses hardcoded embedded-H2 credentials (`DriverManager.getConnection(jdbcUrl, "sa", "")` in `CommunityVoteService.connection()`), which is acceptable for an embedded file database but should be externalized if credentials ever need to change
-
-### 2. HTTP Client Reuse ✅
+### 1. HTTP Client Reuse ✅
 - **Pattern**: Singleton HttpClient instances (not per-request)
 - **GithubService**: Already correct
 - **DiscordLinkService**: Needs refactoring (documented)
 
-### 3. Documentation ✅  
+### 2. Documentation ✅  
 - Architecture patterns documented
 - Implementation guide created
 
@@ -24,7 +18,6 @@ This document describes architectural patterns, design decisions, and technical 
 
 ### Persistence
 - File-based JSON with atomic writes (PersistenceService)
-- H2 embedded for votes (path configurable via `community.votes.db.path`; embedded credentials `sa`/`""` hardcoded)
 - Schema versioning
 
 ### Concurrency

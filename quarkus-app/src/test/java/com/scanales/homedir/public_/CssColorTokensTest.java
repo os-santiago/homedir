@@ -21,11 +21,6 @@ public class CssColorTokensTest {
   }
 
   @Test
-  void communityPageCssServesSuccessfully() {
-    given().when().get("/css/community-page.css").then().statusCode(200).contentType("text/css");
-  }
-
-  @Test
   void homedirCssDefinesRgbTokens() {
     given()
         .when()
@@ -73,24 +68,6 @@ public class CssColorTokensTest {
     assertFalse(
         body.lines().anyMatch(l -> l.contains("rgba(255, 255, 255,") && !l.contains("var(")),
         "retro-theme.css should not contain hardcoded rgba(255,255,255,...) without var()");
-  }
-
-  @Test
-  void communityPageCssHasNoHardcodedRgbaBlack() {
-    String body =
-        given().when().get("/css/community-page.css").then().statusCode(200).extract().asString();
-    assertFalse(
-        body.lines().anyMatch(l -> l.contains("rgba(0, 0, 0,") && !l.contains("var(")),
-        "community-page.css should not contain hardcoded rgba(0,0,0,...) without var()");
-  }
-
-  @Test
-  void communityPageCssHasNoHardcodedRgbaWhite() {
-    String body =
-        given().when().get("/css/community-page.css").then().statusCode(200).extract().asString();
-    assertFalse(
-        body.lines().anyMatch(l -> l.contains("rgba(255, 255, 255,") && !l.contains("var(")),
-        "community-page.css should not contain hardcoded rgba(255,255,255,...) without var()");
   }
 
   @Test

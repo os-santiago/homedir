@@ -13,8 +13,6 @@ This document defines lightweight experience SLO targets for the public pages wi
 | Page | HTML budget (bytes) | Availability target |
 | --- | ---: | --- |
 | `/` (Home) | 120,000 | 99.9% |
-| `/comunidad` (Community) | 240,000 | 99.9% |
-| `/comunidad/board/discord-users` | 200,000 | 99.9% |
 
 Notes:
 

@@ -13,8 +13,6 @@ import org.junit.jupiter.api.Test;
 public class PublicExperienceSmokeTest {
 
   private static final int HOME_HTML_BUDGET_BYTES = 120_000;
-  private static final int COMMUNITY_HTML_BUDGET_BYTES = 240_000;
-  private static final int COMMUNITY_BOARD_HTML_BUDGET_BYTES = 200_000;
   private static final int EVENTS_HTML_BUDGET_BYTES = 160_000;
   private static final int PROJECTS_HTML_BUDGET_BYTES = 220_000;
   private static final int BETA_HTML_BUDGET_BYTES = 200_000;
@@ -26,27 +24,6 @@ public class PublicExperienceSmokeTest {
     assertTrue(html.contains("data-login-return-current=\"true\""));
     assertFalse(html.contains("canva-theme-v2.css"));
     assertFalse(html.contains("/js/retro-theme.js"));
-    assertRuntimeBootstrapGuardrails(html);
-  }
-
-  @Test
-  void communityPageAvoidsKnownRuntimeRegressionPatterns() {
-    String html = fetchHtmlWithBudget("/comunidad", COMMUNITY_HTML_BUDGET_BYTES);
-    assertTrue(html.contains("window.userAuthenticated"));
-    assertTrue(html.contains("data-login-return-current=\"true\""));
-    assertFalse(html.contains("data-view=\"featured\""));
-    assertFalse(html.contains("data-view=\"new\""));
-    assertFalse(html.contains("canva-theme-v2.css"));
-    assertFalse(html.contains("/js/retro-theme.js"));
-    assertRuntimeBootstrapGuardrails(html);
-  }
-
-  @Test
-  void discordBoardPageStaysWithinBudgetAndUsesCurrentLayout() {
-    String html =
-        fetchHtmlWithBudget("/comunidad/board/discord-users", COMMUNITY_BOARD_HTML_BUDGET_BYTES);
-    assertTrue(html.contains("window.userAuthenticated"));
-    assertFalse(html.contains("canva-theme-v2.css"));
     assertRuntimeBootstrapGuardrails(html);
   }
 
@@ -99,12 +76,6 @@ public class PublicExperienceSmokeTest {
     given()
         .when()
         .get("/js/core-bundle.js")
-        .then()
-        .statusCode(200)
-        .body(not(isEmptyOrNullString()));
-    given()
-        .when()
-        .get("/js/community-bundle.js")
         .then()
         .statusCode(200)
         .body(not(isEmptyOrNullString()));

@@ -54,24 +54,6 @@
   </url>
 
   <url>
-    <loc>{publicUrl}/comunidad</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
-    <loc>{publicUrl}/comunidad/picks</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.7</priority>
-  </url>
-
-  <url>
-    <loc>{publicUrl}/comunidad/propose</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-
-  <url>
     <loc>{publicUrl}/comunidad/reputation-hub</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>

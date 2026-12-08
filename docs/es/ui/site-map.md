@@ -20,7 +20,6 @@ Este documento describe el mapa de navegación actual de Homedir y una propuesta
 | `TalkResource/detail.html` | Ficha de charla (uso tanto en `/talk/{id}` como en `/event/{eventId}/talk/{talkId}`). |
 | `SpeakerResource/detail.html` | Perfil de ponente con charlas asociadas. |
 | `ProjectsResource/proyectos.html` | Listado de módulos/proyectos de Homedir. |
-| `CommunityResource/community.html` | Directorio de comunidad con formulario de búsqueda y alta. |
 | `LoginPage/ingresar.html` | Pantalla de ingreso con opciones local/GitHub. |
 | `PublicResource/publicPage.html` | Página pública mínima de inicio de sesión (legacy OAuth). |
 | `PrivateResource/privatePage.html` | Página privada básica con claims del usuario autenticado. |
@@ -47,8 +46,6 @@ Este documento describe el mapa de navegación actual de Homedir y una propuesta
 | `/talk/{id}` | Pública | `TalkResource/detail.html` | Detalle de charla independiente del evento. |
 | `/event/{eventId}/talk/{talkId}` | Pública | `TalkResource/detail.html` | Detalle de charla contextual al evento. |
 | `/speaker/{id}` | Pública | `SpeakerResource/detail.html` | Perfil de ponente y charlas asociadas. |
-| `/comunidad` | Pública (con flujo de alta autenticado) | `CommunityResource/community.html` | Directorio y registro de comunidad. |
-| `/comunidad/unirse` | Privada (POST) | `CommunityResource/community.html` | Alta en comunidad (redirecciona con estado). |
 | `/proyectos` | Pública | `ProjectsResource/proyectos.html` | Catálogo de proyectos de Homedir. |
 | `/ingresar` | Pública | `LoginPage/ingresar.html` | Pantalla de login (local/GitHub). |
 | `/public` | Pública | `PublicResource/publicPage.html` | Landing pública de login (legacy OAuth). |
@@ -68,7 +65,7 @@ Este documento describe el mapa de navegación actual de Homedir y una propuesta
 
 ### 1.4 Notas sobre autenticación y flujo
 
-- Las rutas públicas sirven HTML sin autenticación; `/comunidad` permite navegar anónimo pero el alta requiere login y perfil GitHub vinculado.
+- Las rutas públicas sirven HTML sin autenticación.
 - Las rutas bajo `/private/**` y `/private/admin/**` requieren autenticación; las de admin aplican validación adicional (`AdminUtils` o roles `admin`).
 - El layout principal usado por la mayoría de vistas es `layout/base.html`, que incluye navegación, breadcrumbs, pie de página y scripts comunes.
 - Existen endpoints adicionales de API/servicios (notificaciones, métricas, CTAs) que no renderizan HTML y no se incluyen aquí.
@@ -83,7 +80,6 @@ Este documento describe el mapa de navegación actual de Homedir y una propuesta
   - Sección "Para quién es" (`/#para-quien-es`)
   - Sección "Comunidad" (`/#comunidad`)
 - Página "Eventos" (`/eventos`)
-- Página "Comunidad" (`/comunidad`)
 - Página "Proyectos" (`/proyectos`)
 - Página "Contacto" (`/contacto` - por definir)
 - Ruta de login: `/ingresar`

@@ -61,7 +61,7 @@ Alternativa:
 ### 5) Validacion antes de reabrir
 
 - `/q/health` en 200
-- `/`, `/comunidad`, `/eventos`, `/proyectos` en 200
+- `/`, `/eventos`, `/proyectos` en 200
 - tasa de error en nivel normal
 
 ## Manejo de data sensible

@@ -44,7 +44,6 @@ After deploy:
 - `Production Release` workflow is green.
 - Main routes return HTTP 200:
   - `/`
-  - `/comunidad`
   - `/eventos`
   - `/proyectos`
 - Changed route behavior is manually verified.

@@ -1,17 +1,15 @@
 package com.scanales.homedir.public_;
 
-import com.scanales.homedir.community.CommunityBoardService;
-import com.scanales.homedir.community.CommunityBoardSummary;
-import com.scanales.homedir.community.CommunityContentItem;
-import com.scanales.homedir.community.CommunityContentService;
 import com.scanales.homedir.model.Event;
 import com.scanales.homedir.model.QuestClass;
+import com.scanales.homedir.model.UserProfile;
 import com.scanales.homedir.model.UserSession;
 import com.scanales.homedir.service.EventService;
 import com.scanales.homedir.service.GithubService;
 import com.scanales.homedir.service.GithubService.GithubContributor;
 import com.scanales.homedir.service.QuestService;
 import com.scanales.homedir.service.UsageMetricsService;
+import com.scanales.homedir.service.UserProfileService;
 import com.scanales.homedir.service.UserSessionService;
 import com.scanales.homedir.util.TemplateLocaleUtil;
 import io.quarkus.qute.CheckedTemplate;
@@ -31,8 +29,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 public class BetaResource {
 
   @Inject UsageMetricsService metrics;
-  @Inject CommunityContentService communityContentService;
-  @Inject CommunityBoardService communityBoardService;
+  @Inject UserProfileService userProfileService;
   @Inject EventService eventService;
   @Inject GithubService githubService;
   @Inject UserSessionService userSessionService;
@@ -60,19 +57,7 @@ public class BetaResource {
   }
 
   private BetaWorldView buildWorld(UserSession session) {
-    List<CommunityContentItem> picksSource = communityContentService.listNew(3, 0);
-    List<WorldPick> guildPicks =
-        picksSource.stream()
-            .limit(3)
-            .map(
-                item ->
-                    new WorldPick(
-                        defaultText(item.title(), "Untitled pick"),
-                        clip(defaultText(item.summary(), "No summary available yet."), 120),
-                        defaultText(item.source(), "Source"),
-                        defaultText(item.mediaType(), "article"),
-                        defaultText(item.url(), "/comunidad/picks")))
-            .toList();
+    List<WorldPick> guildPicks = List.of();
 
     List<Event> upcomingEvents = eventService.listUpcomingEvents();
     List<WorldEvent> theaterEvents =
@@ -94,14 +79,16 @@ public class BetaResource {
             .toList();
 
     int contributionTotal = contributors.stream().mapToInt(GithubContributor::contributions).sum();
-    CommunityBoardSummary boardSummary = communityBoardService.summary();
-    if (boardSummary == null) {
-      boardSummary = new CommunityBoardSummary(0, 0, 0, 0, 0, 0, null, null, null);
-    }
+    var profiles = userProfileService.allProfiles().values();
+    BoardCounts boardSummary =
+        new BoardCounts(
+            profiles.size(),
+            (int) profiles.stream().filter(UserProfile::hasGithub).count(),
+            (int) profiles.stream().filter(UserProfile::hasDiscord).count());
 
     WorldPulse pulse =
         new WorldPulse(
-            communityContentService.metrics().cacheSize(),
+            0,
             upcomingEvents.size(),
             boardSummary.homedirUsers(),
             contributionTotal,
@@ -205,9 +192,11 @@ public class BetaResource {
       List<WorldPick> guildPicks,
       List<WorldEvent> theaterEvents,
       List<WorldContributor> cityhallContributors,
-      CommunityBoardSummary boardSummary,
+      BoardCounts boardSummary,
       String releaseVersion,
       PlayerProfile player) {}
+
+  public record BoardCounts(int homedirUsers, int githubUsers, int discordUsers) {}
 
   public record WorldPulse(
       int curatedItems,

@@ -60,8 +60,6 @@ public class AdminResource {
 
   @Inject SystemErrorService systemErrorService;
 
-  @Inject com.scanales.homedir.service.CommunitySyncService communitySyncService;
-
   @GET
   @Path("errors")
   @Authenticated

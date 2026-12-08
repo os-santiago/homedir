@@ -13,8 +13,6 @@ import com.scanales.homedir.cfp.CfpSubmission;
 import com.scanales.homedir.cfp.CfpSubmissionStatus;
 import com.scanales.homedir.challenges.ChallengeProgress;
 import com.scanales.homedir.challenges.ChallengeStateSnapshot;
-import com.scanales.homedir.community.CommunityLightningStateSnapshot;
-import com.scanales.homedir.community.CommunityLightningThread;
 import com.scanales.homedir.model.Event;
 import com.scanales.homedir.reputation.ReputationGaObservationJournalSnapshot;
 import java.nio.ByteBuffer;
@@ -138,47 +136,6 @@ public class PersistenceServiceTest {
     } catch (Exception e) {
       throw new RuntimeException(e);
     }
-  }
-
-  @Test
-  void communityLightningStatePersistsAndLoads() {
-    service = newService();
-
-    Instant now = Instant.parse("2026-02-22T12:00:00Z");
-    CommunityLightningThread thread =
-        new CommunityLightningThread(
-            "thread-1",
-            "lightning_thread",
-            "Platform take",
-            "Keep it simple and practical.",
-            "member@example.com",
-            "Member",
-            now,
-            now,
-            now,
-            null,
-            2,
-            0,
-            0);
-    CommunityLightningStateSnapshot snapshot =
-        new CommunityLightningStateSnapshot(
-            CommunityLightningStateSnapshot.CURRENT_SCHEMA_VERSION,
-            new java.util.LinkedHashMap<>(Map.of(thread.id(), thread)),
-            new java.util.LinkedHashMap<>(),
-            new java.util.LinkedHashMap<>(),
-            new java.util.LinkedHashMap<>(),
-            new java.util.LinkedHashMap<>(),
-            new java.util.LinkedHashMap<>(),
-            new java.util.LinkedHashMap<>(),
-            new java.util.LinkedHashMap<>());
-
-    service.saveCommunityLightningStateSync(snapshot);
-
-    var loaded = service.loadCommunityLightningState();
-    assertTrue(loaded.isPresent());
-    assertEquals(1, loaded.get().threads().size());
-    assertEquals("thread-1", loaded.get().threads().get("thread-1").id());
-    assertTrue(service.communityLightningStateLastModifiedMillis() > 0);
   }
 
   @Test

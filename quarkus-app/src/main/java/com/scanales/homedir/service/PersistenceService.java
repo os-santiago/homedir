@@ -12,8 +12,6 @@ import com.scanales.homedir.cfp.CfpConfig;
 import com.scanales.homedir.cfp.CfpEventConfig;
 import com.scanales.homedir.cfp.CfpSubmission;
 import com.scanales.homedir.challenges.ChallengeStateSnapshot;
-import com.scanales.homedir.community.CommunityLightningStateSnapshot;
-import com.scanales.homedir.community.CommunitySubmission;
 import com.scanales.homedir.economy.EconomyStateSnapshot;
 import com.scanales.homedir.eventops.EventOperationsStateSnapshot;
 import com.scanales.homedir.model.Event;
@@ -120,8 +118,6 @@ public class PersistenceService {
   private Path challengeStateFile;
   private Path reputationStateFile;
   private Path reputationGaObservationJournalFile;
-  private Path communitySubmissionsFile;
-  private Path communityLightningStateFile;
   private Path cfpSubmissionsFile;
   private Path cfpConfigFile;
   private Path cfpEventConfigFile;
@@ -226,9 +222,6 @@ public class PersistenceService {
   @ConfigProperty(name = "persistence.backups.include-challenges", defaultValue = "true")
   boolean backupChallenges = true;
 
-  @ConfigProperty(name = "persistence.backups.include-community", defaultValue = "true")
-  boolean backupCommunity = true;
-
   @ConfigProperty(name = "persistence.backups.include-volunteers", defaultValue = "true")
   boolean backupVolunteers = true;
 
@@ -238,7 +231,6 @@ public class PersistenceService {
   private Path profilesBackupsDir;
   private Path economyBackupsDir;
   private Path challengesBackupsDir;
-  private Path communityBackupsDir;
   private Path volunteersBackupsDir;
 
   // Track last backup time per type
@@ -267,10 +259,6 @@ public class PersistenceService {
     challengeStateFile = dataDir.resolve("challenge-state.json");
     reputationStateFile = dataDir.resolve("reputation-state.json");
     reputationGaObservationJournalFile = dataDir.resolve("reputation-ga-observation-journal.json");
-    communitySubmissionsFile =
-        dataDir.resolve("community").resolve("submissions").resolve("pending.json");
-    communityLightningStateFile =
-        dataDir.resolve("community").resolve("lightning").resolve("state.json");
     cfpSubmissionsFile = dataDir.resolve("cfp-submissions.json");
     cfpConfigFile = dataDir.resolve("cfp-config.json");
     cfpEventConfigFile = dataDir.resolve("cfp-event-config.json");
@@ -295,7 +283,6 @@ public class PersistenceService {
       profilesBackupsDir = backupsRoot.resolve("profiles");
       economyBackupsDir = backupsRoot.resolve("economy");
       challengesBackupsDir = backupsRoot.resolve("challenges");
-      communityBackupsDir = backupsRoot.resolve("community");
       volunteersBackupsDir = backupsRoot.resolve("volunteers");
 
       Files.createDirectories(eventsBackupsDir);
@@ -303,7 +290,6 @@ public class PersistenceService {
       Files.createDirectories(profilesBackupsDir);
       Files.createDirectories(economyBackupsDir);
       Files.createDirectories(challengesBackupsDir);
-      Files.createDirectories(communityBackupsDir);
       Files.createDirectories(volunteersBackupsDir);
 
       LOG.infov("Using data directory {0}", dataDir.toAbsolutePath());
@@ -581,71 +567,6 @@ public class PersistenceService {
       LOG.errorf(e, "Failed to read %s", logFileLabel(reputationGaObservationJournalFile));
       return java.util.Optional.empty();
     }
-  }
-
-  /** Persists community submissions asynchronously. */
-  public void saveCommunitySubmissions(Map<String, CommunitySubmission> submissions) {
-    maybeBackup(
-        "community-submissions", communitySubmissionsFile, communityBackupsDir, backupCommunity);
-    scheduleWrite(communitySubmissionsFile, submissions);
-  }
-
-  /** Persists community submissions synchronously. */
-  public void saveCommunitySubmissionsSync(Map<String, CommunitySubmission> submissions) {
-    maybeBackup(
-        "community-submissions", communitySubmissionsFile, communityBackupsDir, backupCommunity);
-    writeSync(communitySubmissionsFile, submissions);
-  }
-
-  /** Loads community submissions from disk or returns an empty map if none. */
-  public Map<String, CommunitySubmission> loadCommunitySubmissions() {
-    return read(communitySubmissionsFile, new TypeReference<Map<String, CommunitySubmission>>() {});
-  }
-
-  /** Last modified timestamp for community submissions file, or -1 when unavailable. */
-  public long communitySubmissionsLastModifiedMillis() {
-    try {
-      if (!Files.exists(communitySubmissionsFile)) {
-        return -1L;
-      }
-      return Files.getLastModifiedTime(communitySubmissionsFile).toMillis();
-    } catch (IOException e) {
-      return -1L;
-    }
-  }
-
-  /** Persists community lightning state asynchronously. */
-  public void saveCommunityLightningState(CommunityLightningStateSnapshot state) {
-    scheduleWrite(
-        communityLightningStateFile,
-        state == null ? CommunityLightningStateSnapshot.empty() : state);
-  }
-
-  /** Persists community lightning state synchronously. */
-  public void saveCommunityLightningStateSync(CommunityLightningStateSnapshot state) {
-    writeSync(
-        communityLightningStateFile,
-        state == null ? CommunityLightningStateSnapshot.empty() : state);
-  }
-
-  /** Loads community lightning state from disk if present. */
-  public java.util.Optional<CommunityLightningStateSnapshot> loadCommunityLightningState() {
-    if (communityLightningStateFile == null || !Files.exists(communityLightningStateFile)) {
-      return java.util.Optional.empty();
-    }
-    try {
-      return java.util.Optional.ofNullable(
-          mapper.readValue(
-              communityLightningStateFile.toFile(), CommunityLightningStateSnapshot.class));
-    } catch (IOException e) {
-      LOG.errorf(e, "Failed to read %s", logFileLabel(communityLightningStateFile));
-      return java.util.Optional.empty();
-    }
-  }
-
-  /** Last modified timestamp for community lightning state file, or -1 when unavailable. */
-  public long communityLightningStateLastModifiedMillis() {
-    return fileLastModifiedMillis(communityLightningStateFile);
   }
 
   /** Persists CFP submissions asynchronously. */
@@ -2305,12 +2226,6 @@ public class PersistenceService {
     }
     if (file.equals(reputationGaObservationJournalFile)) {
       return "reputation-ga-observation-journal.json";
-    }
-    if (file.equals(communitySubmissionsFile)) {
-      return "community-submissions.json";
-    }
-    if (file.equals(communityLightningStateFile)) {
-      return "community-lightning-state.json";
     }
     if (file.equals(cfpSubmissionsFile)) {
       return "cfp-submissions.json";

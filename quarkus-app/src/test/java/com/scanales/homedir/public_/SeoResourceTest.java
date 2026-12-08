@@ -67,7 +67,8 @@ public class SeoResourceTest {
         .statusCode(200)
         .body(containsString("/proyectos"))
         .body(containsString("/eventos"))
-        .body(containsString("/comunidad"))
+        .body(containsString("/comunidad/reputation-hub"))
+        .body(not(containsString("/comunidad/picks")))
         .body(containsString("/privacy-policy"))
         .body(containsString("/terms-of-service"))
         .body(containsString("localhost"));

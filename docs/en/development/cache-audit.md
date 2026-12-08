@@ -4,11 +4,6 @@
 
 | Property | TTL | Purpose |
 |----------|-----|---------|
-| `community.content.cache-ttl` | PT1H | Community member content |
-| `community.content.featured.response-cache-ttl` | PT10S | Featured content response cache |
-| `community.votes.aggregate-cache-ttl` | PT10S | Vote aggregation results |
-| `community.board.cache-ttl` | PT1H | Community board data |
-| `community.board.discord.cache-ttl` | PT1H | Discord mirror of board data |
 | `home.project.github.cache-ttl` | PT24H | GitHub contributor stats for home page |
 | `projects.homedir.cache-ttl` | PT6H | /proyectos dashboard |
 | `trending.cache-ttl` | PT48H | Trending computations |

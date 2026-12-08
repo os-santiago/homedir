@@ -190,13 +190,7 @@ public class PublicProfileResourceTest {
         "selected",
         volunteerCreated.updatedAt());
 
-    challengeService.recordActivity("public.user@example.com", GamificationActivity.COMMUNITY_VOTE);
-    challengeService.recordActivity("public.user@example.com", GamificationActivity.COMMUNITY_VOTE);
-    challengeService.recordActivity("public.user@example.com", GamificationActivity.COMMUNITY_VOTE);
-    challengeService.recordActivity(
-        "public.user@example.com", GamificationActivity.COMMUNITY_BOARD_MEMBERS_VIEW);
-    challengeService.recordActivity(
-        "public.user@example.com", GamificationActivity.BOARD_PROFILE_OPEN);
+    challengeService.recordActivity("public.user@example.com", GamificationActivity.GITHUB_LINKED);
   }
 
   @Test
@@ -217,7 +211,7 @@ public class PublicProfileResourceTest {
         .body(containsString("Volunteer track record"))
         .body(containsString("Public Volunteer Event"))
         .body(containsString("Completed challenges"))
-        .body(containsString("Community Scout"))
+        .body(containsString("Open Source Identity"))
         .body(containsString("Open challenge card"))
         .body(containsString("Class progression"))
         .body(containsString("Activities completed"))
@@ -229,10 +223,10 @@ public class PublicProfileResourceTest {
     given()
         .header("Accept-Language", "en")
         .when()
-        .get("/u/public-user/challenges/community-scout")
+        .get("/u/public-user/challenges/open-source-identity")
         .then()
         .statusCode(200)
-        .body(containsString("Community Scout"))
+        .body(containsString("Open Source Identity"))
         .body(containsString("Verified challenge completion"))
         .body(containsString("Copy public link"))
         .body(containsString("Share on LinkedIn"))

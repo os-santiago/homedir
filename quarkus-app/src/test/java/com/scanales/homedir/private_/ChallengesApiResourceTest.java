@@ -60,6 +60,6 @@ class ChallengesApiResourceTest {
     @SuppressWarnings("unchecked")
     List<Map<String, Object>> items = (List<Map<String, Object>>) payload.get("items");
     assertFalse(items.isEmpty());
-    assertTrue(items.stream().anyMatch(item -> "community-scout".equals(item.get("id"))));
+    assertTrue(items.stream().anyMatch(item -> "open-source-identity".equals(item.get("id"))));
   }
 }
