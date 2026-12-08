@@ -10,7 +10,6 @@
         <p class="section-subtitle">Envía y gestiona avisos globales para todos los usuarios conectados.</p>
       </div>
       <div class="admin-shell-actions">
-        <a href="/admin/notifications/sim" class="btn btn--secondary">Simular notificaciones</a>
         <a href="/private/admin" class="btn btn--secondary">Volver al panel</a>
       </div>
     </div>
@@ -27,13 +26,8 @@
         <div class="form-group">
           <label for="type" class="form-label">Tipo de notificación</label>
           <select id="type" name="type" class="form-select">
-            <option>AGENDA_UPDATED</option>
             <option>ANNOUNCEMENT</option>
           </select>
-        </div>
-        <div class="form-group">
-          <label for="eventId" class="form-label">ID de evento (opcional)</label>
-          <input id="eventId" class="form-input" name="eventId" placeholder="eventId (opcional)">
         </div>
         <div class="form-group">
           <label for="expiresMinutes" class="form-label">Expira en minutos</label>
@@ -49,27 +43,9 @@
         <label for="message" class="form-label">Mensaje</label>
         <textarea id="message" class="form-textarea" name="message" placeholder="Mensaje" required></textarea>
       </div>
-      <div class="form-group">
-        <label class="form-label">Audiencia (deja vacío para enviar a todos)</label>
-        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-          <label style="display: flex; align-items: center; gap: 0.5rem;">
-            <input type="checkbox" name="audienceCfp" id="audienceCfp" value="cfp">
-            <span>CFP (Speakers)</span>
-          </label>
-          <label style="display: flex; align-items: center; gap: 0.5rem;">
-            <input type="checkbox" name="audienceCfv" id="audienceCfv" value="cfv">
-            <span>CFV (Voluntarios)</span>
-          </label>
-          <label style="display: flex; align-items: center; gap: 0.5rem;">
-            <input type="checkbox" name="audienceStaff" id="audienceStaff" value="staff">
-            <span>Staff</span>
-          </label>
-        </div>
-        <div id="audienceEstimate" style="margin-top: 0.5rem; font-size: 0.875rem; color: #666;"></div>
-      </div>
       <div class="form-actions">
         <button class="btn btn--primary" type="submit">Enviar</button>
-        <span class="form-hint" style="margin-left: 1rem;">Se emite según la audiencia seleccionada; persistirá en el backlog
+        <span class="form-hint" style="margin-left: 1rem;">Se emite a todos los usuarios conectados; persistirá en el backlog
           global.</span>
       </div>
     </form>

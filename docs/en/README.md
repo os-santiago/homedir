@@ -28,11 +28,6 @@ Spanish (`docs/es`) mirrors this tree with either full translations or stubs.
 - [Economy Module](community/economy-module.md)
 - [Community Contributor Badges Roadmap](community/community-contributor-badges-roadmap.md)
 
-## Events
-
-- [CFP Resilience](events/cfp-resilience.md)
-- [Volunteers Module](events/volunteers-module.md)
-
 ## Development
 
 - [Experience SLO](development/experience-slo.md)
@@ -58,9 +53,7 @@ Spanish (`docs/es`) mirrors this tree with either full translations or stubs.
 
 - [Admin Area](features/admin-area.md)
 - [Bounty Hunters Program](features/bounty-hunters.md) - Gamified reputation for issue creation and resolution
-- [Event Discovery & Registration](features/event-discovery-registration.md)
 - [Google Sign-In](features/google-sign-in.md)
-- [Import Events](features/import-events.md)
 - [Campaigns Module](features/campaigns.md)
 - [Reputation Hub Roadmap](features/reputation-hub-roadmap.md)
 - [Metrics](features/metrics.md)
@@ -72,7 +65,6 @@ Spanish (`docs/es`) mirrors this tree with either full translations or stubs.
 - [Style System](ui/style-system.md)
 - [Navigation Accessibility](ui/nav-accessibility.md)
 - [Mobile Upgrade](ui/mobile-upgrade.md)
-- [Home Sections](ui/home-sections.md)
 - [UI Architecture (ES canonical, EN stub)](ui/architecture.md)
 - [UI Design Tokens (ES canonical, EN stub)](ui/design-tokens.md)
 - [UI Regression Checklist (ES canonical, EN stub)](ui/regression-checklist.md)
@@ -89,5 +81,3 @@ Spanish (`docs/es`) mirrors this tree with either full translations or stubs.
 - [Frontend Server Side](07-frontend-server-side.md)
 - [Product User Experience](product-user-experience.md)
 - [Prompt Dashboard Metrics MVP](prompt-dashboard-metrics-mvp.md)
-- [User Data](user-data.md)
-- [Task: Event Break Notifications](tasks/event-break-notifications.md)

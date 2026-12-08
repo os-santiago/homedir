@@ -66,7 +66,7 @@ public class SeoResourceTest {
         .then()
         .statusCode(200)
         .body(containsString("/proyectos"))
-        .body(containsString("/eventos"))
+        .body(not(containsString("/eventos")))
         .body(containsString("/comunidad"))
         .body(containsString("/privacy-policy"))
         .body(containsString("/terms-of-service"))

@@ -1,9 +1,7 @@
 package com.scanales.homedir.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.scanales.homedir.model.Speaker;
 import com.scanales.homedir.observability.BusinessObservabilityTaxonomy;
-import io.quarkus.runtime.annotations.RegisterForReflection;
 import io.vertx.ext.web.RoutingContext;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
@@ -21,7 +19,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -35,9 +32,6 @@ public class UsageMetricsService {
   private static final int CURRENT_SCHEMA_VERSION = 3;
 
   private final Map<String, Long> counters = new ConcurrentHashMap<>();
-  private final Map<String, Long> talkViews = new ConcurrentHashMap<>();
-  private final Map<String, Long> eventViews = new ConcurrentHashMap<>();
-  private final Map<String, Long> stageVisits = new ConcurrentHashMap<>();
   private final Map<String, Long> pageViews = new ConcurrentHashMap<>();
   private final Map<String, Long> moduleHourly = new ConcurrentHashMap<>();
   private final Map<String, Long> actionHourly = new ConcurrentHashMap<>();
@@ -45,7 +39,6 @@ public class UsageMetricsService {
   private final Map<String, Long> actionLastSeen = new ConcurrentHashMap<>();
   private final Map<String, RateLimiter> rates = new ConcurrentHashMap<>();
   private final Map<String, LongAdder> discardedByReason = new ConcurrentHashMap<>();
-  private final Map<String, Set<Registrant>> registrations = new ConcurrentHashMap<>();
   private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
   private final AtomicBoolean dirty = new AtomicBoolean(false);
   private final AtomicLong dirtySinceTime = new AtomicLong();
@@ -69,20 +62,8 @@ public class UsageMetricsService {
   private int schemaVersion = CURRENT_SCHEMA_VERSION;
   private long lastFileSizeBytes;
 
-  @RegisterForReflection
-  public record Registrant(String name, String email) {}
-
   @ConfigProperty(name = "metrics.flush-interval", defaultValue = "PT10S")
   Duration flushInterval;
-
-  @ConfigProperty(name = "metrics.dedupe.talk-window", defaultValue = "PT60S")
-  Duration talkViewWindow;
-
-  @ConfigProperty(name = "metrics.dedupe.event-window", defaultValue = "PT180S")
-  Duration eventViewWindow;
-
-  @ConfigProperty(name = "metrics.dedupe.stage-window", defaultValue = "PT30M")
-  Duration stageVisitWindow;
 
   @ConfigProperty(name = "metrics.dedupe.page-enabled", defaultValue = "false")
   boolean pageViewDedupe;
@@ -177,26 +158,6 @@ public class UsageMetricsService {
           if (lf instanceof Number n) {
             lastFlushTime = n.longValue();
           }
-        }
-        Object regsObj = data.get("registrants");
-        if (regsObj instanceof Map<?, ?> rm) {
-          rm.forEach(
-              (k, v) -> {
-                String talkId = String.valueOf(k);
-                Set<Registrant> set = ConcurrentHashMap.newKeySet();
-                if (v instanceof java.util.List<?> list) {
-                  for (Object o : list) {
-                    if (o instanceof Map<?, ?> m) {
-                      Object nObj = m.get("name");
-                      Object eObj = m.get("email");
-                      if (nObj instanceof String n && eObj instanceof String e) {
-                        set.add(new Registrant(n, e));
-                      }
-                    }
-                  }
-                }
-                registrations.put(talkId, set);
-              });
         }
         restoreObservability(data.get("observability"));
       }
@@ -348,178 +309,12 @@ public class UsageMetricsService {
     recordObservabilityRoute(route);
   }
 
-  public void recordEventView(String eventId, String ua) {
-    recordEventView(eventId, null, ua);
-  }
-
-  public void recordEventView(String eventId, String sessionId, String ua) {
-    if (eventId == null) {
-      incrementDiscard("invalid");
-      return;
-    }
-    if (isBot(ua)) {
-      incrementDiscard("bot");
-      return;
-    }
-    if (sessionId != null && isBurst(sessionId)) {
-      incrementDiscard("burst");
-      return;
-    }
-    long now = System.currentTimeMillis();
-    if (sessionId != null) {
-      String key = sessionId + ":" + eventId;
-      Long last = eventViews.put(key, now);
-      if (last != null && now - last < eventViewWindow.toMillis()) {
-        incrementDiscard("dedupe");
-        return;
-      }
-    }
-    increment("event_view:" + eventId);
-    recordObservabilityModule("events");
-    recordObservabilityAction("event_view");
-  }
-
-  public void recordTalkView(String talkId, String sessionId, String ua) {
-    if (talkId == null) {
-      incrementDiscard("invalid");
-      return;
-    }
-    if (isBot(ua)) {
-      incrementDiscard("bot");
-      return;
-    }
-    if (sessionId != null) {
-      if (isBurst(sessionId)) {
-        incrementDiscard("burst");
-        return;
-      }
-      long now = System.currentTimeMillis();
-      String key = sessionId + ":" + talkId;
-      Long last = talkViews.put(key, now);
-      if (last != null && now - last < talkViewWindow.toMillis()) {
-        incrementDiscard("dedupe");
-        return;
-      }
-    }
-    increment("talk_view:" + talkId);
-    recordObservabilityModule("events");
-    recordObservabilityAction("talk_view");
-  }
-
-  public void recordTalkRegister(String talkId, java.util.List<Speaker> speakers, String ua) {
-    if (talkId == null) {
-      incrementDiscard("invalid");
-      return;
-    }
-    if (isBot(ua)) {
-      incrementDiscard("bot");
-      return;
-    }
-    if (speakers != null) {
-      for (Speaker s : speakers) {
-        if (s != null && s.getId() != null) {
-          increment("speaker_popularity:" + s.getId());
-        }
-      }
-    }
-    increment("talk_register:" + talkId);
-    recordObservabilityModule("events");
-    recordObservabilityAction("talk_register");
-  }
-
-  public void recordTalkRegister(
-      String talkId, java.util.List<Speaker> speakers, String ua, String name, String email) {
-    recordTalkRegister(talkId, speakers, ua);
-    if (talkId == null || isBot(ua) || name == null || email == null) {
-      return;
-    }
-    registrations
-        .computeIfAbsent(talkId, k -> ConcurrentHashMap.newKeySet())
-        .add(new Registrant(name, email));
-    markDirty(System.currentTimeMillis());
-  }
-
-  /** Removes a talk registration and decrements its counter if present. */
-  public void recordTalkUnregister(String talkId, String email) {
-    if (talkId == null || email == null) {
-      return;
-    }
-    Set<Registrant> regs = registrations.get(talkId);
-    if (regs == null) {
-      return;
-    }
-    Registrant target = null;
-    for (Registrant r : regs) {
-      if (email.equals(r.email())) {
-        target = r;
-        break;
-      }
-    }
-    if (target != null) {
-      regs.remove(target);
-      decrement("talk_register:" + talkId);
-      if (regs.isEmpty()) {
-        registrations.remove(talkId);
-      }
-    }
-  }
-
-  public void recordStageVisit(String stageId, String timezone, String sessionId, String ua) {
-    if (stageId == null) {
-      incrementDiscard("invalid");
-      return;
-    }
-    if (isBot(ua)) {
-      incrementDiscard("bot");
-      return;
-    }
-    // Metrics are tracked using a fixed timezone so that admin filters like
-    // "today" work regardless of the event's timezone. Using a consistent
-    // zone avoids gaps when events are recorded in different regions.
-    LocalDate today = LocalDate.now(ZoneOffset.UTC);
-    if (sessionId != null) {
-      if (isBurst(sessionId)) {
-        incrementDiscard("burst");
-        return;
-      }
-      String key = sessionId + ":" + stageId + ":" + today;
-      long now = System.currentTimeMillis();
-      Long last = stageVisits.put(key, now);
-      if (last != null && now - last < stageVisitWindow.toMillis()) {
-        incrementDiscard("dedupe");
-        return;
-      }
-    }
-    increment("stage_visit:" + stageId + ":" + today);
-    recordObservabilityModule("events");
-    recordObservabilityAction("stage_visit");
-  }
-
-  public void recordStageVisit(
-      String stageId, String timezone, HttpHeaders headers, RoutingContext context) {
-    String ua = headers.getHeaderString("User-Agent");
-    String sessionId = context.session() != null ? context.session().id() : null;
-    recordStageVisit(stageId, timezone, sessionId, ua);
-  }
-
-  public List<Registrant> getRegistrants(String talkId) {
-    return registrations.containsKey(talkId)
-        ? new ArrayList<>(registrations.get(talkId))
-        : List.of();
-  }
-
-  public Map<String, List<Registrant>> getRegistrations() {
-    Map<String, List<Registrant>> copy = new HashMap<>();
-    registrations.forEach((k, v) -> copy.put(k, new ArrayList<>(v)));
-    return copy;
-  }
-
   public void recordCta(String name, String timezone) {
     if (name == null) {
       incrementDiscard("invalid");
       return;
     }
-    // Use the same fixed timezone as stage visits for consistency.
+    // Use a fixed UTC timezone for consistency across regions.
     LocalDate today = LocalDate.now(ZoneOffset.UTC);
     increment("cta:" + name + ":" + today);
   }
@@ -870,9 +665,6 @@ public class UsageMetricsService {
     Map<String, Long> discards = getDiscarded();
     Map<String, Object> file = new HashMap<>();
     file.put("counters", snapshot);
-    Map<String, List<Registrant>> regs = new HashMap<>();
-    registrations.forEach((k, v) -> regs.put(k, new ArrayList<>(v)));
-    file.put("registrants", regs);
     Map<String, Object> observability = new HashMap<>();
     observability.put("moduleHourly", Map.copyOf(moduleHourly));
     observability.put("actionHourly", Map.copyOf(actionHourly));
@@ -959,26 +751,10 @@ public class UsageMetricsService {
     return snap;
   }
 
-  public record Config(
-      long talkViewWindowSeconds,
-      long eventViewWindowSeconds,
-      long stageVisitWindowSeconds,
-      boolean pageViewDedupe,
-      int burstPerSecond,
-      int burstPerMinute) {
-    public long stageVisitWindowMinutes() {
-      return stageVisitWindowSeconds / 60;
-    }
-  }
+  public record Config(boolean pageViewDedupe, int burstPerSecond, int burstPerMinute) {}
 
   public Config getConfig() {
-    return new Config(
-        talkViewWindow.getSeconds(),
-        eventViewWindow.getSeconds(),
-        stageVisitWindow.getSeconds(),
-        pageViewDedupe,
-        burstPerSecond,
-        burstPerMinute);
+    return new Config(pageViewDedupe, burstPerSecond, burstPerMinute);
   }
 
   /** Returns the last modification time of the metrics file or {@code 0} if unavailable. */
@@ -1071,9 +847,6 @@ public class UsageMetricsService {
    */
   public void reset() {
     counters.clear();
-    talkViews.clear();
-    eventViews.clear();
-    stageVisits.clear();
     pageViews.clear();
     moduleHourly.clear();
     actionHourly.clear();
@@ -1081,7 +854,6 @@ public class UsageMetricsService {
     actionLastSeen.clear();
     rates.clear();
     discardedByReason.clear();
-    registrations.clear();
     bufferSize.set(0);
     bufferWarned = false;
     dirty.set(false);

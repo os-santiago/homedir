@@ -48,12 +48,6 @@
   </url>
 
   <url>
-    <loc>{publicUrl}/eventos</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
     <loc>{publicUrl}/comunidad</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>

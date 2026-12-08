@@ -1,6 +1,6 @@
 # Notifications System
 
-Homedir implements a real-time notification system for talk status updates and global announcements.
+Homedir implements a real-time notification system for per-user alerts and global announcements.
 
 ## Architecture
 
@@ -35,7 +35,7 @@ curl -X POST https://homedir.opensourcesantiago.io/admin/api/notifications/broad
 - **Latency**: System is built for eventual consistency; slight delays (<2s) are normal under load.
 
 ## Integration
-- **Talk Status Change**: Triggered automatically when talk state moves (e.g., to `ACCEPTED`).
+- **Event-driven evaluators**: The talk, event and break state evaluators, the notification simulator and CFP/volunteer/staff audience targeting were removed with the events module (#1610). Broadcasts are always global.
 - **UI**: Toast notifications appear top-right.
 
 ## Frontend JS Ownership

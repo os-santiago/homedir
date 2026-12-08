@@ -27,7 +27,7 @@
   </a>
 </p>
 
-Homedir is a Quarkus-based community platform for DevRel/Open Source initiatives, combining Community Picks, Events, Projects, CFP workflows, GitHub Trending repositories, and contributor identity integrations (GitHub/Discord/Google login) in a single product.
+Homedir is a Quarkus-based community platform for DevRel/Open Source initiatives, combining Community Picks, Projects, GitHub Trending repositories, and contributor identity integrations (GitHub/Discord/Google login) in a single product.
 
 ## Repository Layout
 - `quarkus-app/`: main Quarkus application (backend + templates + static assets).

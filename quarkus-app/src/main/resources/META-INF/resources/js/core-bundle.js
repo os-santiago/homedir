@@ -524,7 +524,6 @@ function updateProfileDisplay() {
 
 document.addEventListener('DOMContentLoaded', () => {
   const communityCard = document.getElementById('communityCard');
-  const eventsCard = document.getElementById('eventsCard');
   const projectsCard = document.getElementById('projectsCard');
 
   if (communityCard) {
@@ -536,16 +535,6 @@ document.addEventListener('DOMContentLoaded', () => {
       showCommunityView();
       // TODO: si en el futuro existe una sección /community completa,
       // evaluar si esta card debe navegar ahí en vez de usar solo showCommunityView().
-    });
-  }
-
-  if (eventsCard) {
-    eventsCard.addEventListener('click', (event) => {
-      if (event.target.closest('a') || event.target.closest('button')) {
-        return;
-      }
-      event.preventDefault();
-      window.location.href = '/eventos';
     });
   }
 
@@ -1319,7 +1308,7 @@ if (typeof module !== 'undefined' && module.exports) {
         title: dto.title || dto.type,
         message: dto.message || '',
         urgent: dto.urgent === true,
-        url: (dto.talkId && dto.category !== 'break') ? ('/talks/' + dto.talkId) : null,
+        url: null,
         centerUrl: dto.id ? ('/notifications/center#' + dto.id) : '/notifications/center'
       };
       manager.enqueue(vm);
@@ -1327,7 +1316,7 @@ if (typeof module !== 'undefined' && module.exports) {
     closeAll() { manager && manager.closeAll(); }
   };
   window.__notifyDev__ = (partial = {}) => {
-    const demo = Object.assign({ type: 'UPCOMING', title: 'Demo', message: 'Example', talkId: 'demo' }, partial);
+    const demo = Object.assign({ type: 'ANNOUNCEMENT', title: 'Demo', message: 'Example' }, partial);
     window.HomeDirNotifications.accept(demo);
   };
 })();

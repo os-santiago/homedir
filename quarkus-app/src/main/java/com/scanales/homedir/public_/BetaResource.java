@@ -4,10 +4,8 @@ import com.scanales.homedir.community.CommunityBoardService;
 import com.scanales.homedir.community.CommunityBoardSummary;
 import com.scanales.homedir.community.CommunityContentItem;
 import com.scanales.homedir.community.CommunityContentService;
-import com.scanales.homedir.model.Event;
 import com.scanales.homedir.model.QuestClass;
 import com.scanales.homedir.model.UserSession;
-import com.scanales.homedir.service.EventService;
 import com.scanales.homedir.service.GithubService;
 import com.scanales.homedir.service.GithubService.GithubContributor;
 import com.scanales.homedir.service.QuestService;
@@ -33,7 +31,6 @@ public class BetaResource {
   @Inject UsageMetricsService metrics;
   @Inject CommunityContentService communityContentService;
   @Inject CommunityBoardService communityBoardService;
-  @Inject EventService eventService;
   @Inject GithubService githubService;
   @Inject UserSessionService userSessionService;
   @Inject QuestService questService;
@@ -74,9 +71,8 @@ public class BetaResource {
                         defaultText(item.url(), "/comunidad/picks")))
             .toList();
 
-    List<Event> upcomingEvents = eventService.listUpcomingEvents();
-    List<WorldEvent> theaterEvents =
-        upcomingEvents.stream().limit(3).map(this::toWorldEvent).toList();
+    // Events were removed from Homedir (#1610); the theater section renders its empty state.
+    List<WorldEvent> theaterEvents = List.of();
 
     List<GithubContributor> contributors = githubService.fetchHomeProjectContributors();
     List<WorldContributor> cityhallContributors =
@@ -102,7 +98,7 @@ public class BetaResource {
     WorldPulse pulse =
         new WorldPulse(
             communityContentService.metrics().cacheSize(),
-            upcomingEvents.size(),
+            0,
             boardSummary.homedirUsers(),
             contributionTotal,
             cityhallContributors.size());
@@ -158,21 +154,6 @@ public class BetaResource {
       return candidate;
     }
     return null;
-  }
-
-  private WorldEvent toWorldEvent(Event event) {
-    if (event == null) {
-      return new WorldEvent("TBD", "TBD", "TBD", "/eventos", null);
-    }
-    String date =
-        event.getDateStr() == null || event.getDateStr().isBlank() ? "TBD" : event.getDateStr();
-    String countdown = event.isOngoing() ? "LIVE" : "D-" + event.getDaysUntil();
-    return new WorldEvent(
-        defaultText(event.getTitle(), "Untitled event"),
-        date,
-        countdown,
-        "/eventos",
-        event.getLogoUrl());
   }
 
   private String defaultText(String value, String fallback) {

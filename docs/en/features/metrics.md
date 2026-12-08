@@ -19,7 +19,6 @@ Homedir records interaction events and persists them asynchronously to provide i
 - **Automatic tracking**:
   - PR validation emits events automatically (`PR_OPENED`, `PR_VALIDATION_PASSED`, `PR_VALIDATION_FAILED`).
   - Production release emits `PR_MERGED` and `PRODUCTION_VERIFIED` (or `PRODUCTION_RELEASE_FAILED` on failure).
-  - Runtime volunteer workflows emit capability events automatically in insights (`VOLUNTEER_*`) and funnel counters (`volunteer_*`).
   - No manual admin input is required for standard CI/CD flow tracking.
 - **Initiative grouping (multi-PR business cycles)**:
   - Priority 1: PR label `initiative:<id>` or `insights:<id>` (explicit business initiative id).
@@ -61,29 +60,24 @@ Homedir records interaction events and persists them asynchronously to provide i
 - **CSV export**: Admin insights can be exported from `/api/private/admin/insights/initiatives/export.csv` (admin only).
 
 ## Tracked Events
-- **Page Views**: `Page_view: {route}`
-- **Event Views**: `Event_view: {eventid}`
-- **Talk Views**: `Talk_view: {Talkid}`
-- **Talk Registrations**: `Talk_register: {Talkid}` (Idempotent)
-- **Stage Visits**: `Stage_visit: {Stageid}: {yyyy-mm-dd}`
-- **Speaker Popularity**: `Speaker_popularity: {Speakerid}`
-- **CTA Clicks**: Releases, Report Issue, Ko-Fi buttons.
+- **Page Views**: `page_view:{route}`
+- **Funnel Steps**: `funnel:{step}` (login, community, profile and economy steps)
+- **CTA Clicks**: `cta:{releases|issues|kofi}:{yyyy-mm-dd}` for the Releases, Report Issue and Ko-Fi buttons.
+
+Event, talk, stage and speaker counters were removed together with the events module (#1610).
+Legacy keys may still exist in `metrics-v2.json`; they are kept but no longer reported.
 
 ## Dashboard Definitions
-The dashboard aggregates these events to show:
-- **Records**: Confirmed registrations to talks in range.
-- **Visits**: Detail/Listing views for events, home page, and user profiles.
-- **Top Lists**: Most visited speakers and scenarios.
-
-## Logic & Trends
-- **Conversion Policy**: `Sum(Talk Registrations) / Sum(Talk Views)`.
-- **Trends**: Comparison vs previous period. Requires minimum baseline (default 20) to show %.
-- **Ranking**: Entities need minimum views (default 20) to appear in top lists.
+The dashboard at `/private/admin/metrics` shows:
+- **CTA summary**: clicks per CTA and active days in the selected range.
+- **Product funnel**: canonical funnel steps compared with successful logins.
+- **Data quality**: discarded samples (dedupe, bot, burst, buffer full).
+- **Maintenance and health**: metrics file schema/size and flush state.
 
 ## Navigation & Filters
-- **Filters**: Event, Stage, Speaker, Date Range. Persisted via URL query params.
-- **Data Health**: Auto-refresh every 5s. Status indicators for "Outdated" (>2min old) or "No Data".
-- **Exports**: CSV export available for visible table rows. Format: `metrics-<table-name>-<range>.csv`.
+- **Filters**: Date range (today, 7 days, 30 days, all). Persisted via URL query params.
+- **Data Health**: Status indicators for "Outdated" or "No Data".
+- **Exports**: CSV export of the daily CTA table at `/private/admin/metrics/export` (format `metrics-ctas-<range>-<timestamp>.csv`).
 
 ## Local Validation
 1. Run `mvn quarkus:dev`.

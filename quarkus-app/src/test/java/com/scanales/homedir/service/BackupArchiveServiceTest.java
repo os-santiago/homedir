@@ -33,7 +33,7 @@ public class BackupArchiveServiceTest {
   void createArchiveIncludesNestedFilesAndManifest() throws Exception {
     Path dataDir = tempDir.resolve("data");
     Files.createDirectories(dataDir.resolve("nested").resolve("deep"));
-    Files.writeString(dataDir.resolve("events.json"), "{}", StandardCharsets.UTF_8);
+    Files.writeString(dataDir.resolve("user-profiles.json"), "{}", StandardCharsets.UTF_8);
     Files.writeString(
         dataDir.resolve("nested").resolve("deep").resolve("cfp-submissions.json"),
         "{}",
@@ -46,7 +46,7 @@ public class BackupArchiveServiceTest {
     int restored = service.restoreArchive(new ByteArrayInputStream(zip), restoreDir);
 
     assertEquals(2, restored);
-    assertTrue(Files.exists(restoreDir.resolve("events.json")));
+    assertTrue(Files.exists(restoreDir.resolve("user-profiles.json")));
     assertTrue(
         Files.exists(restoreDir.resolve("nested").resolve("deep").resolve("cfp-submissions.json")));
   }
@@ -84,7 +84,7 @@ public class BackupArchiveServiceTest {
   void readManifestVersionExtractsVersionFromArchive() throws Exception {
     Path dataDir = tempDir.resolve("data");
     Files.createDirectories(dataDir);
-    Files.writeString(dataDir.resolve("events.json"), "{}", StandardCharsets.UTF_8);
+    Files.writeString(dataDir.resolve("user-profiles.json"), "{}", StandardCharsets.UTF_8);
 
     byte[] zip = service.createArchive(dataDir, "3.403.1");
     Optional<String> version = service.readManifestVersion(new ByteArrayInputStream(zip));
@@ -97,7 +97,7 @@ public class BackupArchiveServiceTest {
   void readManifestVersionReturnsEmptyWhenNoManifest() throws Exception {
     ByteArrayOutputStream baos = new ByteArrayOutputStream();
     try (ZipOutputStream zos = new ZipOutputStream(baos, StandardCharsets.UTF_8)) {
-      zos.putNextEntry(new ZipEntry("events.json"));
+      zos.putNextEntry(new ZipEntry("user-profiles.json"));
       zos.write("{}".getBytes(StandardCharsets.UTF_8));
       zos.closeEntry();
     }
@@ -112,7 +112,7 @@ public class BackupArchiveServiceTest {
     Path dataDir = tempDir.resolve("data");
     Files.createDirectories(dataDir);
     Files.writeString(
-        dataDir.resolve("events.json"), "{\"key\":\"value\"}", StandardCharsets.UTF_8);
+        dataDir.resolve("user-profiles.json"), "{\"key\":\"value\"}", StandardCharsets.UTF_8);
 
     byte[] zip = service.createArchive(dataDir, "3.403.1");
 
@@ -120,7 +120,7 @@ public class BackupArchiveServiceTest {
     Path restoreDir = tempDir.resolve("restore");
     int restored = service.restoreArchive(new ByteArrayInputStream(zip), restoreDir);
     assertEquals(1, restored);
-    assertTrue(Files.exists(restoreDir.resolve("events.json")));
+    assertTrue(Files.exists(restoreDir.resolve("user-profiles.json")));
 
     // The manifest version should be readable regardless of the original filename.
     Optional<String> version = service.readManifestVersion(new ByteArrayInputStream(zip));

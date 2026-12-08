@@ -33,10 +33,6 @@ public class NotificationConfig {
   public static boolean dropOnQueueFull = false;
 
   // Iteration 4 runtime integration
-  public static boolean schedulerEnabled = true;
-  public static Duration schedulerInterval = Duration.parse("PT15S");
-  public static Duration upcomingWindow = Duration.parse("PT15M");
-  public static Duration endingSoonWindow = Duration.parse("PT10M");
   public static boolean wsEnabled = true;
   public static int streamMaxConnectionsPerUser = 1;
 
@@ -47,7 +43,6 @@ public class NotificationConfig {
   public static String maxFileSize = "3MB";
   public static Duration maintenanceInterval = Duration.parse("PT30M");
   public static int backpressureQueueMax = 10000;
-  public static int evaluatorQueueCutoff = 8000;
 
   @PostConstruct
   void init() {
@@ -66,18 +61,6 @@ public class NotificationConfig {
     dropOnQueueFull =
         cfg.getOptionalValue("notifications.drop-on-queue-full", Boolean.class)
             .orElse(dropOnQueueFull);
-    schedulerEnabled =
-        cfg.getOptionalValue("notifications.scheduler.enabled", Boolean.class)
-            .orElse(schedulerEnabled);
-    schedulerInterval =
-        cfg.getOptionalValue("notifications.scheduler.interval", Duration.class)
-            .orElse(schedulerInterval);
-    upcomingWindow =
-        cfg.getOptionalValue("notifications.upcoming.window", Duration.class)
-            .orElse(upcomingWindow);
-    endingSoonWindow =
-        cfg.getOptionalValue("notifications.endingSoon.window", Duration.class)
-            .orElse(endingSoonWindow);
     wsEnabled = cfg.getOptionalValue("notifications.ws.enabled", Boolean.class).orElse(wsEnabled);
     streamMaxConnectionsPerUser =
         cfg.getOptionalValue("notifications.stream.maxConnectionsPerUser", Integer.class)
@@ -95,10 +78,6 @@ public class NotificationConfig {
     backpressureQueueMax =
         cfg.getOptionalValue("notifications.backpressure.queue.max", Integer.class)
             .orElse(backpressureQueueMax);
-    evaluatorQueueCutoff =
-        cfg.getOptionalValue(
-                "notifications.backpressure.cutoff.evaluator-queue-depth", Integer.class)
-            .orElse(evaluatorQueueCutoff);
   }
 
   private String resolveUserHashSalt(Config cfg, String profile) {

@@ -108,11 +108,11 @@ public class JsBundleE2ETest {
   }
 
   @Test
-  void eventsPageIncludesCoreBundle() {
+  void achievementsPageIncludesCoreBundle() {
     given()
         .accept("text/html")
         .when()
-        .get("/eventos")
+        .get("/achievements")
         .then()
         .statusCode(200)
         .body(containsString("/js/core-bundle.js"))

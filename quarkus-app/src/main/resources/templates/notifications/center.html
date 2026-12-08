@@ -33,7 +33,6 @@
         {#include fragments/empty-state message=i18n:notifications_center_empty icon="notifications_off" hint=i18n:notifications_center_empty_hint hintClass="notifications-empty-hint"}
         {#actions}
         <div class="notifications-empty-actions">
-          <a href="/eventos" class="btn btn--primary">{i18n:notifications_center_empty_cta_events}</a>
           <a href="/comunidad/reputation-hub" class="btn btn--primary">{i18n:notifications_center_empty_cta_board}</a>
         </div>
         {/actions}
@@ -56,7 +55,6 @@
     window.__NOTIF_I18N__ = {
       toggleMarkRead: '{i18n:notifications_center_js_toggle_mark_read}',
       toggleMarkUnread: '{i18n:notifications_center_js_toggle_mark_unread}',
-      linkViewTalk: '{i18n:notifications_center_js_link_view_talk}',
       linkOpen: '{i18n:notifications_center_js_link_open}',
       defaultTitle: '{i18n:notifications_center_js_default_title}',
       catEvent: '{i18n:notifications_center_js_category_event}',

@@ -1,9 +1,6 @@
 package com.scanales.homedir.util;
 
-import com.scanales.homedir.model.Event;
-import com.scanales.homedir.model.Talk;
 import com.scanales.homedir.security.CspService;
-import com.scanales.homedir.service.EventService;
 import io.quarkus.arc.Arc;
 import io.quarkus.arc.InstanceHandle;
 import io.quarkus.qute.TemplateExtension;
@@ -11,11 +8,8 @@ import io.quarkus.security.identity.SecurityIdentity;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
-import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -158,104 +152,8 @@ public class AppTemplateExtensions {
     }
   }
 
-  /** Returns a human-readable state for the given talk based on current time. */
-  public static String talkState(Talk t) {
-    return talkState(t, null);
-  }
-
-  /**
-   * Variant of {@link #talkState(Talk)} that takes the parent {@link Event} so the calculation
-   * considers the event date and day of the talk.
-   */
-  public static String talkState(Talk t, Event event) {
-    if (t == null || t.getStartTime() == null) {
-      return "Programada";
-    }
-    if (event != null && event.getDate() != null) {
-      ZoneId zone;
-      try {
-        zone =
-            event.getTimezone() != null ? ZoneId.of(event.getTimezone()) : ZoneId.systemDefault();
-      } catch (Exception e) {
-        zone = ZoneId.systemDefault();
-      }
-      LocalDateTime now = LocalDateTime.now(zone);
-      LocalDateTime start =
-          event.getDate().plusDays(Math.max(0, t.getDay() - 1L)).atTime(t.getStartTime());
-      LocalDateTime end = start.plusMinutes(t.getDurationMinutes());
-      if (now.isAfter(end)) {
-        return "Finalizada";
-      }
-      if (!now.isBefore(start)) {
-        return "En curso";
-      }
-      long minutes = Duration.between(now, start).toMinutes();
-      if (minutes <= 15) {
-        return "Por comenzar";
-      }
-      return "Programada";
-    }
-    // Fallback to time-only comparison when event date is unavailable
-    LocalTime now = LocalTime.now();
-    LocalTime start = t.getStartTime();
-    LocalTime end = t.getEndTime();
-    if (now.isAfter(end)) {
-      return "Finalizada";
-    }
-    if (!now.isBefore(start)) {
-      return "En curso";
-    }
-    long minutes = Duration.between(now, start).toMinutes();
-    if (minutes <= 15) {
-      return "Por comenzar";
-    }
-    return "Programada";
-  }
-
-  /** CSS class for the talk state badge. */
-  public static String talkStateClass(Talk t) {
-    return talkStateClass(t, null);
-  }
-
-  /**
-   * Variant of {@link #talkStateClass(Talk)} that takes the parent event for accurate state
-   * calculations.
-   */
-  public static String talkStateClass(Talk t, Event event) {
-    return switch (talkState(t, event)) {
-      case "Por comenzar" -> "warning";
-      case "En curso" -> "info";
-      case "Finalizada" -> "past";
-      default -> "success";
-    };
-  }
-
-  /** Returns the event id that contains the given talk. */
-  public static String eventIdByTalk(String talkId) {
-    EventService es = resolveEventService();
-    if (es == null || talkId == null) {
-      return null;
-    }
-    Event ev = es.findEventByTalk(talkId);
-    return ev != null ? ev.getId() : null;
-  }
-
-  /** Returns the event id that contains the given scenario. */
-  public static String eventIdByScenario(String scenarioId) {
-    EventService es = resolveEventService();
-    if (es == null || scenarioId == null) {
-      return null;
-    }
-    Event ev = es.findEventByScenario(scenarioId);
-    return ev != null ? ev.getId() : null;
-  }
-
   private static SecurityIdentity resolveIdentity() {
     return getBean(SecurityIdentity.class);
-  }
-
-  private static EventService resolveEventService() {
-    return getBean(EventService.class);
   }
 
   private static <T> T getBean(Class<T> type) {

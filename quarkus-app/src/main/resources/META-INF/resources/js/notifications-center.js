@@ -7,7 +7,6 @@
   const I18N_DEFAULTS = {
     toggleMarkRead: 'Mark as read',
     toggleMarkUnread: 'Mark as unread',
-    linkViewTalk: 'View talk',
     linkOpen: 'Open',
     defaultTitle: 'Notification',
     catEvent: 'Event',
@@ -116,8 +115,8 @@
       const chip = chipFor(n);
       let url = n.targetUrl;
       if (url && !isValidUrl(url)) url = null;
-      url = url || (n.talkId ? `/talks/${encodeURIComponent(n.talkId)}` : '/notifications/center');
-      const linkLabel = n.talkId ? i18n.linkViewTalk : i18n.linkOpen;
+      url = url || '/notifications/center';
+      const linkLabel = i18n.linkOpen;
 
       div.innerHTML = `
         <div class="row items-start gap-3">

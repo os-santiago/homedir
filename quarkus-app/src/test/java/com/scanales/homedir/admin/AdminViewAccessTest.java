@@ -16,10 +16,6 @@ public class AdminViewAccessTest {
   public void viewerCanOpenReadOnlyBackofficePages() {
     given().when().get("/private/admin").then().statusCode(200);
 
-    given().when().get("/private/admin/events/new").then().statusCode(200);
-
-    given().when().get("/private/admin/speakers").then().statusCode(200);
-
     given().when().get("/private/admin/backup").then().statusCode(200);
   }
 
@@ -63,14 +59,7 @@ public class AdminViewAccessTest {
         .then()
         .statusCode(403);
 
-    given()
-        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-        .formParam("name", "Viewer")
-        .formParam("duration", "30")
-        .when()
-        .post("/private/admin/speakers/viewer/talk")
-        .then()
-        .statusCode(403);
+    given().when().post("/private/admin/metrics/reset").then().statusCode(403);
 
     given().when().get("/private/admin/errors/resolve/test-error").then().statusCode(403);
   }

@@ -187,6 +187,44 @@ public class AdminNotificationResourceTest {
   }
 
   @Test
+  @TestSecurity(
+      user = "admin",
+      roles = {"admin"})
+  public void broadcastRejectsRemovedEventAudienceTargeting() {
+    Map<String, Object> body =
+        Map.of(
+            "type", "ANNOUNCEMENT",
+            "title", "t",
+            "message", "m",
+            "audience", "cfp",
+            "eventId", "legacy-event");
+    given()
+        .contentType(ContentType.JSON)
+        .body(body)
+        .when()
+        .post("/admin/api/notifications/broadcast")
+        .then()
+        .statusCode(400);
+    assertTrue(service.latest(10).isEmpty());
+  }
+
+  @Test
+  public void legacyTargetedNotificationsAreNotReplayedToClients() throws Exception {
+    GlobalNotification legacy = new GlobalNotification();
+    legacy.id = "legacy-targeted-" + java.util.UUID.randomUUID();
+    legacy.type = "ANNOUNCEMENT";
+    legacy.title = "t";
+    legacy.message = "m";
+    legacy.dedupeKey = legacy.id;
+    legacy.audience = "staff";
+    legacy.eventId = "legacy-event";
+    assertTrue(service.enqueue(legacy));
+
+    WsClient c = connect();
+    assertNull(awaitMessageWithId(c, legacy.id));
+  }
+
+  @Test
   public void dedupePreventsDuplicates() {
     GlobalNotification n = new GlobalNotification();
     n.id = "dedupe1";

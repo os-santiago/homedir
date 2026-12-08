@@ -14,7 +14,12 @@ public class UserProfile {
   private String preferredLocale;
   private GithubAccount github;
   private DiscordAccount discord;
-  private SpeakerProfile speakerProfile;
+
+  /**
+   * Legacy speaker data from the removed events/CFP module (#1610). Kept only so existing
+   * user-profiles.json files still deserialize and are rewritten without data loss.
+   */
+  @Deprecated private SpeakerProfile speakerProfile;
 
   private QuestClass questClass;
   private int currentXp;
@@ -118,16 +123,14 @@ public class UserProfile {
     this.discord = discord;
   }
 
+  @Deprecated
   public SpeakerProfile getSpeakerProfile() {
     return speakerProfile;
   }
 
+  @Deprecated
   public void setSpeakerProfile(SpeakerProfile speakerProfile) {
     this.speakerProfile = speakerProfile;
-  }
-
-  public boolean hasActiveSpeakerProfile() {
-    return speakerProfile != null && speakerProfile.active();
   }
 
   public int getCurrentXp() {
@@ -272,6 +275,10 @@ public class UserProfile {
     }
   }
 
+  /**
+   * Legacy speaker data from the removed events/CFP module (#1610); see {@link #speakerProfile}.
+   */
+  @Deprecated
   public record SpeakerProfile(
       boolean active,
       String headline,

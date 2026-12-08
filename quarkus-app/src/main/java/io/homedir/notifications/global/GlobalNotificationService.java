@@ -8,7 +8,6 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.Deque;
-import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedDeque;
@@ -23,10 +22,8 @@ public class GlobalNotificationService {
   private final java.util.concurrent.ConcurrentHashMap<String, Long> dedupe =
       new java.util.concurrent.ConcurrentHashMap<>();
   private final Set<Session> sessions = ConcurrentHashMap.newKeySet();
-  private final ConcurrentHashMap<Session, String> sessionUsers = new ConcurrentHashMap<>();
 
   @Inject GlobalNotificationRepository repo;
-  @Inject NotificationAudienceResolver audienceResolver;
 
   public GlobalNotificationService() {}
 
@@ -56,25 +53,14 @@ public class GlobalNotificationService {
   }
 
   public void broadcast(GlobalNotification n) {
-    String json = Json.message("notif", n);
-
-    // If no audience specified, broadcast to all
-    if (n.audience == null || n.audience.isBlank()) {
-      for (Session s : sessions) {
-        s.getAsyncRemote().sendText(json);
-      }
+    // Audience targeting resolved event participants (CFP, volunteers, staff), which no longer
+    // exist. Legacy targeted notifications are not delivered rather than leaked to everyone.
+    if (n.audience != null && !n.audience.isBlank()) {
       return;
     }
-
-    // Resolve target audience
-    Set<String> targetUserIds = audienceResolver.resolveAudience(n.audience, n.eventId);
-
-    // Broadcast only to users in the target audience
+    String json = Json.message("notif", n);
     for (Session s : sessions) {
-      String userId = sessionUsers.get(s);
-      if (userId != null && targetUserIds.contains(sanitizeUserId(userId))) {
-        s.getAsyncRemote().sendText(json);
-      }
+      s.getAsyncRemote().sendText(json);
     }
   }
 
@@ -84,13 +70,6 @@ public class GlobalNotificationService {
 
   public void unregister(Session s) {
     sessions.remove(s);
-    sessionUsers.remove(s);
-  }
-
-  public void associateUserWithSession(Session s, String userId) {
-    if (userId != null && !userId.isBlank()) {
-      sessionUsers.put(s, sanitizeUserId(userId));
-    }
   }
 
   public void sendBacklog(Session s, long cursor) {
@@ -102,6 +81,7 @@ public class GlobalNotificationService {
     long effectiveCursor = Math.max(cursor, startOfDay);
     buffer.stream()
         .filter(n -> n.createdAt > effectiveCursor)
+        .filter(n -> n.audience == null || n.audience.isBlank())
         .sorted(Comparator.comparingLong(n -> n.createdAt))
         .forEach(n -> s.getAsyncRemote().sendText(Json.message("notif", n)));
   }
@@ -133,14 +113,6 @@ public class GlobalNotificationService {
   private void cleanupDedupe(long now) {
     long window = GlobalNotificationConfig.dedupeWindow.toMillis();
     dedupe.entrySet().removeIf(e -> now - e.getValue() > window);
-  }
-
-  private static String sanitizeUserId(String raw) {
-    if (raw == null) {
-      return null;
-    }
-    String value = raw.trim().toLowerCase(Locale.ROOT);
-    return value.isBlank() ? null : value;
   }
 }
 

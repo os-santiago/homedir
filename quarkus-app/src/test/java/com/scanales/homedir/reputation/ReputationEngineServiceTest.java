@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.scanales.homedir.TestDataDir;
 import com.scanales.homedir.service.PersistenceService;
-import com.scanales.homedir.service.UserScheduleService;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
@@ -31,12 +30,10 @@ class ReputationEngineServiceTest {
 
   @Inject ReputationEngineService reputationEngineService;
   @Inject PersistenceService persistenceService;
-  @Inject UserScheduleService userScheduleService;
 
   @BeforeEach
   void setUp() {
     reputationEngineService.resetForTests();
-    userScheduleService.reset();
     persistenceService.flush();
   }
 
@@ -72,22 +69,5 @@ class ReputationEngineServiceTest {
     assertNotNull(bob);
     assertEquals(14L, bob.totalScore());
     assertTrue(persistenceService.loadReputationState().isPresent());
-  }
-
-  @Test
-  void userScheduleRegistrationIngestsEventAttended() {
-    assertTrue(userScheduleService.addTalkForUser("carol@example.com", "talk-100"));
-    assertFalse(userScheduleService.addTalkForUser("carol@example.com", "talk-100"));
-
-    persistenceService.flush();
-    ReputationEngineService.EngineSnapshot snapshot = reputationEngineService.snapshot();
-    assertEquals(1, snapshot.eventsById().size());
-    assertTrue(
-        snapshot.eventsById().values().stream()
-            .anyMatch(
-                event ->
-                    "event_attended".equals(event.eventType())
-                        && "carol@example.com".equals(event.actorUserId())
-                        && "talk-100".equals(event.sourceObjectId())));
   }
 }

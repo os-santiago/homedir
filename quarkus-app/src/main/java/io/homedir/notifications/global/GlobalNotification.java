@@ -14,5 +14,10 @@ public class GlobalNotification {
   public String dedupeKey; // hash(type|eventId|timeSlot)
   public Long expiresAt; // optional
   public boolean test; // simulation flag
-  public String audience; // "cfp,cfv,staff" or null for all (requires eventId when set)
+
+  /**
+   * Legacy event audience ("cfp,cfv,staff"). Kept so persisted notifications still deserialize;
+   * targeted notifications are no longer delivered.
+   */
+  @Deprecated public String audience;
 }

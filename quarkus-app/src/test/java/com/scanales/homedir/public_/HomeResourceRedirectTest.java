@@ -10,14 +10,8 @@ import org.junit.jupiter.api.Test;
 public class HomeResourceRedirectTest {
 
   @Test
-  public void eventsPathShowsEventsPage() {
-    given()
-        .header("Accept-Language", "en")
-        .when()
-        .get("/events")
-        .then()
-        .statusCode(200)
-        .body(containsString("Events and talks"));
+  public void removedEventsPathIsNotFound() {
+    given().header("Accept-Language", "en").when().get("/events").then().statusCode(404);
   }
 
   @Test

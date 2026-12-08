@@ -1,10 +1,7 @@
 package com.scanales.homedir.private_;
 
-import com.scanales.homedir.cfp.CfpSubmissionService;
 import com.scanales.homedir.service.BackupArchiveService;
-import com.scanales.homedir.service.EventService;
 import com.scanales.homedir.service.PersistenceService;
-import com.scanales.homedir.service.SpeakerService;
 import com.scanales.homedir.util.AdminUtils;
 import io.quarkus.qute.CheckedTemplate;
 import io.quarkus.qute.TemplateInstance;
@@ -43,13 +40,7 @@ public class AdminBackupResource {
 
   @Inject SecurityIdentity identity;
 
-  @Inject EventService eventService;
-
-  @Inject SpeakerService speakerService;
-
   @Inject PersistenceService persistence;
-
-  @Inject CfpSubmissionService cfpSubmissionService;
 
   @Inject BackupArchiveService backupArchiveService;
 
@@ -201,9 +192,6 @@ public class AdminBackupResource {
         restoredFiles = backupArchiveService.restoreArchive(in, dataDir);
       }
 
-      eventService.reload();
-      speakerService.reload();
-      cfpSubmissionService.reloadFromDisk();
       LOG.infof("Backup restored from %s (files=%d)", fileName, restoredFiles);
       return Response.seeOther(
               UriBuilder.fromPath(redirect).queryParam("msg", "\u2705 Backup restaurado.").build())
