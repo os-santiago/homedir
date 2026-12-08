@@ -16,6 +16,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Diagnostics for #1594: surface the real Maven wrapper download error instead of
+  # 'Could not find or load main class MavenWrapperMain'.
+  MVNW_VERBOSE: "true"
+
 jobs:
   build-and-test:
     name: Build & Verify
