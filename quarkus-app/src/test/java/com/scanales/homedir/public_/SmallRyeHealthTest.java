@@ -26,8 +26,7 @@ public class SmallRyeHealthTest {
         .get("/q/health/live")
         .then()
         .statusCode(anyOf(is(200), is(503)))
-        .body("status", anyOf(is("UP"), is("DOWN")))
-        .body("checks.name", hasItem("oidc-provider"));
+        .body("status", anyOf(is("UP"), is("DOWN")));
   }
 
   @Test
@@ -38,6 +37,7 @@ public class SmallRyeHealthTest {
         .then()
         .statusCode(anyOf(is(200), is(503)))
         .body("status", anyOf(is("UP"), is("DOWN")))
-        .body("checks.name", hasItems("persistence", "disk-space", "external-apis"));
+        .body(
+            "checks.name", hasItems("persistence", "disk-space", "external-apis", "oidc-provider"));
   }
 }
