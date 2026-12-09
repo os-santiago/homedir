@@ -6,6 +6,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import org.eclipse.microprofile.health.HealthCheck;
 import org.eclipse.microprofile.health.HealthCheckResponse;
 import org.eclipse.microprofile.health.Readiness;
@@ -48,17 +50,35 @@ public class ExternalApiHealthCheck implements HealthCheck {
   }
 
   private boolean checkEndpoint(String url, String name) {
+    return probe(client, url, TIMEOUT);
+  }
+
+  // Probes a URL and returns true only if it responds under 500 within the
+  // timeout. sendAsync().orTimeout() cancels the request (DNS lookup included)
+  // at the deadline so a stalled dependency does not hold a thread past it.
+  // Package-private and static so unavailable-DNS, connect-timeout and
+  // slow-response modes can be exercised deterministically with reserved
+  // addresses, no real network dependency.
+  static boolean probe(HttpClient client, String url, Duration timeout) {
+    CompletableFuture<HttpResponse<Void>> future = null;
     try {
       HttpRequest request =
           HttpRequest.newBuilder()
               .uri(URI.create(url))
-              .timeout(TIMEOUT)
+              .timeout(timeout)
               .header("User-Agent", "Homedir-HealthCheck")
               .GET()
               .build();
-      HttpResponse<Void> response = client.send(request, HttpResponse.BodyHandlers.discarding());
+      future =
+          client
+              .sendAsync(request, HttpResponse.BodyHandlers.discarding())
+              .orTimeout(timeout.toSeconds(), TimeUnit.SECONDS);
+      HttpResponse<Void> response = future.join();
       return response.statusCode() < 500;
     } catch (Exception e) {
+      if (future != null) {
+        future.cancel(true);
+      }
       return false;
     }
   }
